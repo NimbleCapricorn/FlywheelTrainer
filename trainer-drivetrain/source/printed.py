@@ -111,22 +111,21 @@ def motor_fan_duct():
     body = body.cut(_wp().circle(2.7).extrude(10).rotate((0, 0, 0), (0, 1, 0), 90).translate((-46, 0, 28)))
     return body.val()
 
-def iec_panel():
-    """Mains / connector panel with a rear shroud so no mains terminal is exposed (E9).
-    Cut-outs: fused, switched C14 inlet (47 x 27.5 ASSUMED, check the inlet's datasheet),
-    GX16 for the paired-mode CAN + fault loop (16.2), e-stop pendant connector (22.5), status LED (8).
-    Mains plastics: use a UL94 V-0 filament or a metal enclosure."""
-    L, W, T, D = 100.0, 64.0, 4.0, 32.0
-    body = _wp().box(L, W, T).translate((0, 0, T/2))
-    shroud = (_wp().rect(60, 46).extrude(D).faces(">Z").workplane().rect(54, 40).cutBlind(-(D - 2)))
-    body = body.union(shroud.translate((-15, 0, T)))
-    body = body.cut(_wp().rect(47, 27.5).extrude(50).translate((-15, 0, -1)))
-    body = body.cut(_wp().circle(8.1).extrude(10).translate((28, -14, -1)))
-    body = body.cut(_wp().circle(11.25).extrude(10).translate((28, 13, -1)))
-    body = body.cut(_wp().circle(4).extrude(10).translate((44, -14, -1)))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            body = body.cut(_wp().circle(2.2).extrude(10).translate((sx*(L/2 - 5), sy*(W/2 - 5), -1)))
+def lv_connector_panel():
+    """Low-voltage connector bracket (replaces the old iec_panel, 2026-12-12). Mains now has its own earthed
+    metal box; keeping SELV connectors out of it keeps mains and SELV segregated.
+    L-bracket: base (z=0..4) screws to the tray with 2 x M4; the upright face (normal +Y in the local frame)
+    carries GX16 for the paired-mode CAN + fault loop (16.2), e-stop pendant connector (22.5), status LED (8).
+    Local frame: x along the tray (world Z), y along world Y, z = out of the tray (world -X)."""
+    L, Wb, T, H = 41.0, 40.0, 4.0, 60.0      # length along tray, base width, thickness, height out of tray
+    base = _wp().box(L, Wb, T).translate((0, -Wb/2, T/2))
+    face = _wp().box(L, T, H).translate((0, -T/2, H/2))
+    gus = (cq.Workplane("YZ").polyline([(-T, T), (-22, T), (-T, 30)]).close().extrude(3).translate((-L/2, 0, 0)))
+    body = base.union(face).union(gus)
+    for (xc, zc, d) in [(-4, 21, 16.2), (0, 44, 22.5), (15, 21, 8.0)]:     # GX16, e-stop, LED
+        body = body.cut(cq.Workplane().add(cq.Solid.makeCylinder(d/2, 20, cq.Vector(xc, -10, zc), cq.Vector(0, 1, 0))))
+    for xc in (-10, 12):
+        body = body.cut(_wp().circle(2.2).extrude(10).translate((xc, -Wb + 9, -1)))
     return body.val()
 
 PRINTED = {
@@ -134,5 +133,5 @@ PRINTED = {
     "regen_clamp_cover": regen_clamp_cover,
     "mcu_adc_carrier": mcu_adc_carrier,
     "motor_fan_duct": motor_fan_duct,
-    "iec_panel": iec_panel,
+    "lv_connector_panel": lv_connector_panel,
 }

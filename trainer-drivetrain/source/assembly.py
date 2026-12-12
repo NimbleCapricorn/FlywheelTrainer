@@ -286,7 +286,31 @@ add("fan_40x40x10_odrive", fan(40, 10, (X_TRAY - 34 - 5, -94, 230), 'X'), BLACK,
 add("PRINT mcu_adc_carrier", on_tray(printed.mcu_adc_carrier(), -94, 117), PRINT, "printed")
 add("Teensy_4.1 (61x18)", box(X_TRAY - 4 - 13, X_TRAY - 4 - 11.4, -94 - 9, -94 + 9, 117 - 18 - 31, 117 - 18 + 31), PCB, "electronics")
 add("ADC_board_24bit (placeholder 50x40)", box(X_TRAY - 4 - 8.6, X_TRAY - 4 - 7, -94 - 25, -94 + 25, 117 + 36 - 20, 117 + 36 + 20), PCB, "electronics")
-add("PRINT iec_panel", on_tray(printed.iec_panel(), -94, 5), PRINT, "printed")
+# ---- Mains entry (2026-12-12): SCHURTER DD11.0121.1111 C14 + 2-pole switch + 2-pole 5x20 fuse holder (T10AH, see README)
+# in an earthed, folded 1.5 mm aluminium box. The inlet faces +Y (toward the rack), so the cord runs back to the
+# upright and hangs inside the rack, away from the user side and from the rope / load-cell zone below Z = -180.
+MB = dict(y0=-142.0, y1=-60.0, z0=-45.0, z1=55.0, depth=50.0, t=1.5)
+MB_X = X_TRAY - MB["depth"]/2                    # inlet centre line in X (-179)
+MB_Z = (MB["z0"] + MB["z1"])/2                   # inlet centre line in Z (5)
+mbox = mains_box(X_TRAY, MB["y0"], MB["y1"], MB["z0"], MB["z1"], MB["depth"], MB["t"])
+mbox = mbox.cut(box(MB_X - DD11["cut_w"]/2, MB_X + DD11["cut_w"]/2, MB["y1"] - 5, MB["y1"] + 5,
+                    MB_Z - DD11["cut_h"]/2, MB_Z + DD11["cut_h"]/2))                       # C14 cut-out 28.1 x 47.1
+for sz in (-1, 1):
+    mbox = mbox.cut(cylY(DD11["screw_d"], MB["y1"] - 5, MB["y1"] + 5, MB_X, MB_Z + sz*DD11["screw_pitch"]/2))
+GLAND_Y = MB["y0"] + 17
+mbox = mbox.cut(cylZ(16.2, MB["z1"] - 5, MB["z1"] + 5, MB_X, GLAND_Y))                    # M16 gland to the PSU
+add("mains_box (1.5 mm Al, earthed; tool-removable lid)", mbox, (0.70, 0.72, 0.74), "electronics")
+add("mains_box_lid", mains_box_lid(X_TRAY, MB["y0"], MB["y1"], MB["z0"], MB["z1"], MB["depth"], MB["t"]),
+    (0.70, 0.72, 0.74), "mains_lid")
+add("IEC_C14_inlet_Schurter_DD11.0121.1111 (fused, 2-pole switch)", dd11_inlet(MB_X, MB["y1"], MB_Z, +1), BLACK, "electronics")
+add("C13_cordset_plug (reference)", c13_plug(MB_X, MB["y1"] + DD11["front"], MB_Z + 8, +1), (0.2, 0.2, 0.2), "mains_ref")
+add("cable_gland_M16 (inlet -> PSU AC terminals)", fuse(cylZ(22, MB["z1"], MB["z1"] + 4, MB_X, GLAND_Y),
+                                                     cylZ(14, MB["z1"] + 4, MB["z1"] + 18, MB_X, GLAND_Y)), BLACK, "electronics")
+EARTH_Y, EARTH_Z = MB["y1"] - 25, MB["z0"] + 14                                          # PE stud inside, below the inlet body
+add("PE_stud_M4 (box + tray bond; star washers, bare metal)", fuse(cylX(4, X_TRAY - MB["t"] - 14, X_TRAY + 4, EARTH_Y, EARTH_Z),
+                                                                cylX(7, X_TRAY - MB["t"] - 3.2, X_TRAY - MB["t"], EARTH_Y, EARTH_Z)),
+    STEEL, "electronics")
+add("PRINT lv_connector_panel", on_tray(printed.lv_connector_panel(), -60, -72.5), PRINT, "printed")
 sp, bd = regen_clamp(X_TRAY, -200, -10, -1)
 add("RegenClamp_heat_spreader", sp, (0.6, 0.6, 0.65), "electronics")
 add("RegenClamp_board", bd, PCB, "electronics")

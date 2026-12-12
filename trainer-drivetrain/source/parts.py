@@ -195,3 +195,43 @@ def arc_points(centre, r, a0, a1, plane, n=10):
         elif plane == 'XY': out.append((cx+u, cy+v, cz))
         else: out.append((cx, cy+u, cz+v))
     return out
+
+# ---------------------------------------------------------------- mains inlet (added 2026-12-12)
+# SCHURTER DD11.0121.1111: IEC 60320 C14 inlet, 2-pole line switch (IEC 61058-1), 2-pole 5x20 fuse holder,
+# 10 A / 250 VAC, screw-on front mount, panel up to 8 mm, 4.8 mm quick-connect terminals.
+# Panel cut-out 28.1 x 47.1 (DigiKey listing; matches the toleranced 47.1 in the Schurter drawing).
+# Screw centres 65 (toleranced dimension in the drawing, read as the flange screw pitch: CONFIRM).
+# Front flange and body depth are envelopes read from the drawing values, not exact.
+DD11 = dict(cut_w=28.1, cut_h=47.1, screw_pitch=65.0, screw_d=3.4,
+            flange_w=31.6, flange_h=75.0, front=6.0, body_w=27.7, body_h=46.7, body_len=40.0, term_len=10.3)
+
+def dd11_inlet(x, y_panel, z, out_dir=+1):
+    """C14 power-entry module in a wall whose OUTER face is at y = y_panel; out_dir = +1 if outside is +Y.
+    Long axis of the cut-out along Z. Returns one solid (flange + front + body + terminal envelope)."""
+    d = DD11; s = out_dir
+    def yb(a, b): return sorted([y_panel + s*a, y_panel + s*b])
+    front = box(x - d["flange_w"]/2, x + d["flange_w"]/2, *yb(0, d["front"]), z - d["flange_h"]/2, z + d["flange_h"]/2)
+    body = box(x - d["body_w"]/2, x + d["body_w"]/2, *yb(0, -d["body_len"]), z - d["body_h"]/2, z + d["body_h"]/2)
+    term = box(x - 10, x + 10, *yb(-d["body_len"], -d["body_len"] - d["term_len"]), z - 18, z + 18)
+    sh = fuse(front, body, term)
+    for sz in (-1, 1):
+        sh = sh.cut(cylY(d["screw_d"], y_panel - 20, y_panel + 20, x, z + sz*d["screw_pitch"]/2))
+    return sh
+
+def c13_plug(x, y_face, z, out_dir=+1, length=80.0):
+    """Reference envelope of a 10 A C13 cord-set connector plugged into the inlet (body ~ 25 x 37, plus strain relief)."""
+    s = out_dir
+    return box(x - 12.5, x + 12.5, *sorted([y_face, y_face + s*length]), z - 18.5, z + 18.5)
+
+def mains_box(x_mount, y0, y1, z0, z1, depth=50.0, t=1.5, normal=-1):
+    """Folded 1.5 mm aluminium mains enclosure, open on the face away from the mounting plate (closed by mains_box_lid).
+    x_mount = mounting face (the tray's outer face); grows along normal*X."""
+    xa, xb = sorted([x_mount, x_mount + normal*(depth - t)])
+    outer = box(xa, xb, y0, y1, z0, z1)
+    if normal < 0: inner = box(xa - 1, xb - t, y0 + t, y1 - t, z0 + t, z1 - t)
+    else:          inner = box(xa + t, xb + 1, y0 + t, y1 - t, z0 + t, z1 - t)
+    return outer.cut(inner)
+
+def mains_box_lid(x_mount, y0, y1, z0, z1, depth=50.0, t=1.5, normal=-1):
+    xo = x_mount + normal*depth
+    return box(*sorted([xo, xo - normal*t]), y0, y1, z0, z1)

@@ -1,6 +1,6 @@
 # Trainer drive module: parametric CAD (one machine)
 
-Concept-level CAD of one machine: M8325s motor, two-stage belt reduction, Ø51 mm drum on a Ø20 mm shaft, rope path with a level-wind and a load-cell sheave, a direct rope exit through a roller fairlead (no output arm), the rack bracket, and the electronics tray with printable brackets. It is built from the requirements doc ([Motorized Flywheel Trainer: Requirements & Sizing](https://claude.ai/artifact/YNdUnUiY661h64oEfWomXs)) and catalogue dimensions. It is ready for layout and design review, **not for fabrication**: shafts, plates and the rack interface still need detailing and FEA.
+Concept-level CAD of one machine: M8325s motor, two-stage belt reduction, Ø51 mm drum on a Ø20 mm shaft, rope path with a level-wind and a load-cell sheave, a direct rope exit through a roller fairlead (no output arm), the rack bracket, the electronics tray with printable brackets, and a fused, switched C14 mains inlet in an earthed box. It is built from the requirements doc ([Motorized Flywheel Trainer: Requirements & Sizing](https://claude.ai/artifact/YNdUnUiY661h64oEfWomXs)) and catalogue dimensions. It is ready for layout and design review, **not for fabrication**: shafts, plates and the rack interface still need detailing and FEA.
 
 As of 2026-12-12. All dimensions are in mm.
 
@@ -8,12 +8,13 @@ As of 2026-12-12. All dimensions are in mm.
 
 | File | What it is |
 |---|---|
-| `trainer_machine_assembly.step` | Full assembly, 104 solids, named and coloured. Opens in Fusion 360, FreeCAD, Onshape and SolidWorks |
+| `trainer_machine_assembly.step` | Full assembly, 106 named parts, named and coloured. Opens in Fusion 360, FreeCAD, Onshape and SolidWorks |
 | `stl_printed/*.stl`, `*.step` | 5 printable brackets (below) |
-| `renders/*.png` | 7 preview images |
+| `renders/*.png` | 9 preview images (08 and 09 show the mains entry) |
 | `source/assembly.py` | The model. Edit the `P = dict(...)` block at the top, then run `python3 assembly.py` (CadQuery 2.x) |
 | `source/printed.py`, `parts.py` | Printed-bracket and catalogue-part generators |
 | `source/checks.py`, `checks_output.txt` | Hand calculations behind the numbers below |
+| `source/mains_checks.py`, `mains_checks_output.txt` | Mains-entry sizing (inlet, fuse, touch current) and clearances from the inlet to moving parts and the rope |
 | `source/interfere.py` | Pairwise interference check. The only overlaps left are intended joints: pins in eyes, rail and carriage, rope in grooves |
 | `parameters_used.json` | Parameters and derived geometry (centre distances, ratio, bearing span) |
 
@@ -45,8 +46,9 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 | Arcol HS300 2 Ω resistor | Body 127.7 × 41.8 × 45.5, fixing centres 104 × 59. Mounted on the **outer face of plate L**, which acts as its heatsink | [Rapid listing](https://rapidonline.com/300w-arcol-power-resistor-aluminium-clad-hs-series-517876) |
 | Teensy 4.1 + 24-bit ADC | 61 × 18; ADC board 50 × 40 placeholder | Teensy: PJRC; ADC: assumed |
 | 40 mm fan (ODrive), 80 mm fan (motor), 48→12 V DC-DC, DIN rail with fuse and terminals | Generic | Placeholders |
+| Schurter DD11.0121.1111 C14 inlet, 2-pole switch, 2-pole fuse (T10AH) | Cut-out 28.1 × 47.1, 10 A / 250 VAC, in a 1.5 mm Al box 82 × 100 × 50 | [Schurter DD11](https://www.schurter.com/datasheet/DD11); see "Mains inlet" below |
 
-**Printable brackets** (`stl_printed/`, PETG or ASA; UL94 V-0 material or metal for the mains panel):
+**Printable brackets** (`stl_printed/`, PETG or ASA; none of them carries mains any more):
 
 | Bracket | Holds | Mounting |
 |---|---|---|
@@ -54,7 +56,30 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 | `regen_clamp_cover` | Finger guard and air guide over the clamp's 48 V terminals | M4 feet on 100 × 100 |
 | `mcu_adc_carrier` | Teensy cradle (it has no mounting holes), 4 × M3 ADC standoffs (40 × 30 assumed), cable-tie slots | M4 on 98 × 52 |
 | `motor_fan_duct` | 80 mm fan (M4 on 71.5) aimed at the motor can | M5 tab to plate O |
-| `iec_panel` | Fused, switched C14 inlet (47 × 27.5 cut-out assumed), GX16 for the paired-mode CAN and fault loop, e-stop connector, LED; rear shroud covers the mains terminals | M4 on 90 × 54 |
+| `lv_connector_panel` | L-bracket facing the rack: GX16 for the paired-mode CAN and fault loop, e-stop pendant connector, status LED (SELV only; replaces the old `iec_panel`) | 2 × M4 to the tray |
+
+## Mains inlet (added 2026-12-12)
+
+**What's in the model:** a **Schurter DD11.0121.1111** power-entry module in an earthed, folded 1.5 mm aluminium box on the tray. The module is an IEC 60320 C14 inlet (the "PC power socket") with a 2-pole rocker switch and a 2-pole 5 × 20 mm fuse holder. The inlet faces **+Y, toward the rack**. An M16 cable gland on top takes the mains cable to the PSU, an M4 PE stud bonds the box to the tray, and the low-voltage connectors moved to their own bracket (`lv_connector_panel`) below the box.
+
+**Why the old `iec_panel` was replaced, not reused:** it sat flat on the tray's outer face with its "rear shroud" pointing outward. A plug had nowhere to go, the inlet terminals faced away from the shroud, and the panel was printed plastic carrying mains next to SELV connectors. A metal box that is bonded to PE, closed with a tool-removable lid and holds only mains fixes all four problems.
+
+| Choice | Evidence | Result |
+|---|---|---|
+| Inlet rating | LRS-600N2-48 draws **7.5 A typ at 230 VAC** (12 A at 115 VAC), with **60 A cold-start inrush** ([Mean Well spec](https://www.meanwell.com/Upload/PDF/LRS-600N2/LRS-600N2-SPEC.PDF)). DD11 is rated 10 A / 250 VAC ([Schurter DD11](https://www.schurter.com/datasheet/DD11)). | 75 % of the inlet rating, so a C14 is enough and a 16 A C20 isn't needed. The margin is real but not huge: 7.5 A × 230 V = 1.7 kVA against about 650 W of real input, which implies a power factor near 0.4, so the PSU appears to have no active PFC. |
+| Fuse | Schurter SPT 5 × 20, T10A H, 0001.2514: 70 mV typ / 100 mV max drop, pre-arc ≥ 10 ms at 10 × In, 1,000 A breaking at 250 VAC ([datasheet](https://www.farnell.com/datasheets/1832501.pdf)). | **T10AH in both poles.** At 7.5 A each fuse dissipates about 0.4–0.6 W, against 1.6 W per pole allowed in the DD11 holder. Inrush is 6 × In, inside the time-lag curve. A T8A would run at 94 % of rating continuously; T10A also matches the 10 A inlet and cord. The fuse drawer is ordered separately. |
+| 2-pole switch and 2-pole fuse | A Schuko plug can go in either way round, so "line" can arrive on either pin. | The switch disconnects both conductors, and whichever conductor is live is fused. Cost difference is nil within the DD11 range. |
+| No EMI filter | The PSU already has <2 mA leakage. IEC 62368-1 caps protective-conductor current at 3.5 mA for plug-connected (type A) equipment (quoted from memory, not from a fetched copy of the standard), which leaves 1.5 mA for a filter's Y capacitors. I couldn't confirm the LRS-600N2's conducted-emission class from the datasheet page I could read. | **Unfiltered by default.** If the finished machine fails a conducted-emission check, Schurter's KD series is the filtered option in a similar envelope. A filter adds leakage and isn't a safety part. |
+| Cut-out | 28.1 × 47.1 mm ([DigiKey listing](https://www.digikey.com/en/products/detail/schurter-inc/DD11-0121-1111/1646868)), matching the toleranced 47.1 in Schurter's drawing. Screw-on front mount, panel up to 8 mm. | Modelled. The **65 mm screw pitch** is my reading of the drawing's toleranced dimension. **Check it against the PDF drawing before cutting metal.** |
+
+**Placement and clearances** (from `mains_checks.py`): the inlet box is at X −154…−204, Y −142…−60, Z −45…55. The nearest moving part is the drum shaft, **78 mm** away through side plate L. The rope is 168 mm away. The vertical rope drop proposed by the carriage concept (X −243, Y −178, below Z −273) is **234 mm** away, so turning the load-cell sheave later won't clash with the inlet. Nothing overlaps; the only contact is the PE stud passing through the tray, which is intended. The plug enters from the rack side, so the cord runs back to the upright and can be tied to the rack bracket. **Leave a service loop**, because the drive moves up and down on its roller.
+
+**Mains safety basics that the model only partly covers:**
+1. **Protective earth.** Run green/yellow from the inlet's PE tab to the M4 PE stud, then from the stud to the PSU's FG terminal and to side plate L. Use ring terminals and serrated washers, with nothing else clamped on the PE stud. Bare-metal contact matters, because **anodised aluminium is an insulator**, so mask or scrape the anodising at every bond. The whole frame (plates, motor, tray) must be bonded, not just the box. Measure frame-to-PE-pin resistance at 0.1 Ω or less with a low-ohm meter. That's the IEC 60335-1 limit for appliances; I'm quoting it from memory, so check your local standard.
+2. **Wiring.** Use 1.0 mm² H05V-K (or 18 AWG UL1015) with fully insulated 4.8 mm receptacles on the inlet tabs. Fit a 10 A C13 cord set (H05VV-F 3 × 1.0 mm²).
+3. **The PSU has a 115/230 V selector switch** (same spec sheet). Set it to 230 V **before** first power-up and label it; on 115 V the PSU will be destroyed at 230 V.
+4. **The PSU's AC terminals and the rest of the tray are still open.** Belt guards and a cover are already listed as not modelled. For mains, the electronics cover is mandatory, not optional: nothing live may be reachable without a tool. The cover is the next piece to model.
+5. The DD11 pins are rated to 70 °C. The box sits beside the regen-clamp cover and below the PSU, not in the resistor's heat path (that's on plate L's other face). Still, check the box temperature after a long heavy session.
 
 ## Design findings that change or challenge the requirements doc
 
@@ -78,7 +103,7 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 - M8325s hole count: 4 assumed (the page gives only thread size and PCD). The motor has no shaft; the pulley bolts to the rotor face. Rotor inertia is still unknown (Q1).
 - The ODrive Pro needs an encoder. The model shows a placeholder board inside plate O, behind the motor's magnet. Check which encoder the ODrive Pro supports with the M8325s magnet.
 - Load cell: LC103B-500 class, about 61 × 51 × 20. The 90° wrap is preserved, but cell force now equals rope tension × 1.414 × (lever geometry). Calibrate with K2.
-- Locking assembly 20 × 28, HS300 flange width (about 72 mm), C14 inlet cut-out, ADC hole pattern, and the 672-3M level-wind belt (nearest standard length; it may need an idler).
+- Locking assembly 20 × 28, HS300 flange width (about 72 mm), DD11 screw pitch (65 mm read from the drawing) and body depth, ADC hole pattern, and the 672-3M level-wind belt (nearest standard length; it may need an idler).
 - The fairlead roller size and frame are generic; a commercial 4-roller fairlead rated for 5 mm rope at 4 kN or more would replace them.
 - Belt guards and a full cover are not modelled. Both are needed before anyone else uses the machine.
 
@@ -88,6 +113,7 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 - [ODrive motors](https://docs.odriverobotics.com/v/latest/hardware/odrive-motors.html) and [forum](https://discourse.odriverobotics.com/t/m8325s-specifications/11435): Kt 0.083 Nm/A; 40 / 60 / 80 A
 - [ODrive Pro datasheet](https://docs.odriverobotics.com/v/latest/hardware/pro-datasheet.html), [Regen Clamp datasheet](https://docs.odriverobotics.com/v/latest/hardware/regen-clamp-datasheet.html)
 - [Mean Well LRS-600N2 spec](https://www.meanwell.com/Upload/PDF/LRS-600N2/LRS-600N2-SPEC.PDF)
+- [Schurter DD11 datasheet](https://www.schurter.com/datasheet/DD11), [DD11.0121.1111 at DigiKey](https://www.digikey.com/en/products/detail/schurter-inc/DD11-0121-1111/1646868), [Schurter SPT 5×20 fuses](https://www.farnell.com/datasheets/1832501.pdf)
 - [ContiTech HTD power ratings](https://docs.rs-online.com/6f9c/0900766b803c5d9d.pdf)
 - [NSW fleet-angle guidance](https://www.nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles/lifting-equipment/winches-sheaves-and-purchases-flexible-steel-wire-rope/fleet-angles)
 - [SKF 6204-2RSH](https://uk.rs-online.com/web/p/ball-bearings/2337116), [SKF 6004-2RSH](https://ph.rs-online.com/web/p/ball-bearings/4420010), [NTN UCF204](https://bearingfinder.ntnamericas.com/el/item/four-bolt-flange-unit-square-style/quare-flanged-unit-cast-housing-set-screw-ucf-type/ucf204)
