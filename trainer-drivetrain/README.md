@@ -1,6 +1,6 @@
 # Trainer drive module: parametric CAD (one machine)
 
-Concept-level CAD of one machine: M8325s motor, two-stage belt reduction, Ø51 mm drum on a Ø20 mm shaft, rope path with a level-wind and a load-cell sheave, the interface for changing the plane of motion, the rack bracket, and the electronics tray with printable brackets. It is built from the requirements doc ([Motorized Flywheel Trainer: Requirements & Sizing](https://claude.ai/artifact/YNdUnUiY661h64oEfWomXs)) and catalogue dimensions. It is ready for layout and design review, **not for fabrication**: shafts, plates and the rack interface still need detailing and FEA.
+Concept-level CAD of one machine: M8325s motor, two-stage belt reduction, Ø51 mm drum on a Ø20 mm shaft, rope path with a level-wind and a load-cell sheave, a direct rope exit through a roller fairlead (no output arm), the rack bracket, and the electronics tray with printable brackets. It is built from the requirements doc ([Motorized Flywheel Trainer: Requirements & Sizing](https://claude.ai/artifact/YNdUnUiY661h64oEfWomXs)) and catalogue dimensions. It is ready for layout and design review, **not for fabrication**: shafts, plates and the rack interface still need detailing and FEA.
 
 As of 2026-12-12. All dimensions are in mm.
 
@@ -8,7 +8,7 @@ As of 2026-12-12. All dimensions are in mm.
 
 | File | What it is |
 |---|---|
-| `trainer_machine_assembly.step` | Full assembly, 107 solids, named and coloured. Opens in Fusion 360, FreeCAD, Onshape and SolidWorks |
+| `trainer_machine_assembly.step` | Full assembly, 104 solids, named and coloured. Opens in Fusion 360, FreeCAD, Onshape and SolidWorks |
 | `stl_printed/*.stl`, `*.step` | 5 printable brackets (below) |
 | `renders/*.png` | 7 preview images |
 | `source/assembly.py` | The model. Edit the `P = dict(...)` block at the top, then run `python3 assembly.py` (CadQuery 2.x) |
@@ -29,9 +29,9 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 - Drum shaft: Ø20, 42CrMo4 QT, on 6204-2RS bearings line-bored into side plates L and R. Bearing span is 124 mm.
 - Drum: Ø51 root, 90 mm grooved (15 working + 3 dead wraps at 5 mm pitch), 5 mm UHMWPE rope. Held by a keyless locking assembly, about 20 × 28 mm (size assumed).
 
-**Rope path**: drum → level-wind traverse sheave (Ø51 tread, on an MGN12H carriage, driven by a TR10×2 screw at 2.5 rev per drum rev through a 3M 40T:16T belt) → fixed load-cell sheave (Ø81 tread, 90° wrap, 500 kg S-beam cell on M12 rod ends plus a two-force stabiliser link) → hollow plane-of-motion hub.
+**Rope path**: drum → level-wind traverse sheave (Ø51 tread, on an MGN12H carriage, driven by a TR10×2 screw at 2.5 rev per drum rev through a 3M 40T:16T belt) → fixed load-cell sheave (Ø81 tread, 90° wrap, 500 kg S-beam cell on M12 rod ends plus a two-force stabiliser link) → 4-roller fairlead on the front plate → handle.
 
-**Plane-of-motion interface**: the rope enters along the hub's axis, so rotating the arm doesn't change the rope path upstream. The hub has two 61814 bearings, a Ø190 index plate with 24 holes (every 15°), a Ø12 index pin in double shear with an M12 proximity sensor (P1, P2), and a 100 × 50 arm weldment with a turning sheave. The arm length (450) and the swivel pulley at its tip are placeholders.
+**Rope exit (no output arm, changed 2026-12-12 at your request)**: the rope leaves the load-cell sheave along −Y and exits through a 4-roller fairlead (Ø25 rollers, 60 mm frame) on a small front plate, about 390 mm in front of the upright and 273 mm below the drum. A Ø30 bump stop on the rope keeps the handle off the rollers. The plane of motion now comes from where the machine sits on the rack and the angle at which the user pulls through the fairlead. The P1–P4 requirements (indexed arm, pin sensor) no longer apply.
 
 **Rack**: 8 mm S355 bracket wrapping three sides of the 75 × 75 upright. Two Ø25 pins sit 4 hole pitches (203 mm) apart, plus a clamp bar with an M12 push screw to stop rattle (R1, R2).
 
@@ -69,7 +69,8 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 6. **A Ø47 locking bush won't fit inside a Ø51 drum.** It would leave 2 mm of wall under the groove. I assumed a compact 20 × 28 locking assembly. Confirm a real part, or move the bush into a hub outside the grooved length.
 7. **The ODrive Pro's current datasheet rates it 20 A in free air, 80 A continuous with active cooling, and 100 A peak for 3 s.** The doc says 70 A / 120 A. A fan on the ODrive is therefore **mandatory**, not optional; 60 A continuous and 80 A peak still fit within the new ratings. The Regen Clamp's 2 Ω resistor draws about 26 A at 52 V, which is above the clamp's 20 A free-air brake rating, so the clamp must be **mounted by its heat spreader to metal** (40 A rating).
 8. **The HS300 resistor's 300 W rating assumes a 5,780 cm² heatsink** ([Rapid listing](https://rapidonline.com/300w-arcol-power-resistor-aluminium-clad-hs-series-517876)). I bolted it to plate L, which is 3 kg of aluminium. One 25 kJ heavy set warms the plate only about 9 K. My assumption for the average is about 140 W over a long heavy session; natural convection would let the plate approach +100 K, with a time constant of about 35 minutes. **Plan a fan or a finned heatsink for the resistor**, and keep the PT1000 derating from E5.
-9. **The arm makes the rack-mount check in R3 optimistic.** R3 assumed a 150 mm offset. In this model the rope leaves the hub about 390 mm in front of the upright, and a 450 mm arm adds a twisting moment on the bracket of up to about 1.8 kNm at L3. The two-pin bracket and the bottom plate (12 mm aluminium, cantilevered about 300 mm) need FEA once the arm length and the rack wall thickness (Q3) are known. The bottom plate and front plate will probably need to be steel.
+9. **Removing the arm removes the large twisting moment, but the R3 offset is still optimistic.** The fairlead sits about 390 mm in front of the upright, against the 150 mm R3 assumed. At L3 (3.9 kN) a vertical pull gives about 1.5 kNm on the bracket, or about 7.5 kN per pin over the 203 mm spacing. The bottom plate is 12 mm aluminium cantilevered about 300 mm, so it and the bracket still need FEA once the rack wall thickness (Q3) is known.
+10. **Pull angles through the fairlead.** The rollers protect the rope at any exit angle, and the level-wind and load-cell sheave upstream are unaffected. Pulls far off-axis (more than about 60°) press the rope hard against one roller and add friction that the load cell can't see, because the fairlead is downstream of the cell. That's Q7/LC4 again. Measure the friction at the steepest angle you plan to use, or correct for it in software.
 
 ## Assumed or placeholder dimensions (check before you build)
 
@@ -78,6 +79,7 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 - The ODrive Pro needs an encoder. The model shows a placeholder board inside plate O, behind the motor's magnet. Check which encoder the ODrive Pro supports with the M8325s magnet.
 - Load cell: LC103B-500 class, about 61 × 51 × 20. The 90° wrap is preserved, but cell force now equals rope tension × 1.414 × (lever geometry). Calibrate with K2.
 - Locking assembly 20 × 28, HS300 flange width (about 72 mm), C14 inlet cut-out, ADC hole pattern, and the 672-3M level-wind belt (nearest standard length; it may need an idler).
+- The fairlead roller size and frame are generic; a commercial 4-roller fairlead rated for 5 mm rope at 4 kN or more would replace them.
 - Belt guards and a full cover are not modelled. Both are needed before anyone else uses the machine.
 
 ## Sources

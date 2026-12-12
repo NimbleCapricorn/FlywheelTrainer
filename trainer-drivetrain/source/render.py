@@ -51,9 +51,9 @@ C = (-60, -150, -20)
 shot("01_iso_user_side.png", (-1350, -1500, 700), C, title="Iso view from the user side (rack upright at back)")
 shot("02_iso_gear_side.png", (1400, -1300, 650), (40, -140, 40), title="Gear side: M8325s -> HTD 5M 18:44 -> HTD 8M 22:50 -> drum", zoom=1.25)
 shot("03_front.png", (-60, -2500, -20), C, parallel=True, scale=560, title="Front view (from the user)")
-shot("04_side_gear.png", (2500, -150, -20), (0, -150, 20), parallel=True, scale=470, title="Side view from +X (gear side)", hide=("pom",))
+shot("04_side_gear.png", (2500, -150, -20), (0, -150, 20), parallel=True, scale=470, title="Side view from +X (gear side)", hide=("exit",))
 shot("05_electronics.png", (-1500, -500, 250), (-150, -160, 70), title="Electronics tray (-X side): PSU, ODrive Pro + fan, MCU/ADC, regen clamp, mains panel", zoom=1.4)
 shot("06_rope_path_from_below.png", (700, -1300, -900), (-110, -210, -200), hide=("rack", "electronics", "printed"), ghost=("frame",),
-     title="Rope path: drum -> level-wind traverse sheave -> load-cell sheave -> plane-of-motion hub (frame ghosted)", zoom=1.35)
-shot("07_drive_internals.png", (900, -1000, 900), (20, -140, 60), hide=("electronics", "printed", "rack", "pom"), ghost=("frame",),
+     title="Rope path: drum -> level-wind traverse sheave -> load-cell sheave -> fairlead exit (frame ghosted)", zoom=1.35)
+shot("07_drive_internals.png", (900, -1000, 900), (20, -140, 60), hide=("electronics", "printed", "rack", "exit"), ghost=("frame",),
      title="Drive internals (frame ghosted, electronics hidden)", zoom=1.3)

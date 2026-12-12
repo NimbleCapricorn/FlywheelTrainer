@@ -29,9 +29,7 @@
   "lw_screw_T": 16,
   "trav_pitch_r": 28.0,
   "fixed_pitch_r": 43.0,
-  "x_rope_display": 12.5,
-  "arm_angle_deg": -120.0,
-  "arm_len": 450.0
+  "x_rope_display": 12.5
  },
  "derived": {
   "C1_mm": 108.01847790681623,

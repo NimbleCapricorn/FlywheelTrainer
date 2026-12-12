@@ -27,7 +27,6 @@ P = dict(
     # rope path
     trav_pitch_r=28.0, fixed_pitch_r=43.0,
     x_rope_display=12.5,        # where the rope leaves the drum in this snapshot
-    arm_angle_deg=-120.0, arm_len=450.0,
 )
 pt, gap = P["plate_t"], P["plate_gap"]
 XL_in, XR_in = -gap/2, gap/2                   # inner faces
@@ -110,7 +109,7 @@ add("side_plate_R (12 mm 6082-T6)", Rp, ALU, "frame")
 tie = box(XL_in, XR_in, Y_FRONT, Y_FRONT + 30, 163, 175)
 add("top_tie", tie, ALU, "frame")
 
-# bottom plate carries level-wind, load-cell sheave and plane-of-motion hub
+# bottom plate carries level-wind, load-cell sheave and the rope-exit fairlead
 BPX0, BPY0 = -340.0, -312.0
 bp = box(BPX0, XR_out, BPY0, Y_BACK, -182, -170)
 bp = bp.cut(box(-50, 50, Y_ROPE - 17, Y_ROPE + 17, -190, -160))           # rope slot
@@ -239,56 +238,30 @@ add("stabiliser_link (two-force, ~0 load)", fuse(cyl(10, (s0.x, s0.y, s0.z), (s1
                                                 cylZ(10, -256, Z_ROPE + 12, XF, YF)), STEEL, "loadcell")
 add("stabiliser_anchor", box(s1.x - 10, s1.x + 10, s1.y - 10, s1.y + 10, -262, -182), DARK, "loadcell")
 
-# ============================================================ PLANE-OF-MOTION HUB (interface)
+# ============================================================ ROPE EXIT (direct drum output, no arm)
+# Rope leaves the load-cell sheave along -Y and exits through a 4-roller fairlead on the front plate.
 XH, ZH = XF - rf, Z_ROPE
-fp = box(BPX0, -146, BPY0, BPY0 + 12, -390, -182).cut(cylY(90, BPY0 - 1, BPY0 + 13, XH, ZH)).cut(cylY(12.5, BPY0 - 1, BPY0 + 13, XH, ZH + 80))
-add("front_plate_FP (hub mount)", fp, ALU, "pom")
-add("hub_housing", tube(110, 90, (XH, BPY0 + 12, ZH), (XH, BPY0 + 32, ZH)), DARK, "pom")
-add("bearing_61814_a", tube(90, 70, (XH, BPY0 + 18, ZH), (XH, BPY0 + 28, ZH)), BLACK, "pom")
-add("bearing_61814_b", tube(90, 70, (XH, BPY0 + 1, ZH), (XH, BPY0 + 11, ZH)), BLACK, "pom")
-aa = math.radians(P["arm_angle_deg"])
-ad = V(math.cos(aa), 0, math.sin(aa))
-YA = BPY0 - 78                      # turning plane inside the arm
-ip = cylY(190, BPY0 - 12, BPY0 - 2, XH, ZH).cut(cylY(70.5, BPY0 - 13, BPY0 - 1, XH, ZH))
-for k in range(24):
-    a = math.radians(15*k)
-    ip = ip.cut(cylY(12.5, BPY0 - 13, BPY0 - 1, XH + 80*math.cos(a), ZH + 80*math.sin(a)))
-add("index_plate_24x15deg_D190", ip, STEEL, "pom")
-pin_z = ZH + 80
-pb = fuse(box(XH - 20, XH + 20, BPY0 - 24, BPY0 - 14, pin_z - 20, ZH + 107),
-          box(XH - 20, XH + 20, BPY0 - 24, BPY0, ZH + 97, ZH + 107))
-pb = pb.cut(cylY(12.5, BPY0 - 30, BPY0 + 20, XH, pin_z))
-add("index_pin_bracket (double shear, P1)", pb, DARK, "pom")
-add("index_pin_D12 + sensor M12 (P2)", fuse(cylY(12, BPY0 - 34, BPY0 + 12, XH, pin_z),
-                                            cylY(12, BPY0 - 24, BPY0 - 14, XH, pin_z + 20)), RED, "pom")
-# arm weldment: rotating hub tube + 100 x 50 rectangular arm that encloses the turning sheave
-L_ARM = P["arm_len"]
-arm = cq.Solid.makeBox(L_ARM + 50, 100, 50, V(-50, -50, -25))
-arm = arm.cut(cq.Solid.makeBox(L_ARM + 52, 92, 42, V(-51, -46, -21)))
-arm = arm.rotate(V(0, 0, 0), V(0, 1, 0), -P["arm_angle_deg"]).translate(V(XH, YA, ZH))
-hub_t = tube(70, 50, (XH, YA + 50, ZH), (XH, BPY0 + 30, ZH))
-arm = fuse(arm, hub_t).cut(cylY(50, YA + 40, YA + 60, XH, ZH))
-add("arm_weldment: hub tube OD70 + 100x50 arm (placeholder length)", arm, DARK, "pom")
-tip = V(XH, YA, ZH) + ad*L_ARM
-swc = tip + ad*36 - V(0, 40, 0)
-add("swivel_pulley_at_arm_tip (placeholder)", fuse(cq.Solid.makeSphere(30, swc),
-                                                    cyl(26, (tip + ad*2 - V(0, 40, 0)).toTuple(), swc.toTuple())), STEEL, "pom")
-sc = V(XH, YA, ZH) + ad*40
-sax = V(0, 1, 0).cross(ad)
-hs = sheave(40, 5, 12, (0, 0, 0), 'Z')
-zax = V(0, 0, 1); ang = math.degrees(math.acos(max(-1, min(1, zax.dot(sax)))))
-rax = zax.cross(sax)
-if rax.Length > 1e-9: hs = hs.rotate(V(0, 0, 0), rax, ang)
-add("hub_turning_sheave D81 (rotates with arm)", hs.translate(sc), STEEL, "pom")
+fp = box(XH - 70, XH + 70, BPY0, BPY0 + 12, ZH - 70, -182).cut(cylY(40, BPY0 - 1, BPY0 + 13, XH, ZH))
+add("front_plate_FP (fairlead mount)", fp, ALU, "exit")
+FY0, FY1 = BPY0 - 60, BPY0
+frame = box(XH - 50, XH + 50, FY0, FY1, ZH - 50, ZH + 50).cut(box(XH - 34, XH + 34, FY0 - 1, FY1 + 1, ZH - 34, ZH + 34))
+add("roller_fairlead_frame (4-roller)", frame, DARK, "exit")
+gapr = 2.5 + 0.5 + 12.5                     # rope radius + clearance + roller radius
+FYc = (FY0 + FY1)/2
+for sx in (-1, 1):
+    add("fairlead_roller_vertical_D25", cylZ(25, ZH - 34, ZH + 34, XH + sx*gapr, FYc - 13), STEEL, "exit")
+for sz in (-1, 1):
+    add("fairlead_roller_horizontal_D25", cylX(25, XH - 34, XH + 34, FYc + 13, ZH + sz*gapr), STEEL, "exit")
+Y_HANDLE = BPY0 - 420
+add("rope_stop_ball_D30 (handle bump stop)", cq.Solid.makeSphere(15, V(XH, FY0 - 40, ZH)), RED, "exit")
+add("handle_ring (placeholder)", cq.Solid.makeTorus(30, 6, V(XH, Y_HANDLE - 30, ZH), V(1, 0, 0)), DARK, "exit")
 
 # ============================================================ ROPE PATH
 pts = [(xr, Y_ROPE, DZ), (xr, Y_ROPE, ZS)]
 pts += arc_points((cx, Y_ROPE, ZS), P["trav_pitch_r"], 0, -90, 'XZ', 8)[1:]
 pts += [(XF, Y_ROPE, Z_ROPE)]
 pts += arc_points((XF, YF, Z_ROPE), rf, 90, 180, 'XY', 8)[1:]
-pts += [(XH, YA, ZH)]
-pts += [(XH + ad.x*(40 - 40*math.cos(math.radians(t))), YA - 40*math.sin(math.radians(t)), ZH + ad.z*(40 - 40*math.cos(math.radians(t)))) for t in range(10, 91, 10)]
-pts += [(tip + ad*5 - V(0, 40, 0)).toTuple()]
+pts += [(XH, Y_HANDLE, ZH)]
 add("rope_UHMWPE_D5", rope_polyline(pts, 5), ROPE, "rope")
 
 # ============================================================ ELECTRONICS
