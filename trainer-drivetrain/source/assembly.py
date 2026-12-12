@@ -1,0 +1,344 @@
+"""Motorized cable trainer - one machine (drive module + rack bracket + electronics).
+Run:  python3 assembly.py  -> writes STEP/STL into OUT.
+Coordinates: X along the drum shaft, -Y toward the user, +Z up, upright centre at X=Y=0."""
+import math, os, json
+import cadquery as cq
+from cadquery import Vector as V
+from parts import *
+import printed
+
+OUT = os.environ.get("OUT", "/mnt/project-files/cad/trainer-drivetrain")
+
+# ============================================================ PARAMETERS
+P = dict(
+    # rack (Q3 open: hole pitch and wall thickness ASSUMED)
+    upright=75.0, upright_wall=3.0, hole_d=25.5, hole_pitch=50.8,
+    # frame plates (6082-T6 aluminium assumed)
+    plate_t=12.0, plate_gap=112.0,
+    # drum (requirements doc M4: 51 mm root, single-layer helical groove, 5 mm pitch)
+    drum_root_d=51.0, rope_d=5.0, groove_pitch=5.0, wraps_working=15, wraps_dead=3,
+    drum_y=-150.0, drum_z=0.0,
+    # belt stages (chosen here): 44/18 x 50/22 = 5.56:1 -> N/r = 198.5 /m at the 28 mm rope radius
+    s1_pitch=5, s1_small=18, s1_big=44, s1_belt_w=25, s1_belt_L=375,   # HTD 5M
+    s2_pitch=8, s2_small=22, s2_big=50, s2_belt_w=30, s2_belt_L=576,   # HTD 8M
+    s2_angle_deg=80.0,          # direction drum -> intermediate shaft, from +Y toward rack (deg from horizontal)
+    # level-wind (proposed): TR10x2 screw, 3M belt 40T:16T => 5 mm per drum rev = groove pitch
+    lw_screw_lead=2.0, lw_drum_T=40, lw_screw_T=16,
+    # rope path
+    trav_pitch_r=28.0, fixed_pitch_r=43.0,
+    x_rope_display=12.5,        # where the rope leaves the drum in this snapshot
+    arm_angle_deg=-120.0, arm_len=450.0,
+)
+pt, gap = P["plate_t"], P["plate_gap"]
+XL_in, XR_in = -gap/2, gap/2                   # inner faces
+XL_out, XR_out = XL_in - pt, XR_in + pt
+XL_c, XR_c = XL_in - pt/2, XR_in + pt/2        # bearing centre planes
+DY, DZ = P["drum_y"], P["drum_z"]
+rope_r = P["drum_root_d"]/2 + P["rope_d"]/2     # rope centreline radius on drum = 28
+Y_ROPE = DY - rope_r                           # rope plane leaving the drum (front tangent)
+
+parts = []      # (name, shape, colour, group)
+def add(name, shape, colour, group):
+    parts.append((name, shape, colour, group))
+
+ALU, STEEL, DARK, BLACK, PRINT, PCB, BELT, ROPE, COPPER = (
+    (0.75, 0.77, 0.80), (0.55, 0.57, 0.60), (0.25, 0.26, 0.28), (0.08, 0.08, 0.09),
+    (0.95, 0.45, 0.10), (0.10, 0.45, 0.20), (0.15, 0.15, 0.15), (0.95, 0.85, 0.20), (0.75, 0.45, 0.2))
+RACK, PSU_C, RED = (0.15, 0.20, 0.35), (0.62, 0.62, 0.58), (0.80, 0.10, 0.10)
+
+# ============================================================ RACK + BRACKET
+u = P["upright"]/2
+rack = box(-u, u, -u, u, -600, 600).cut(box(-u + P["upright_wall"], u - P["upright_wall"],
+                                            -u + P["upright_wall"], u - P["upright_wall"], -601, 601))
+for k in range(-11, 12):
+    z = k*P["hole_pitch"]
+    rack = rack.cut(cylX(P["hole_d"], -50, 50, 0, z))
+add("rack_upright_75x75 (reference)", rack, RACK, "rack")
+
+PIN_Z = (-5*P["hole_pitch"], -1*P["hole_pitch"])   # 4 hole pitches apart (203 mm)
+bt = 8.0
+br_front = box(-u - bt - 0.5, u + bt + 0.5, -u - 10, -u, -300, 30)
+br_sides = fuse(box(-u - bt - 0.5, -u - 0.5, -u - 10, u + 20, -300, 30),
+                box(u + 0.5, u + bt + 0.5, -u - 10, u + 20, -300, 30))
+bracket = fuse(br_front, br_sides)
+for z in PIN_Z:
+    bracket = bracket.cut(cylX(25.6, -60, 60, 0, z))
+for z in (-150, -100):
+    bracket = bracket.cut(cylX(10.5, -60, 60, u + 10, z - 5))   # clamp-bar bolts
+for (x, z) in [(-28, 10), (28, 10), (-28, -165), (28, -165)]:
+    bracket = bracket.cut(cylY(10.5, -60, -30, x, z))           # M10 to spine plate
+add("rack_bracket (S355 8 mm, welded)", bracket, DARK, "rack")
+for z in PIN_Z:
+    add(f"rack_pin_D25_z{int(z)}", fuse(cylX(25, -u - bt - 6, u + bt + 6, 0, z),
+                                        cylX(38, -u - bt - 12, -u - bt - 1, 0, z)), STEEL, "rack")
+clamp = box(-u - 0.5, u + 0.5, u + 3, u + 15, -170, -85)
+for z in (-155, -105):
+    clamp = clamp.cut(cylX(10.5, -60, 60, u + 10, z))
+clamp = clamp.cut(cylY(12.5, u, u + 20, 0, -128))
+add("clamp_bar (anti-rattle, R2)", clamp, DARK, "rack")
+add("clamp_screw_M12", cylY(12, u - 0.0, u + 30, 0, -128), STEEL, "rack")
+
+# ============================================================ FRAME PLATES
+Y_BACK, Y_FRONT = -59.5, -260.0
+Z_BOT = -170.0
+spine = box(XL_out, XR_out, Y_BACK, -47.5, -182, 175)
+for (x, z) in [(-28, 10), (28, 10), (-28, -165), (28, -165)]:
+    spine = spine.cut(cylY(10.5, -70, -40, x, z))
+add("spine_plate (to rack bracket)", spine, ALU, "frame")
+
+def side_plate(x0, x1, ztop):
+    return box(x0, x1, Y_FRONT, Y_BACK, Z_BOT, ztop)
+
+Lp = side_plate(XL_out, XL_in, 300.0)
+Rp = side_plate(XR_in, XR_out, 175.0)
+# bearing bores
+Lp = Lp.cut(cylX(47, XL_out - 1, XL_in + 1, DY, DZ))
+Rp = Rp.cut(cylX(47, XR_in - 1, XR_out + 1, DY, DZ))
+
+# ---------- stage 2 geometry
+pd = lambda T, p: T*p/math.pi
+s2d, s2D = pd(P["s2_small"], 8), pd(P["s2_big"], 8)
+C2 = centre_for_belt(P["s2_belt_L"], s2D, s2d)
+a2 = math.radians(P["s2_angle_deg"])
+IY, IZ = DY + C2*math.cos(a2), DZ + C2*math.sin(a2)
+s1d, s1D = pd(P["s1_small"], 5), pd(P["s1_big"], 5)
+C1 = centre_for_belt(P["s1_belt_L"], s1D, s1d)
+MY, MZ = IY, IZ + C1
+Rp = Rp.cut(cylX(42, XR_in - 1, XR_out + 1, IY, IZ))
+add("side_plate_L (12 mm 6082-T6, line-bored with R)", Lp, ALU, "frame")
+add("side_plate_R (12 mm 6082-T6)", Rp, ALU, "frame")
+tie = box(XL_in, XR_in, Y_FRONT, Y_FRONT + 30, 163, 175)
+add("top_tie", tie, ALU, "frame")
+
+# bottom plate carries level-wind, load-cell sheave and plane-of-motion hub
+BPX0, BPY0 = -340.0, -312.0
+bp = box(BPX0, XR_out, BPY0, Y_BACK, -182, -170)
+bp = bp.cut(box(-50, 50, Y_ROPE - 17, Y_ROPE + 17, -190, -160))           # rope slot
+add("bottom_plate (12 mm; FEA needed for arm loads)", bp, ALU, "frame")
+
+# ============================================================ DRUM SHAFT LINE
+drum_len = (P["wraps_working"] + P["wraps_dead"])*P["groove_pitch"]       # 90 mm grooved
+add("drum_shaft_D20 (42CrMo4 QT)", cylX(20, -76, 127, DY, DZ), STEEL, "drive")
+drum = cylX(P["drum_root_d"], -drum_len/2, drum_len/2, DY, DZ)
+for k in range(int(drum_len/P["groove_pitch"]) + 1):                      # groove crests (cosmetic)
+    x = -drum_len/2 + k*P["groove_pitch"]
+    drum = drum.fuse(cylX(P["drum_root_d"] + 3.5, x - 0.6, x + 0.6, DY, DZ))
+drum = fuse(drum, cylX(68, -drum_len/2 - 5, -drum_len/2, DY, DZ), cylX(68, drum_len/2, drum_len/2 + 5, DY, DZ))
+drum = drum.cut(cylX(28, -100, 100, DY, DZ))
+add("rope_drum D51 root x 90 grooved (5 mm pitch)", drum, ALU, "drive")
+add("locking_assembly 20x28 (ASSUMED size)", tube(28, 20, (-45, DY, DZ), (-27, DY, DZ)), STEEL, "drive")
+for (a, b) in [(XL_c + 7, -drum_len/2 - 5), (drum_len/2 + 5, XR_c - 7)]:
+    add("shaft_spacer", tube(28, 20.2, (a, DY, DZ), (b, DY, DZ)), STEEL, "drive")
+add("bearing_6204-2RS_L", bearing(20, 47, 14, XL_c, DY, DZ), BLACK, "drive")
+add("bearing_6204-2RS_R", bearing(20, 47, 14, XR_c, DY, DZ), BLACK, "drive")
+
+# rope wound on drum (cosmetic) + rope leaving
+xr = P["x_rope_display"]
+for k in range(1, 7):
+    x = xr + k*P["groove_pitch"]
+    if x < drum_len/2 - 2:
+        add(f"rope_wrap_{k}", cq.Solid.makeTorus(rope_r, P["rope_d"]/2, V(x, DY, DZ), V(1, 0, 0)), ROPE, "rope")
+
+# ---------- stage 2: 22T -> 50T HTD 8M, 30 mm
+X_S2 = XR_out + 22
+p50, _ = timing_pulley(P["s2_big"], 8, 30, 20, X_S2, DY, DZ, hub_d=60, hub_l=0)
+add("pulley_HTD8M_50T_30mm (taper bush 1610)", p50, STEEL, "drive")
+p22, _ = timing_pulley(P["s2_small"], 8, 30, 20, X_S2, IY, IZ)
+add("pulley_HTD8M_22T_30mm", p22, STEEL, "drive")
+add(f"belt_HTD_{P['s2_belt_L']}-8M-30", belt_loop((DY, DZ), s2D/2, (IY, IZ), s2d/2, X_S2 - 15, 30, 5.6), BELT, "drive")
+
+# ---------- intermediate shaft
+XO_in, XO_out = 112.0, 124.0
+XB_in, XB_out = 210.0, 222.0
+add("intermediate_shaft_D20", cylX(20, XR_in - 2, XB_out + 6, IY, IZ), STEEL, "drive")
+add("bearing_6004-2RS_R", bearing(20, 42, 12, XR_c, IY, IZ), BLACK, "drive")
+add("bearing_6004-2RS_B", bearing(20, 42, 12, (XB_in + XB_out)/2, IY, IZ), BLACK, "drive")
+
+# ---------- O plate (motor plate) and B plate (outboard bridge)
+Op = box(XO_in, XO_out, -215, -45, 95, 300)
+Op = Op.cut(cylX(24, XO_in - 1, XO_out + 1, IY, IZ)).cut(cylX(30, XO_in - 1, XO_out + 1, MY, MZ))
+for k in range(4):
+    a = 2*math.pi*k/4 + math.pi/4
+    Op = Op.cut(cylX(4.5, XO_in - 1, XO_out + 1, MY + 20*math.cos(a), MZ + 20*math.sin(a)))
+add("motor_plate_O (12 mm)", Op, ALU, "frame")
+Bp = box(XB_in, XB_out, -180, -70, 100, 300)
+Bp = Bp.cut(cylX(42, XB_in - 1, XB_out + 1, IY, IZ)).cut(cylX(26, XB_in - 1, XB_out + 1, MY, MZ))
+add("bridge_plate_B (10-12 mm)", Bp, ALU, "frame")
+for (y, z) in [(-205, 110), (-205, 165), (-70, 105), (-70, 165)]:
+    add("standoff_R-O_D16", cylX(16, XR_out, XO_in, y, z), STEEL, "frame")
+for (y, z) in [(-170, 110), (-80, 110), (-170, 290), (-80, 290)]:
+    add("standoff_O-B_D16", cylX(16, XO_out, XB_in, y, z), STEEL, "frame")
+
+# ---------- motor + stage 1: 18T -> 40T HTD 5M, 25 mm
+add("motor_ODrive_M8325s", m8325s(XO_out, MY, MZ, +1), DARK, "drive")
+add("encoder_board (placeholder, inside O plate)", box(XO_in - 5, XO_in - 1, MY - 15, MY + 15, MZ - 15, MZ + 15), PCB, "electronics")
+X_S1 = 188.0
+p18, _ = timing_pulley(P["s1_small"], 5, 25, 10, X_S1, MY, MZ)
+add("pulley_HTD5M_18T_25mm (bolted to rotor, M3 PCD31)", p18, STEEL, "drive")
+add("motor_pulley_stub_D10", cylX(10, X_S1 + 10, XB_out + 3, MY, MZ), STEEL, "drive")
+add("bearing_6000-2RS_B (outboard support)", bearing(10, 26, 8, (XB_in + XB_out)/2, MY, MZ), BLACK, "drive")
+p40, _ = timing_pulley(P["s1_big"], 5, 25, 20, X_S1, IY, IZ)
+add("pulley_HTD5M_40T_25mm", p40, STEEL, "drive")
+add(f"belt_HTD_{P['s1_belt_L']}-5M-25", belt_loop((MY, MZ), s1d/2, (IY, IZ), s1D/2, X_S1 - 12.5, 25, 3.8), BELT, "drive")
+add("fan_80x80x25_motor (12 V)", fan(80, 25, (167, MY - 46 - 25 - 12.5 - 2, MZ), 'Y'), BLACK, "electronics")
+duct = printed.motor_fan_duct().rotate(V(0, 0, 0), V(1, 0, 0), -90).translate(V(167, MY - 46 - 25 - 2, MZ))
+add("PRINT motor_fan_duct", duct, PRINT, "printed")
+
+# ============================================================ LEVEL-WIND (proposed)
+lw_dT, lw_sT = P["lw_drum_T"], P["lw_screw_T"]
+LWY, LWZ = Y_ROPE, -292.0   # screw in the rope plane, just below the rope exit
+X_LWP = 120.0
+pl1, _ = timing_pulley(lw_dT, 3, 9, 20, X_LWP, DY, DZ)
+pl2, _ = timing_pulley(lw_sT, 3, 9, 10, X_LWP, LWY, LWZ)
+add("pulley_3M_40T_9mm (drum shaft +X end, level-wind drive)", pl1, STEEL, "levelwind")
+add("pulley_3M_16T_9mm (screw)", pl2, STEEL, "levelwind")
+add("belt_3M_672_9mm (nearest std; check)", belt_loop((DY, DZ), pd(lw_dT, 3)/2, (LWY, LWZ), pd(lw_sT, 3)/2, X_LWP - 4.5, 9, 2.4), BELT, "levelwind")
+add("leadscrew_TR10x2 (ball screw preferred, see notes)", cylX(10, -125, X_LWP + 6, LWY, LWZ), STEEL, "levelwind")
+for xc in (-112.0, 55.0):
+    blk = fuse(box(xc - 12, xc + 12, LWY - 15, LWY + 15, LWZ - 13, LWZ + 13),
+               box(xc - 12, xc + 12, LWY + 15, LWY + 23, LWZ - 13, -182))      # hanger on the +Y side, clear of the rope
+    blk = blk.cut(cylX(10.5, xc - 20, xc + 20, LWY, LWZ))
+    add(f"screw_support_BK10/BF10_{int(xc)}", blk, DARK, "levelwind")
+add("linear_rail_MGN12", box(-100, 45, -156, -144, -190, -182), STEEL, "levelwind")
+cx = xr - P["trav_pitch_r"]          # traverse sheave centre X
+add("MGN12H_carriage", box(cx - 22.7, cx + 22.7, -163.5, -136.5, -195, -185), DARK, "levelwind")
+yoke = fuse(box(cx - 22, cx + 22, -215, -136, -210, -195),
+            box(cx - 18, cx + 18, -170, -166, LWZ - 10, -195),
+            box(cx - 18, cx + 18, -190, -186, LWZ - 10, -195),
+            box(cx - 18, cx + 18, -190, -166, LWZ - 12, LWZ + 10))           # nut block in line with the rope
+yoke = yoke.cut(cylX(10.5, cx - 30, cx + 30, LWY, LWZ))
+add("traverse_yoke (with TR10 nut)", yoke, ALU, "levelwind")
+ZS = -245.0
+add("traverse_sheave D51 tread", sheave(P["trav_pitch_r"], 5, 12, (cx, Y_ROPE, ZS), 'Y'), STEEL, "levelwind")
+add("traverse_axle", cylY(10, -192, -164, cx, ZS), STEEL, "levelwind")
+
+# ============================================================ LOAD-CELL SHEAVE (fixed 90 deg wrap)
+Z_ROPE = ZS - P["trav_pitch_r"]          # rope height after traverse sheave (-273)
+rf = P["fixed_pitch_r"]
+XF, YF = -200.0, Y_ROPE - rf
+add("loadcell_sheave D81 tread", sheave(rf, 5, 12, (XF, YF, Z_ROPE), 'Z'), STEEL, "loadcell")
+add("loadcell_axle", cylZ(10, Z_ROPE - 16, Z_ROPE + 16, XF, YF), STEEL, "loadcell")
+dcell = V(-1, 1, 0).normalized()           # cell pulls sheave toward -X,+Y (reacts the 45 deg resultant)
+yk = fuse(box(XF - 12, XF + 12, YF - 12, YF + 12, Z_ROPE + 8, Z_ROPE + 12),
+          box(XF - 12, XF + 12, YF - 12, YF + 12, Z_ROPE - 12, Z_ROPE - 8))
+yk_arm_end = V(XF, YF, Z_ROPE) + dcell*62
+yk = fuse(yk, cyl(16, (XF, YF, Z_ROPE + 16), (yk_arm_end.x, yk_arm_end.y, Z_ROPE + 16)),
+          cyl(16, (XF, YF, Z_ROPE - 16), (yk_arm_end.x, yk_arm_end.y, Z_ROPE - 16)),
+          cylZ(16, Z_ROPE - 22, Z_ROPE + 22, yk_arm_end.x, yk_arm_end.y),
+          cylZ(10, Z_ROPE + 8, Z_ROPE + 20, XF, YF), cylZ(10, Z_ROPE - 20, Z_ROPE - 8, XF, YF))
+add("loadcell_sheave_yoke", yk, ALU, "loadcell")
+anchor = V(XF, YF, Z_ROPE) + dcell*190
+cell, rods = sbeam_cell((yk_arm_end.x, yk_arm_end.y, Z_ROPE), (anchor.x, anchor.y, Z_ROPE))
+add("loadcell_S-beam_500kg (LC103B-500 class)", cell, (0.2, 0.4, 0.8), "loadcell")
+add("loadcell_rod_ends_M12", rods, STEEL, "loadcell")
+add("loadcell_anchor_bracket", box(anchor.x - 15, anchor.x + 15, anchor.y - 15, anchor.y + 15, Z_ROPE - 15, -182), DARK, "loadcell")
+dperp = V(1, 1, 0).normalized()
+s0 = V(XF, YF, -256) + dperp*20
+s1 = V(XF, YF, -256) + dperp*75
+add("stabiliser_link (two-force, ~0 load)", fuse(cyl(10, (s0.x, s0.y, s0.z), (s1.x, s1.y, s1.z)),
+                                                cylZ(10, -256, Z_ROPE + 12, XF, YF)), STEEL, "loadcell")
+add("stabiliser_anchor", box(s1.x - 10, s1.x + 10, s1.y - 10, s1.y + 10, -262, -182), DARK, "loadcell")
+
+# ============================================================ PLANE-OF-MOTION HUB (interface)
+XH, ZH = XF - rf, Z_ROPE
+fp = box(BPX0, -146, BPY0, BPY0 + 12, -390, -182).cut(cylY(90, BPY0 - 1, BPY0 + 13, XH, ZH)).cut(cylY(12.5, BPY0 - 1, BPY0 + 13, XH, ZH + 80))
+add("front_plate_FP (hub mount)", fp, ALU, "pom")
+add("hub_housing", tube(110, 90, (XH, BPY0 + 12, ZH), (XH, BPY0 + 32, ZH)), DARK, "pom")
+add("bearing_61814_a", tube(90, 70, (XH, BPY0 + 18, ZH), (XH, BPY0 + 28, ZH)), BLACK, "pom")
+add("bearing_61814_b", tube(90, 70, (XH, BPY0 + 1, ZH), (XH, BPY0 + 11, ZH)), BLACK, "pom")
+aa = math.radians(P["arm_angle_deg"])
+ad = V(math.cos(aa), 0, math.sin(aa))
+YA = BPY0 - 78                      # turning plane inside the arm
+ip = cylY(190, BPY0 - 12, BPY0 - 2, XH, ZH).cut(cylY(70.5, BPY0 - 13, BPY0 - 1, XH, ZH))
+for k in range(24):
+    a = math.radians(15*k)
+    ip = ip.cut(cylY(12.5, BPY0 - 13, BPY0 - 1, XH + 80*math.cos(a), ZH + 80*math.sin(a)))
+add("index_plate_24x15deg_D190", ip, STEEL, "pom")
+pin_z = ZH + 80
+pb = fuse(box(XH - 20, XH + 20, BPY0 - 24, BPY0 - 14, pin_z - 20, ZH + 107),
+          box(XH - 20, XH + 20, BPY0 - 24, BPY0, ZH + 97, ZH + 107))
+pb = pb.cut(cylY(12.5, BPY0 - 30, BPY0 + 20, XH, pin_z))
+add("index_pin_bracket (double shear, P1)", pb, DARK, "pom")
+add("index_pin_D12 + sensor M12 (P2)", fuse(cylY(12, BPY0 - 34, BPY0 + 12, XH, pin_z),
+                                            cylY(12, BPY0 - 24, BPY0 - 14, XH, pin_z + 20)), RED, "pom")
+# arm weldment: rotating hub tube + 100 x 50 rectangular arm that encloses the turning sheave
+L_ARM = P["arm_len"]
+arm = cq.Solid.makeBox(L_ARM + 50, 100, 50, V(-50, -50, -25))
+arm = arm.cut(cq.Solid.makeBox(L_ARM + 52, 92, 42, V(-51, -46, -21)))
+arm = arm.rotate(V(0, 0, 0), V(0, 1, 0), -P["arm_angle_deg"]).translate(V(XH, YA, ZH))
+hub_t = tube(70, 50, (XH, YA + 50, ZH), (XH, BPY0 + 30, ZH))
+arm = fuse(arm, hub_t).cut(cylY(50, YA + 40, YA + 60, XH, ZH))
+add("arm_weldment: hub tube OD70 + 100x50 arm (placeholder length)", arm, DARK, "pom")
+tip = V(XH, YA, ZH) + ad*L_ARM
+swc = tip + ad*36 - V(0, 40, 0)
+add("swivel_pulley_at_arm_tip (placeholder)", fuse(cq.Solid.makeSphere(30, swc),
+                                                    cyl(26, (tip + ad*2 - V(0, 40, 0)).toTuple(), swc.toTuple())), STEEL, "pom")
+sc = V(XH, YA, ZH) + ad*40
+sax = V(0, 1, 0).cross(ad)
+hs = sheave(40, 5, 12, (0, 0, 0), 'Z')
+zax = V(0, 0, 1); ang = math.degrees(math.acos(max(-1, min(1, zax.dot(sax)))))
+rax = zax.cross(sax)
+if rax.Length > 1e-9: hs = hs.rotate(V(0, 0, 0), rax, ang)
+add("hub_turning_sheave D81 (rotates with arm)", hs.translate(sc), STEEL, "pom")
+
+# ============================================================ ROPE PATH
+pts = [(xr, Y_ROPE, DZ), (xr, Y_ROPE, ZS)]
+pts += arc_points((cx, Y_ROPE, ZS), P["trav_pitch_r"], 0, -90, 'XZ', 8)[1:]
+pts += [(XF, Y_ROPE, Z_ROPE)]
+pts += arc_points((XF, YF, Z_ROPE), rf, 90, 180, 'XY', 8)[1:]
+pts += [(XH, YA, ZH)]
+pts += [(XH + ad.x*(40 - 40*math.cos(math.radians(t))), YA - 40*math.sin(math.radians(t)), ZH + ad.z*(40 - 40*math.cos(math.radians(t)))) for t in range(10, 91, 10)]
+pts += [(tip + ad*5 - V(0, 40, 0)).toTuple()]
+add("rope_UHMWPE_D5", rope_polyline(pts, 5), ROPE, "rope")
+
+# ============================================================ ELECTRONICS
+X_TRAY_IN = XL_out - 82        # -150
+X_TRAY = X_TRAY_IN - 4         # outer face -154
+TY0, TY1, TZ0, TZ1 = -264.0, -52.0, -165.0, 300.0
+tray = box(X_TRAY, X_TRAY_IN, TY0, TY1, TZ0, TZ1)
+add("electronics_tray (4 mm aluminium)", tray, ALU, "electronics")
+for (y, z) in [(-252, -150), (-252, 290), (-64, -150), (-64, 290), (-252, 70), (-64, 185)]:
+    add("tray_standoff_D12", cylX(12, X_TRAY_IN, XL_out, y, z), STEEL, "electronics")
+
+def on_tray(shape, y, z, extra_rot=0):
+    s = shape.rotate(V(0, 0, 0), V(0, 0, 1), extra_rot) if extra_rot else shape
+    return s.rotate(V(0, 0, 0), V(0, 1, 0), -90).translate(V(X_TRAY, y, z))
+
+add("PSU_MeanWell_LRS-600N2-48", psu_lrs600(X_TRAY, -198, 185, -1), PSU_C, "electronics")
+sp, bd = odrive_pro(X_TRAY, -94, 230, -1)
+add("ODrive_Pro_heat_spreader", sp, (0.6, 0.6, 0.65), "electronics")
+add("ODrive_Pro_board", bd, PCB, "electronics")
+add("PRINT odrive_fan_shroud", on_tray(printed.odrive_fan_shroud(), -94, 230), PRINT, "printed")
+add("fan_40x40x10_odrive", fan(40, 10, (X_TRAY - 34 - 5, -94, 230), 'X'), BLACK, "electronics")
+add("PRINT mcu_adc_carrier", on_tray(printed.mcu_adc_carrier(), -94, 117), PRINT, "printed")
+add("Teensy_4.1 (61x18)", box(X_TRAY - 4 - 13, X_TRAY - 4 - 11.4, -94 - 9, -94 + 9, 117 - 18 - 31, 117 - 18 + 31), PCB, "electronics")
+add("ADC_board_24bit (placeholder 50x40)", box(X_TRAY - 4 - 8.6, X_TRAY - 4 - 7, -94 - 25, -94 + 25, 117 + 36 - 20, 117 + 36 + 20), PCB, "electronics")
+add("PRINT iec_panel", on_tray(printed.iec_panel(), -94, 5), PRINT, "printed")
+sp, bd = regen_clamp(X_TRAY, -200, -10, -1)
+add("RegenClamp_heat_spreader", sp, (0.6, 0.6, 0.65), "electronics")
+add("RegenClamp_board", bd, PCB, "electronics")
+add("PRINT regen_clamp_cover", on_tray(printed.regen_clamp_cover(), -200, -10), PRINT, "printed")
+add("DIN_rail_35 (fuse, terminals)", box(X_TRAY - 7.5, X_TRAY, -250, -60, -132, -97), STEEL, "electronics")
+add("DC-DC_48to12V (fans; placeholder)", box(X_TRAY - 30, X_TRAY - 7.5, -245, -195, -140, -90), (0.3, 0.3, 0.6), "electronics")
+add("terminal_blocks", box(X_TRAY - 45, X_TRAY - 7.5, -185, -70, -132, -97), (0.3, 0.6, 0.3), "electronics")
+add("brake_resistor_Arcol_HS300_2R (on L plate = heatsink)", hs300(XL_out, -97, 95, -1), COPPER, "electronics")
+
+# ============================================================ EXPORT
+def build_assembly():
+    assy = cq.Assembly(name="trainer_machine")
+    for i, (n, s, c, g) in enumerate(parts):
+        assy.add(cq.Workplane().add(s), name=f"{i:02d}_{n}"[:60].replace(" ", "_").replace("/", "-"),
+                 color=cq.Color(*c))
+    return assy
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(f"{OUT}/stl_printed", exist_ok=True)
+    build_assembly().save(f"{OUT}/trainer_machine_assembly.step")
+    for k, f in printed.PRINTED.items():
+        cq.exporters.export(cq.Workplane().add(f()), f"{OUT}/stl_printed/{k}.stl", tolerance=0.05, angularTolerance=0.1)
+        cq.exporters.export(cq.Workplane().add(f()), f"{OUT}/stl_printed/{k}.step")
+    geo = dict(C1_mm=C1, C2_mm=C2, I=(IY, IZ), M=(MY, MZ), ratio=(P["s1_big"]/P["s1_small"])*(P["s2_big"]/P["s2_small"]),
+               bearing_span_mm=XR_c - XL_c, drum_grooved_mm=drum_len)
+    json.dump(dict(params=P, derived=geo), open(f"{OUT}/parameters_used.json", "w"), indent=1, default=str)
+    print(json.dumps(geo, default=str))
