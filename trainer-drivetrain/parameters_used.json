@@ -29,6 +29,10 @@
   "lw_screw_T": 16,
   "trav_pitch_r": 28.0,
   "fixed_pitch_r": 43.0,
+  "cell_sheave_x": -260.0,
+  "cell_offset_y": 45.0,
+  "cell_anchor_dist": 170.0,
+  "rope_stub": 400.0,
   "x_rope_display": 12.5
  },
  "derived": {

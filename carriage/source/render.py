@@ -67,4 +67,4 @@ shot("05_pull_range.png", (XD + 1800, YD - 500, 400), (XD, YD - 300, 250), paral
 shot("06_receiver_empty.png", (XD - 450, YD - 600, 520), (XD, YD - 0, -10), show=("receiver", "platform"), zoom=1.9,
      title="Empty receiver: drop the tabs in at the windows, slide 60 mm toward the user, pin clicks into the hole")
 shot("07_drive_clearance.png", (XD + 900, YD - 700, 250), (XD, YD, 120), show=("drive", "drive_change") + CAR, ghost=("drive",),
-     title="Drive at its lowest stop, 19 mm above the cheeks; red = existing load-cell sheave turned 90 deg", zoom=1.8)
+     title="Drive at its lowest stop, 19 mm above the cheeks; load-cell sheave turned 90 deg (in the drive model)", zoom=1.8)

@@ -54,7 +54,7 @@ shot("03_front.png", (-60, -2500, -20), C, parallel=True, scale=560, title="Fron
 shot("04_side_gear.png", (2500, -150, -20), (0, -150, 20), parallel=True, scale=470, title="Side view from +X (gear side)", hide=("exit",))
 shot("05_electronics.png", (-1500, -500, 250), (-150, -160, 70), title="Electronics tray (-X side): PSU, ODrive Pro + fan, MCU/ADC, regen clamp, mains box with C14 inlet", zoom=1.4)
 shot("06_rope_path_from_below.png", (700, -1300, -900), (-110, -210, -200), hide=("rack", "electronics", "printed"), ghost=("frame",),
-     title="Rope path: drum -> level-wind traverse sheave -> load-cell sheave -> fairlead exit (frame ghosted)", zoom=1.35)
+     title="Rope path: drum -> level-wind traverse sheave -> load-cell sheave (turned) -> straight down to the carriage (frame ghosted)", zoom=1.35)
 shot("07_drive_internals.png", (900, -1000, 900), (20, -140, 60), hide=("electronics", "printed", "rack", "exit"), ghost=("frame",),
      title="Drive internals (frame ghosted, electronics hidden)", zoom=1.3)
 shot("08_mains_inlet.png", (-700, 250, 300), (-180, -100, 0), hide=("mains_ref",),

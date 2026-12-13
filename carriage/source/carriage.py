@@ -44,9 +44,9 @@ os.environ.setdefault("OUT", "/tmp/drive_ref_unused")
 import assembly as A
 YD = A.Y_ROPE                                            # rope plane in front of the drum (-178)
 if DRIVE_EXIT == "cell_sheave_down":
-    XD = A.XF - A.rf                                     # -243: leaves the turned load-cell sheave
+    XD = A.XH                                            # -303: leaves the turned load-cell sheave
     drive_lowest_below_drum = -(A.Z_ROPE - 2*A.rf - 5)   # rim of the turned sheave (364)
-    SKIP = {"rack", "exit", "rope", "loadcell"}
+    SKIP = {"rack", "rope"}                              # drive model already has the turned load-cell sheave (2026-12-13)
 else:
     XD = 0.0                                             # drum centre; rope wanders +-45 mm in X as it winds
     drive_lowest_below_drum = 300.0                      # rack bracket bottom
@@ -122,7 +122,6 @@ def arcXZ(c, r, a0, a1, n=10):
     return [(c[0] + r*math.cos(math.radians(a0 + (a1 - a0)*i/n)), c[1], c[2] + r*math.sin(math.radians(a0 + (a1 - a0)*i/n))) for i in range(n + 1)]
 if DRIVE_EXIT == "cell_sheave_down":
     cs_c = (A.XF, YD, A.Z_ROPE - A.rf + dz)
-    add("DRIVE CHANGE: existing load-cell sheave, turned 90 deg (rope exits down)", sheave(A.rf, 5, 12, cs_c, 'Y'), RED, "drive_change")
     cx = xr - A.P["trav_pitch_r"]
     pts = [(xr, YD, ZDRUM), (xr, YD, A.ZS + dz)] + arcXZ((cx, YD, A.ZS + dz), A.P["trav_pitch_r"], 0, -90, 8)[1:]
     pts += arcXZ(cs_c, A.rf, 90, 180, 8)

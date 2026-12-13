@@ -13,10 +13,10 @@ Overlaps > 1 mm^3 involving the new parts (mating plug/receptacle pairs excluded
   none
 
 Min clearance from KM1 / precharge to moving parts and the rope (mm):
-     32.0  KM1_DC_contactor_48V_SW80C-class (12 V coil,   <-  stabiliser_anchor
+     36.2  KM1_DC_contactor_48V_SW80C-class (12 V coil,   <-  loadcell_anchor_bracket
      55.0  KM1_M8_studs  <-  bearing_6204-2RS_L
      70.3  K2_precharge_relay_12V (ISO mini)  <-  bearing_6204-2RS_L
-     32.2  R_precharge_22R_25W (Al-clad)  <-  stabiliser_anchor
+     32.0  R_precharge_22R_25W (Al-clad)  <-  loadcell_anchor_bracket
 
 Min clearance from KM1 to plate L (inner face of the 82 mm gap) and the brake resistor (mm):
      18.0  side_plate_L (12 mm 6082-T6, line-bored with R)

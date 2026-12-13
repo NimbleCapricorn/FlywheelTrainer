@@ -26,6 +26,11 @@ P = dict(
     lw_screw_lead=2.0, lw_drum_T=40, lw_screw_T=16,
     # rope path
     trav_pitch_r=28.0, fixed_pitch_r=43.0,
+    # load-cell sheave (turned 2026-12-13 so the rope exits DOWN to the platform carriage)
+    cell_sheave_x=-260.0,       # moved from -200 so the cell anchor clears the level-wind screw support
+    cell_offset_y=45.0,         # cell sits behind the rope plane (+Y), clear of the incoming rope
+    cell_anchor_dist=170.0,     # sheave centre -> cell anchor eye, along the cell axis
+    rope_stub=400.0,            # rope drawn this far below the sheave (the carriage is a separate package)
     x_rope_display=12.5,        # where the rope leaves the drum in this snapshot
 )
 pt, gap = P["plate_t"], P["plate_gap"]
@@ -211,58 +216,47 @@ ZS = -245.0
 add("traverse_sheave D51 tread", sheave(P["trav_pitch_r"], 5, 12, (cx, Y_ROPE, ZS), 'Y'), STEEL, "levelwind")
 add("traverse_axle", cylY(10, -192, -164, cx, ZS), STEEL, "levelwind")
 
-# ============================================================ LOAD-CELL SHEAVE (fixed 90 deg wrap)
+# ============================================================ LOAD-CELL SHEAVE (fixed 90 deg wrap, rope exits DOWN)
+# Changed 2026-12-13: the sheave now lies in the XZ plane (axle along Y). The rope arrives along -X over its top
+# and leaves vertically DOWN at X = XF - rf, Y = Y_ROPE, toward the platform carriage. The wrap is still 90 deg.
 Z_ROPE = ZS - P["trav_pitch_r"]          # rope height after traverse sheave (-273)
 rf = P["fixed_pitch_r"]
-XF, YF = -200.0, Y_ROPE - rf
-add("loadcell_sheave D81 tread", sheave(rf, 5, 12, (XF, YF, Z_ROPE), 'Z'), STEEL, "loadcell")
-add("loadcell_axle", cylZ(10, Z_ROPE - 16, Z_ROPE + 16, XF, YF), STEEL, "loadcell")
-dcell = V(-1, 1, 0).normalized()           # cell pulls sheave toward -X,+Y (reacts the 45 deg resultant)
-yk = fuse(box(XF - 12, XF + 12, YF - 12, YF + 12, Z_ROPE + 8, Z_ROPE + 12),
-          box(XF - 12, XF + 12, YF - 12, YF + 12, Z_ROPE - 12, Z_ROPE - 8))
-yk_arm_end = V(XF, YF, Z_ROPE) + dcell*62
-yk = fuse(yk, cyl(16, (XF, YF, Z_ROPE + 16), (yk_arm_end.x, yk_arm_end.y, Z_ROPE + 16)),
-          cyl(16, (XF, YF, Z_ROPE - 16), (yk_arm_end.x, yk_arm_end.y, Z_ROPE - 16)),
-          cylZ(16, Z_ROPE - 22, Z_ROPE + 22, yk_arm_end.x, yk_arm_end.y),
-          cylZ(10, Z_ROPE + 8, Z_ROPE + 20, XF, YF), cylZ(10, Z_ROPE - 20, Z_ROPE - 8, XF, YF))
+XF = P["cell_sheave_x"]
+C_LC = V(XF, Y_ROPE, Z_ROPE - rf)        # sheave centre
+add("loadcell_sheave D81 tread (XZ plane, rope exits down)", sheave(rf, 5, 12, (C_LC.x, C_LC.y, C_LC.z), 'Y'), STEEL, "loadcell")
+add("loadcell_axle", cylY(10, Y_ROPE - 14, Y_ROPE + 52, C_LC.x, C_LC.z), STEEL, "loadcell")
+# Rope force on the sheave: T(-X) + T(-Z) -> resultant T*sqrt2 along (-1,0,-1). The cell reacts it along +d.
+# In the rope plane the reaction line runs straight into the incoming rope, so the cell sits CELL_DY behind the
+# plane (+Y). A link along d with every other link perpendicular to d still carries the whole d-component;
+# the offset moment goes into the stabiliser links.
+dcell = V(1, 0, 1).normalized()
+CELL_DY = P["cell_offset_y"]
+off = V(0, CELL_DY, 0)
+yk_arm_end = C_LC + off + dcell*62
+yk = fuse(cylY(24, Y_ROPE - 12, Y_ROPE - 8, C_LC.x, C_LC.z), cylY(24, Y_ROPE + 8, Y_ROPE + 52, C_LC.x, C_LC.z),
+          cyl(16, (C_LC.x, C_LC.y + CELL_DY, C_LC.z), (yk_arm_end.x, yk_arm_end.y, yk_arm_end.z)),
+          cylY(16, yk_arm_end.y - 14, yk_arm_end.y + 14, yk_arm_end.x, yk_arm_end.z))
 add("loadcell_sheave_yoke", yk, ALU, "loadcell")
-anchor = V(XF, YF, Z_ROPE) + dcell*190
-cell, rods = sbeam_cell((yk_arm_end.x, yk_arm_end.y, Z_ROPE), (anchor.x, anchor.y, Z_ROPE))
+anchor = C_LC + off + dcell*P["cell_anchor_dist"]
+cell, rods = sbeam_cell((yk_arm_end.x, yk_arm_end.y, yk_arm_end.z), (anchor.x, anchor.y, anchor.z))
 add("loadcell_S-beam_500kg (LC103B-500 class)", cell, (0.2, 0.4, 0.8), "loadcell")
 add("loadcell_rod_ends_M12", rods, STEEL, "loadcell")
-add("loadcell_anchor_bracket", box(anchor.x - 15, anchor.x + 15, anchor.y - 15, anchor.y + 15, Z_ROPE - 15, -182), DARK, "loadcell")
-dperp = V(1, 1, 0).normalized()
-s0 = V(XF, YF, -256) + dperp*20
-s1 = V(XF, YF, -256) + dperp*75
-add("stabiliser_link (two-force, ~0 load)", fuse(cyl(10, (s0.x, s0.y, s0.z), (s1.x, s1.y, s1.z)),
-                                                cylZ(10, -256, Z_ROPE + 12, XF, YF)), STEEL, "loadcell")
-add("stabiliser_anchor", box(s1.x - 10, s1.x + 10, s1.y - 10, s1.y + 10, -262, -182), DARK, "loadcell")
+add("loadcell_anchor_bracket", box(anchor.x - 15, anchor.x + 15, anchor.y - 15, anchor.y + 15, anchor.z - 15, -182), DARK, "loadcell")
+dperp = V(-1, 0, 1).normalized()          # perpendicular to the cell, in the sheave plane
+s0 = C_LC + off + dperp*8
+s1 = C_LC + off + dperp*95
+add("stabiliser_link (two-force, ~0 load in-plane)", cyl(10, (s0.x, s0.y, s0.z), (s1.x, s1.y, s1.z)), STEEL, "loadcell")
+add("stabiliser_anchor", box(s1.x - 10, s1.x + 10, s1.y - 10, s1.y + 10, s1.z - 10, -182), DARK, "loadcell")
+XH = XF - rf                              # rope drop line X (Y = Y_ROPE)
+Z_EXIT = C_LC.z                           # rope leaves the sheave here, going down
 
-# ============================================================ ROPE EXIT (direct drum output, no arm)
-# Rope leaves the load-cell sheave along -Y and exits through a 4-roller fairlead on the front plate.
-XH, ZH = XF - rf, Z_ROPE
-fp = box(XH - 70, XH + 70, BPY0, BPY0 + 12, ZH - 70, -182).cut(cylY(40, BPY0 - 1, BPY0 + 13, XH, ZH))
-add("front_plate_FP (fairlead mount)", fp, ALU, "exit")
-FY0, FY1 = BPY0 - 60, BPY0
-frame = box(XH - 50, XH + 50, FY0, FY1, ZH - 50, ZH + 50).cut(box(XH - 34, XH + 34, FY0 - 1, FY1 + 1, ZH - 34, ZH + 34))
-add("roller_fairlead_frame (4-roller)", frame, DARK, "exit")
-gapr = 2.5 + 0.5 + 12.5                     # rope radius + clearance + roller radius
-FYc = (FY0 + FY1)/2
-for sx in (-1, 1):
-    add("fairlead_roller_vertical_D25", cylZ(25, ZH - 34, ZH + 34, XH + sx*gapr, FYc - 13), STEEL, "exit")
-for sz in (-1, 1):
-    add("fairlead_roller_horizontal_D25", cylX(25, XH - 34, XH + 34, FYc + 13, ZH + sz*gapr), STEEL, "exit")
-Y_HANDLE = BPY0 - 420
-add("rope_stop_ball_D30 (handle bump stop)", cq.Solid.makeSphere(15, V(XH, FY0 - 40, ZH)), RED, "exit")
-add("handle_ring (placeholder)", cq.Solid.makeTorus(30, 6, V(XH, Y_HANDLE - 30, ZH), V(1, 0, 0)), DARK, "exit")
-
-# ============================================================ ROPE PATH
+# ============================================================ ROPE PATH (front plate + fairlead removed 2026-12-13)
 pts = [(xr, Y_ROPE, DZ), (xr, Y_ROPE, ZS)]
 pts += arc_points((cx, Y_ROPE, ZS), P["trav_pitch_r"], 0, -90, 'XZ', 8)[1:]
 pts += [(XF, Y_ROPE, Z_ROPE)]
-pts += arc_points((XF, YF, Z_ROPE), rf, 90, 180, 'XY', 8)[1:]
-pts += [(XH, Y_HANDLE, ZH)]
-add("rope_UHMWPE_D5", rope_polyline(pts, 5), ROPE, "rope")
+pts += arc_points((C_LC.x, Y_ROPE, C_LC.z), rf, 90, 180, 'XZ', 8)[1:]
+pts += [(XH, Y_ROPE, Z_EXIT - P["rope_stub"])]
+add("rope_UHMWPE_D5 (continues down to the platform carriage)", rope_polyline(pts, 5), ROPE, "rope")
 
 # ============================================================ ELECTRONICS
 X_TRAY_IN = XL_out - 82        # -150
