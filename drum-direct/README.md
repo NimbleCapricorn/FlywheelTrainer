@@ -35,7 +35,22 @@ Renders: [`renders/00_compare_iso.png`](renders/00_compare_iso.png) and [`render
 
 **Why the gearing is safe.** Rope force × drum radius / pulley radius gives the same belt effective tension (575 N) as today, because the drum and its pulley grow together. Only the drum-shaft torque goes up, to 53 Nm. That's 34 MPa of shear on the Ø20 shaft. **Check that the 20 × 28 locking assembly is rated for at least 53 Nm with margin.** The size is still marked as assumed.
 
-**Bolt-on drum bearing blocks (decision 2026-12-13: sensorless first, cells later).** The side plates now have a plain Ø60 window. Each 6204 sits in a 12 mm, 110 × 110 mm S355 block held by 4 × M8 on the plate's inner face. To add force sensing later, swap a block for one that hangs on a shear-beam cell, with a horizontal guide; the plates don't change. The bearing span drops from 124 to 100 mm. That lowers shaft bending, but it raises the R bearing's share of the overhung belt pull: the belt part goes from 1.23 × to 1.40 × the belt load. Re-check the R bearing at L3. It was 3.4 kN against a C0 of 6.55 kN; I estimate about 3.7 kN now, but haven't recomputed it.
+**Bolt-on drum bearing blocks (decision 2026-12-13: sensorless first, cells later).** The side plates now have a plain Ø60 window. Each 6204 sits in a 12 mm, 110 × 110 mm S355 block held by 4 × M8 on the plate's inner face. To add force sensing later, swap a block for one that hangs on a shear-beam cell, with a horizontal guide; the plates don't change. The bearing span drops from 124 to 100 mm. **Bearing loads are recalculated in `source/bearings.py` (`bearings_results.json`, `bearings_output.txt`).** My first estimate, that the belt-side bearing gets worse, was wrong. The belt pulls the drum up toward the intermediate shaft, and the rope pulls it down, so on the belt-side bearing they partly cancel. The worst bearing is the one at the other end, when the rope is near it.
+
+The table assumes a belt pretension per strand of 0.6–1.0 × the belt's effective tension at motor peak, which is assumed, not measured. The bearing is a 6204-2RSH: C 13.5 kN, C0 6.55 kN ([RS 233-7116](https://uk.rs-online.com/web/p/ball-bearings/2337116)).
+
+| Case | Today (124 mm span) | Drum-direct (100 mm span) |
+|---|---|---|
+| Worst bearing at peak 1,310 N | 1.13–1.23 kN (static SF 5.3–5.8) | 1.05–1.21 kN (SF 5.4–6.2) |
+| Worst bearing at L3 3.9 kN, belt torque capped at motor peak | 3.05–3.15 kN (SF 2.1) | 2.60–2.76 kN (**SF 2.4–2.5**) |
+| Worst bearing at L3, belt proportional to rope (conservative) | 3.28 kN (SF 2.0) | 3.00 kN (**SF 2.2**) |
+| Shaft bending, Ø20, at L3 (conservative) | 186 MPa | 170 MPa |
+| Bearing tilt from shaft bending, peak / L3 | 2.7′ / 8.0′ | 1.8′ / 5.2′ |
+| L10 at a constant 992 N pull | 1.7–3.5 billion revs, 210–440 million reps | 1.8–4.0 billion revs, 330–710 million reps |
+
+**Every value is the same or better.** The shorter span and the narrower rope window more than offset the larger belt-side overhang. The bearings are sized by the static L3 case, not by life. The 42CrMo4 shaft at 170 MPa is well under yield.
+
+The tilt is within the 2–10 arcmin that deep-groove ball bearings usually tolerate. I'm quoting that range from memory, so check it in the bearing maker's catalogue. One rep is 0.7 m out and back, which is 5.6 drum revolutions on the Ø75 drum.
 
 **Use an aluminium 72T pulley.** The drum-side pulley turns at drum speed, so its inertia appears at the rope as J/r². A steel 72T (Ø183) would add about 10 kg of felt mass. An aluminium one adds about 3 kg, which is less than today's steel 50T (about 6 kg, my estimate). This also matters for Q1, the felt-inertia measurement.
 
@@ -162,6 +177,7 @@ The TR10 level-wind screw cost about 106 N of rope-equivalent friction (41 N wit
 | File | What it is |
 |---|---|
 | `source/fleet.py` → `fleet_results.json` | Fleet angle, travel, gearing for drum options A–D |
+| `source/bearings.py` → `bearings_results.json`, `bearings_output.txt` | Drum bearing loads, static SF, L10, shaft bending and tilt, today vs drum-direct |
 | `source/sensing_sim.py` → `sensing_results.json`, `sensing_output.txt`, `plots/sensing_01..04.png` | Force-sensing simulation, Monte Carlo, pairing, impedance stability |
 | `source/dd_build.py` → `cad/drive/trainer_machine_drum_direct.step`, `part_count.json` | Drum-direct drive (the source of truth is `../trainer-drivetrain/source/assembly.py`, `ROPE_PATH=drum_direct`) |
 | `source/dd_head.py`, `dd_head_interfere.py` → `cad/head/` | Swivel head adapted to the drum-direct drive |
