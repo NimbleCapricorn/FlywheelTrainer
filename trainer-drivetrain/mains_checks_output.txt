@@ -14,11 +14,11 @@ Min clearance from the mains entry to moving parts, rope path and rack (mm):
     108.7  rack_bracket (S355 8 mm, welded)
     109.0  locking_assembly 20x28 (ASSUMED size)
     118.7  rack_upright_75x75 (reference)
-    137.9  stabiliser_anchor
+    137.0  loadcell_anchor_bracket
     140.8  screw_support_BK10/BF10_-112
+    142.5  loadcell_rod_ends_M12
     147.3  linear_rail_MGN12
     151.8  clamp_bar (anti-rattle, R2)
-    167.8  rope_UHMWPE_D5
     234.1  proposed vertical rope drop (carriage concept, X -243 Y -178)
 
 Overlaps > 1 mm^3 involving the mains parts and the LV panel:

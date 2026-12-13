@@ -235,3 +235,65 @@ def mains_box(x_mount, y0, y1, z0, z1, depth=50.0, t=1.5, normal=-1):
 def mains_box_lid(x_mount, y0, y1, z0, z1, depth=50.0, t=1.5, normal=-1):
     xo = x_mount + normal*depth
     return box(*sorted([xo, xo - normal*t]), y0, y1, z0, z1)
+
+# ---------------------------------------------------------------- e-stop chain (added 2026-12-13)
+# Envelopes only (catalogue-class sizes, not one specific drawing): check against the parts you buy.
+def m12_receptacle(x, y_face, z, out_dir=+1, pins=12):
+    """M12 A-coded panel receptacle, PG9 front mount in a wall whose outer face is at y = y_face.
+    Envelope: 20 x 20 flange (3 mm), M12 coupling thread 12 mm proud, PG9 body + nut and solder cups 22 mm behind."""
+    s = out_dir
+    def yb(a, b): return sorted([y_face + s*a, y_face + s*b])
+    fl = box(x - 10, x + 10, *yb(0, 3), z - 10, z + 10)
+    th = cyl(12, (x, y_face + s*3, z), (x, y_face + s*15, z))
+    rear = cyl(15.2, (x, y_face - s*4, z), (x, y_face - s*22, z))
+    nut = box(x - 9.5, x + 9.5, *yb(-4, -8), z - 9.5, z + 9.5)
+    return fuse(fl, th, rear, nut)
+
+def m8_receptacle(x, y_face, z, out_dir=+1):
+    """M8 3-pin panel receptacle, front mount (M8x0.5 body), envelope."""
+    s = out_dir
+    fl = cyl(12, (x, y_face, z), (x, y_face + s*2.5, z))
+    th = cyl(8, (x, y_face + s*2.5, z), (x, y_face + s*11, z))
+    rear = cyl(8, (x, y_face - s*4, z), (x, y_face - s*16, z))
+    nut = cyl(11, (x, y_face - s*4, z), (x, y_face - s*7, z))
+    return fuse(fl, th, rear, nut)
+
+def m12_plug(x, y_tip, z, out_dir=+1, length=45.0, cable=True, cable_len=40.0, d=20.0):
+    """Moulded M12 plug (knurled nut d 20) seated on a receptacle thread whose tip is at y_tip.
+    If cable is False this is a closed cap (the solo shorting plug)."""
+    s = out_dir
+    p = [cyl(d, (x, y_tip - s*12, z), (x, y_tip + s*6, z)),
+         cyl(15, (x, y_tip + s*6, z), (x, y_tip + s*(length - 12), z))]
+    if cable:
+        p.append(cyl(6.5, (x, y_tip + s*(length - 12), z), (x, y_tip + s*(length - 12 + cable_len), z)))
+    return fuse(*p)
+
+def m8_plug(x, y_tip, z, out_dir=+1, cable_len=40.0):
+    s = out_dir
+    return fuse(cyl(10, (x, y_tip - s*8.5, z), (x, y_tip + s*4, z)), cyl(9, (x, y_tip + s*4, z), (x, y_tip + s*28, z)),
+                cyl(4.5, (x, y_tip + s*28, z), (x, y_tip + s*(28 + cable_len), z)))
+
+def dc_contactor(x_mount, yc, zc, normal=+1):
+    """Single-pole 48 V DC contactor, SW80 class (Albright: 100 A interrupted / 125 A thermal, 600 A break at 48 V DC,
+    M8 studs, optional aux contact on SW80A/SW80C). ENVELOPE ~ 62 x 62 x 100 mounted on its side bracket so it fits the
+    82 mm gap between the tray and side plate L: main axis along Z, studs up. Confirm against the Albright drawing."""
+    n = normal
+    xa, xb = sorted([x_mount, x_mount + n*3])
+    bracket = box(xa, xb, yc - 40, yc + 40, zc - 50, zc + 20)
+    xc = x_mount + n*(3 + 31 - 1.0)         # 1 mm overlap with the bracket (a tangent contact breaks the boolean)
+    body = fuse(cylZ(62, zc - 45, zc + 30, xc, yc), box(*sorted([x_mount + n*2, xc]), yc - 25, yc + 25, zc - 45, zc + 10))
+    cap = cylZ(50, zc + 30, zc + 42, xc, yc)
+    studs = fuse(cylZ(8, zc + 42, zc + 60, xc, yc - 14), cylZ(8, zc + 42, zc + 60, xc, yc + 14))
+    aux = box(xc - 8, xc + 8, yc + 26, yc + 40, zc - 30, zc + 5)          # aux-contact block (SW80C)
+    return fuse(bracket, body, cap, aux), studs
+
+def precharge(x_mount, yc, zc, normal=+1):
+    """Precharge: 12 V automotive (ISO mini) relay 28 x 28 x 25 + 22 ohm 25 W aluminium-clad resistor (50 x 28 x 16)."""
+    n = normal
+    rel = box(*sorted([x_mount, x_mount + n*25]), yc - 14, yc + 14, zc - 14, zc + 14)
+    res = box(*sorted([x_mount, x_mount + n*16]), yc - 14, yc + 14, zc - 70, zc - 20)
+    return rel, res
+
+def din_module(x_rail_face, y0, y1, z0, z1, depth=75.0, normal=-1):
+    """DIN-rail module (force-guided relay K1, 22.5 mm wide) on the 35 mm rail."""
+    return box(*sorted([x_rail_face, x_rail_face + normal*depth]), y0, y1, z0, z1)

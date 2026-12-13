@@ -111,20 +111,36 @@ def motor_fan_duct():
     body = body.cut(_wp().circle(2.7).extrude(10).rotate((0, 0, 0), (0, 1, 0), 90).translate((-46, 0, 28)))
     return body.val()
 
+# Connector layout on the LV panel face, local (x, z), shared with assembly.py (2026-12-13 e-stop link).
+LV_PANEL = dict(L=48.0, Wb=40.0, T=4.0, H=72.0,
+                link=(-11.0, 24.0, 15.6),      # M12 12-pin A-coded, PG9 front mount: paired-mode CAN + e-stop link
+                pendant=(-11.0, 56.0, 15.6),   # M12 8-pin A-coded, PG9 front mount: e-stop pendant (platform)
+                carriage=(13.0, 24.0, 8.3),    # M8 3-pin: carriage-lock inductive sensor (platform)
+                led=(13.0, 56.0, 8.0))         # status LED: green = armed, red = stopped, flashing = needs reset
+
 def lv_connector_panel():
-    """Low-voltage connector bracket (replaces the old iec_panel, 2026-12-12). Mains now has its own earthed
-    metal box; keeping SELV connectors out of it keeps mains and SELV segregated.
-    L-bracket: base (z=0..4) screws to the tray with 2 x M4; the upright face (normal +Y in the local frame)
-    carries GX16 for the paired-mode CAN + fault loop (16.2), e-stop pendant connector (22.5), status LED (8).
+    """Low-voltage connector bracket, SELV only (mains has its own earthed metal box).
+    2026-12-13: GX16 replaced by M12 connectors for the hardwired e-stop chain:
+      link     M12 12-pin A-coded (8 e-stop wires + CAN H/L/GND + link-sense), takes the link cable OR the solo shorting plug
+      pendant  M12 8-pin A-coded (two 2-NC contact blocks = 8 wires); different pin count, so it can't take the link cable
+      carriage M8 3-pin (PNP inductive sensor under the carriage-lock plunger)
+      led      8 mm status LED
+    L-bracket: base (z=0..4) screws to the tray with 2 x M4; the upright face (normal +Y in the local frame).
     Local frame: x along the tray (world Z), y along world Y, z = out of the tray (world -X)."""
-    L, Wb, T, H = 41.0, 40.0, 4.0, 60.0      # length along tray, base width, thickness, height out of tray
+    P = LV_PANEL
+    L, Wb, T, H = P["L"], P["Wb"], P["T"], P["H"]
     base = _wp().box(L, Wb, T).translate((0, -Wb/2, T/2))
     face = _wp().box(L, T, H).translate((0, -T/2, H/2))
-    gus = (cq.Workplane("YZ").polyline([(-T, T), (-22, T), (-T, 30)]).close().extrude(3).translate((-L/2, 0, 0)))
-    body = base.union(face).union(gus)
-    for (xc, zc, d) in [(-4, 21, 16.2), (0, 44, 22.5), (15, 21, 8.0)]:     # GX16, e-stop, LED
+    body = base.union(face)
+    for sx in (-1, 1):                     # two gussets, outside the connector field
+        gus = (cq.Workplane("YZ").polyline([(-T, T), (-24, T), (-T, 34)]).close().extrude(3)
+               .translate((sx*(L/2 - 1.5) - 1.5, 0, 0)))
+        body = body.union(gus)
+    for k in ("link", "pendant", "carriage", "led"):
+        xc, zc, d = P[k]
         body = body.cut(cq.Workplane().add(cq.Solid.makeCylinder(d/2, 20, cq.Vector(xc, -10, zc), cq.Vector(0, 1, 0))))
-    for xc in (-10, 12):
+    # anti-rotation flats are not needed: PG9 front-mount receptacles clamp with a nut from the back
+    for xc in (-12, 12):
         body = body.cut(_wp().circle(2.2).extrude(10).translate((xc, -Wb + 9, -1)))
     return body.val()
 

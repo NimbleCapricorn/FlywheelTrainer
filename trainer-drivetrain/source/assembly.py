@@ -304,15 +304,54 @@ EARTH_Y, EARTH_Z = MB["y1"] - 25, MB["z0"] + 14                                 
 add("PE_stud_M4 (box + tray bond; star washers, bare metal)", fuse(cylX(4, X_TRAY - MB["t"] - 14, X_TRAY + 4, EARTH_Y, EARTH_Z),
                                                                 cylX(7, X_TRAY - MB["t"] - 3.2, X_TRAY - MB["t"], EARTH_Y, EARTH_Z)),
     STEEL, "electronics")
-add("PRINT lv_connector_panel", on_tray(printed.lv_connector_panel(), -60, -72.5), PRINT, "printed")
+LVP_Y, LVP_Z = -60.0, -71.5                     # LV panel: face outer side at Y = -60, centre height Z = -71.5
+add("PRINT lv_connector_panel", on_tray(printed.lv_connector_panel(), LVP_Y, LVP_Z), PRINT, "printed")
 sp, bd = regen_clamp(X_TRAY, -200, -10, -1)
 add("RegenClamp_heat_spreader", sp, (0.6, 0.6, 0.65), "electronics")
 add("RegenClamp_board", bd, PCB, "electronics")
 add("PRINT regen_clamp_cover", on_tray(printed.regen_clamp_cover(), -200, -10), PRINT, "printed")
 add("DIN_rail_35 (fuse, terminals)", box(X_TRAY - 7.5, X_TRAY, -250, -60, -132, -97), STEEL, "electronics")
 add("DC-DC_48to12V (fans; placeholder)", box(X_TRAY - 30, X_TRAY - 7.5, -245, -195, -140, -90), (0.3, 0.3, 0.6), "electronics")
-add("terminal_blocks", box(X_TRAY - 45, X_TRAY - 7.5, -185, -70, -132, -97), (0.3, 0.6, 0.3), "electronics")
+add("terminal_blocks", box(X_TRAY - 45, X_TRAY - 7.5, -165, -70, -132, -97), (0.3, 0.6, 0.3), "electronics")
 add("brake_resistor_Arcol_HS300_2R (on L plate = heatsink)", hs300(XL_out, -97, 95, -1), COPPER, "electronics")
+
+# ============================================================ E-STOP CHAIN (2026-12-13)
+# Hardwired, phone-independent. Each machine has its own dual-channel loop through BOTH machines' e-stop buttons:
+#   ch1 -> K1 force-guided relay -> DC contactor KM1 coil (hard cut of the 48 V feed to ODrive + Regen Clamp)
+#   ch2 -> opto input on the Teensy (commands IDLE at once, logs the stop)
+# The link cable (M12 12-pin) carries both machines' loops plus the paired-mode CAN; a shorting plug closes the
+# partner segment when the machine runs alone. See README "E-stop chain" and renders/10..12.
+LVP = printed.LV_PANEL
+def lv_world(key):
+    xc, zc, d = LVP[key]
+    return X_TRAY - zc, LVP_Z + xc                       # world X, world Z of a panel hole
+Y_FACE = LVP_Y                                           # outer (+Y) side of the panel face
+for key, pins in (("link", 12), ("pendant", 8)):
+    x, z = lv_world(key)
+    add(f"M12_{pins}-pin_A-coded_receptacle_PG9 ({key})", m12_receptacle(x, Y_FACE, z, +1, pins), BLACK, "estop")
+x, z = lv_world("carriage")
+add("M8_3-pin_receptacle (carriage-lock sensor)", m8_receptacle(x, Y_FACE, z, +1), BLACK, "estop")
+x, z = lv_world("led")
+add("status_LED_8mm (armed / stopped / reset needed)", fuse(cylY(8, Y_FACE - 8, Y_FACE + 4, x, z),
+                                                         cylY(10, Y_FACE, Y_FACE + 2, x, z)), (0.1, 0.7, 0.2), "estop")
+x, z = lv_world("link")
+add("M12_12-pin_SHORTING_PLUG (solo use; swap for link cable to pair)", m12_plug(x, Y_FACE + 15, z, +1, length=38, cable=False),
+    (0.95, 0.80, 0.10), "estop_plugs")
+x, z = lv_world("pendant")
+add("M12_8-pin_plug + cable to e-stop pendant (platform)", m12_plug(x, Y_FACE + 15, z, +1), (0.2, 0.2, 0.2), "estop_plugs")
+x, z = lv_world("carriage")
+add("M8_3-pin_plug + cable to carriage-lock sensor", m8_plug(x, Y_FACE + 11, z, +1), (0.2, 0.2, 0.2), "estop_plugs")
+# K1: force-guided relay (EN 61810-3, 1 NO + 1 NC mirror) on the DIN rail, between the DC-DC and the terminal blocks
+add("K1_force-guided_relay_22.5mm_DIN (e-stop ch1 -> contactor coil)", din_module(X_TRAY - 7.5, -192.0, -169.5, -156.5, -72.5, 68.0),
+    (0.85, 0.85, 0.82), "electronics")
+# KM1 DC contactor + precharge on the INNER face of the tray (82 mm gap to plate L), wired through grommeted tray holes
+KM_Y, KM_Z = -205.0, -100.0
+km, studs = dc_contactor(X_TRAY_IN, KM_Y, KM_Z, +1)
+add("KM1_DC_contactor_48V_SW80C-class (12 V coil, aux contact) ENVELOPE", km, (0.15, 0.15, 0.17), "electronics")
+add("KM1_M8_studs", studs, COPPER, "electronics")
+rel, res = precharge(X_TRAY_IN, -140.0, -80.0, +1)
+add("K2_precharge_relay_12V (ISO mini)", rel, (0.15, 0.15, 0.17), "electronics")
+add("R_precharge_22R_25W (Al-clad)", res, COPPER, "electronics")
 
 # ============================================================ EXPORT
 def build_assembly():

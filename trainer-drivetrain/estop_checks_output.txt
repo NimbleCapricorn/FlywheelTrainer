@@ -1,0 +1,23 @@
+ch1 loop length, m                                      30.0
+ch1 loop drop at K1 coil current, V                     0.065
+ch2 loop drop, V                                        0.011
+KM1 coil current 12 V, A (lo..hi)                       0.58..1.08
+  -> through K1 NO + Q1 only; NOT through the loop/M12 pins 
+precharge peak current, A                               2.182
+precharge peak power in R, W                            104.727
+precharge tau (assumed C), ms                           44.0
+time to 90 % (2.3 tau), ms                              101.2
+energy into R per precharge, J (= C V^2 / 2)            2.304
+
+Overlaps > 1 mm^3 involving the new parts (mating plug/receptacle pairs excluded):
+  none
+
+Min clearance from KM1 / precharge to moving parts and the rope (mm):
+     36.2  KM1_DC_contactor_48V_SW80C-class (12 V coil,   <-  loadcell_anchor_bracket
+     55.0  KM1_M8_studs  <-  bearing_6204-2RS_L
+     70.3  K2_precharge_relay_12V (ISO mini)  <-  bearing_6204-2RS_L
+     32.0  R_precharge_22R_25W (Al-clad)  <-  loadcell_anchor_bracket
+
+Min clearance from KM1 to plate L (inner face of the 82 mm gap) and the brake resistor (mm):
+     18.0  side_plate_L (12 mm 6082-T6, line-bored with R)
+    106.8  brake_resistor_Arcol_HS300_2R (on L plate = heatsink)
