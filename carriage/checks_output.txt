@@ -1,0 +1,23 @@
+peak: force into closed end (max, N)                                             1310
+peak: uplift (min..max, N)                                                       (1310, 2620)
+peak: front tab lip load (worst, N)                                              1549
+peak: rear tab lip load (worst, N)                                               1582
+peak: sheave bearing SF (2x 6204, worst wrap 180)                                5.0
+peak: lip bending (10 thk x 50 long, MPa)                                        9.5
+peak: force on index pin in plane (N)                                            0
+design: force into closed end (max, N)                                           3900
+design: uplift (min..max, N)                                                     (3900, 7800)
+design: front tab lip load (worst, N)                                            4612
+design: rear tab lip load (worst, N)                                             4711
+design: sheave bearing SF (2x 6204, worst wrap 180)                              1.68
+design: lip bending (10 thk x 50 long, MPa)                                      28.3
+design: force on index pin in plane (N)                                          0
+design: axle D20 double shear (MPa)                                              12.4
+sheave bearing loss % mu=0.0015 (wrap 90 / 180)                                  (0.089, 0.126)
+sheave bearing loss % mu=0.005 (wrap 90 / 180)                                   (0.296, 0.419)
+clearance drive lowest stop -> cheek top (mm)                                    19.0
+socket offset 2 mm -> rope angle at drive, lowest stop (deg)                     0.98
+straight-from-drum: drum to carriage sheave at lowest stop (mm)                  369.0
+straight-from-drum: fleet angle at lowest stop, grooved half-width 45 (deg)      7.0
+straight-from-drum: distance needed, 12 x half-width (NSW) (mm)                  540
+straight-from-drum: raise lowest stop by (mm)                                    171.0
