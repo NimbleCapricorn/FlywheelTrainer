@@ -33,6 +33,12 @@ P = dict(
     rope_stub=400.0,            # rope drawn this far below the sheave (the carriage is a separate package)
     x_rope_display=12.5,        # where the rope leaves the drum in this snapshot
 )
+# Rope path variant (2026-12-13). "levelwind" (default): level-wind + turned load-cell sheave, as built in PR 3.
+# "drum_direct": no level-wind and no load-cell sheave; the rope drops straight off a larger drum (see ../../drum-direct/).
+ROPE_PATH = os.environ.get("ROPE_PATH", "levelwind")
+if ROPE_PATH == "drum_direct":
+    P.update(drum_root_d=75.0, wraps_working=7, wraps_dead=3,    # r = 40 mm, 1.76 m travel, 35 mm working walk
+             s2_big=72, s2_belt_L=680)                            # 22T:72T keeps N/r = 198/m (7.94:1 overall)
 pt, gap = P["plate_t"], P["plate_gap"]
 XL_in, XR_in = -gap/2, gap/2                   # inner faces
 XL_out, XR_out = XL_in - pt, XR_in + pt
@@ -127,16 +133,20 @@ drum = cylX(P["drum_root_d"], -drum_len/2, drum_len/2, DY, DZ)
 for k in range(int(drum_len/P["groove_pitch"]) + 1):                      # groove crests (cosmetic)
     x = -drum_len/2 + k*P["groove_pitch"]
     drum = drum.fuse(cylX(P["drum_root_d"] + 3.5, x - 0.6, x + 0.6, DY, DZ))
-drum = fuse(drum, cylX(68, -drum_len/2 - 5, -drum_len/2, DY, DZ), cylX(68, drum_len/2, drum_len/2 + 5, DY, DZ))
+FL_D = P["drum_root_d"] + 17                                             # end flanges (68 on the D51 drum)
+drum = fuse(drum, cylX(FL_D, -drum_len/2 - 5, -drum_len/2, DY, DZ), cylX(FL_D, drum_len/2, drum_len/2 + 5, DY, DZ))
 drum = drum.cut(cylX(28, -100, 100, DY, DZ))
-add("rope_drum D51 root x 90 grooved (5 mm pitch)", drum, ALU, "drive")
-add("locking_assembly 20x28 (ASSUMED size)", tube(28, 20, (-45, DY, DZ), (-27, DY, DZ)), STEEL, "drive")
+add(f"rope_drum D{P['drum_root_d']:.0f} root x {drum_len:.0f} grooved (5 mm pitch)", drum, ALU, "drive")
+add("locking_assembly 20x28 (ASSUMED size)", tube(28, 20, (-drum_len/2, DY, DZ), (-drum_len/2 + 18, DY, DZ)), STEEL, "drive")
 for (a, b) in [(XL_c + 7, -drum_len/2 - 5), (drum_len/2 + 5, XR_c - 7)]:
     add("shaft_spacer", tube(28, 20.2, (a, DY, DZ), (b, DY, DZ)), STEEL, "drive")
 add("bearing_6204-2RS_L", bearing(20, 47, 14, XL_c, DY, DZ), BLACK, "drive")
 add("bearing_6204-2RS_R", bearing(20, 47, 14, XR_c, DY, DZ), BLACK, "drive")
 
 # rope wound on drum (cosmetic) + rope leaving
+X_WIN = -drum_len/2 + (P["wraps_dead"] + P["wraps_working"]/2)*P["groove_pitch"]   # centre of the working window
+if ROPE_PATH == "drum_direct":
+    P["x_rope_display"] = X_WIN
 xr = P["x_rope_display"]
 for k in range(1, 7):
     x = xr + k*P["groove_pitch"]
@@ -257,6 +267,24 @@ pts += [(XF, Y_ROPE, Z_ROPE)]
 pts += arc_points((C_LC.x, Y_ROPE, C_LC.z), rf, 90, 180, 'XZ', 8)[1:]
 pts += [(XH, Y_ROPE, Z_EXIT - P["rope_stub"])]
 add("rope_UHMWPE_D5 (continues down to the platform carriage)", rope_polyline(pts, 5), ROPE, "rope")
+
+# ============================================================ DRUM-DIRECT VARIANT (ROPE_PATH=drum_direct)
+# Drop the level-wind, the load-cell sheave and their rope; the rope leaves the drum's front tangent and falls
+# straight down. A short bottom plate carries the head socket ring (part of ../../drum-direct/source/dd_head.py).
+if ROPE_PATH == "drum_direct":
+    parts[:] = [q for q in parts if q[3] not in ("levelwind", "loadcell", "rope") and not q[0].startswith("bottom_plate")]
+    BP_DD = dict(x0=-100.0, x1=100.0, y0=-285.0, y1=Y_BACK)
+    bp = box(BP_DD["x0"], BP_DD["x1"], BP_DD["y0"], BP_DD["y1"], -182, -170)
+    bp = bp.cut(cylZ(60, -190, -160, X_WIN, Y_ROPE))                          # rope passes through the socket bore
+    for k in range(6):                                                         # M10 to the head socket ring
+        a = 2*math.pi*k/6 + math.pi/6
+        bp = bp.cut(cylZ(10.5, -190, -160, X_WIN + 70*math.cos(a), Y_ROPE + 70*math.sin(a)))
+    add("bottom_plate_drum_direct (12 mm; carries the head socket)", bp, ALU, "frame")
+    for k in range(1, 8):
+        x = xr + k*P["groove_pitch"]
+        if x < drum_len/2 - 2:
+            add(f"rope_wrap_{k}", cq.Solid.makeTorus(rope_r, P["rope_d"]/2, V(x, DY, DZ), V(1, 0, 0)), ROPE, "rope")
+    add("rope_UHMWPE_D5 (straight off the drum)", rope_polyline([(xr, Y_ROPE, DZ), (xr, Y_ROPE, DZ - 520)], 5), ROPE, "rope")
 
 # ============================================================ ELECTRONICS
 X_TRAY_IN = XL_out - 82        # -150

@@ -1,0 +1,52 @@
+heavy squat- cell       felt vs cell   +0.0%  pk  1180 N  vpk 0.71  track 0.013  app pk -0.5% P +0.6%
+heavy squat- bearing    felt vs cell   -2.1%  pk  1179 N  vpk 0.72  track 0.014  app pk +1.4% P +2.7%
+heavy squat- obs_cal    felt vs cell  -11.5%  pk  1366 N  vpk 0.26  track 0.005  app pk -3.5% P -2.7%
+heavy squat- motor_cal  felt vs cell   +1.5%  pk  1179 N  vpk 0.70  track 0.004  app pk -3.3% P -3.3%
+heavy squat- motor_raw  felt vs cell   -1.1%  pk  1177 N  vpk 0.72  track 0.005  app pk -0.1% P -0.9%
+medium pull  cell       felt vs cell   +0.0%  pk  1116 N  vpk 1.09  track 0.015  app pk -0.2% P +0.6%
+medium pull  bearing    felt vs cell   -1.9%  pk  1116 N  vpk 1.11  track 0.017  app pk +1.9% P +2.8%
+medium pull  obs_cal    felt vs cell  -48.2%  pk  1212 N  vpk 0.38  track 0.077  app pk +0.5% P -1.0%
+medium pull  motor_cal  felt vs cell   +1.9%  pk  1119 N  vpk 1.07  track 0.005  app pk -2.8% P -3.3%
+medium pull  motor_raw  felt vs cell   -0.3%  pk  1117 N  vpk 1.09  track 0.005  app pk -0.1% P -1.3%
+light fast p cell       felt vs cell   +0.0%  pk   712 N  vpk 1.41  track 0.015  app pk -0.2% P +0.8%
+light fast p bearing    felt vs cell   -2.4%  pk   711 N  vpk 1.44  track 0.016  app pk +2.3% P +3.3%
+light fast p obs_cal    felt vs cell  +49.9%  pk   852 N  vpk 0.65  track 0.008  app pk -0.6% P -3.3%
+light fast p motor_cal  felt vs cell   +1.7%  pk   712 N  vpk 1.38  track 0.005  app pk -2.4% P -3.6%
+light fast p motor_raw  felt vs cell   +2.5%  pk   713 N  vpk 1.37  track 0.005  app pk -2.5% P -4.3%
+strong user  cell       felt vs cell   +0.0%  pk  1530 N  vpk 2.29  track 0.456  app pk -0.4% P +0.1%
+strong user  bearing    felt vs cell   +0.3%  pk  1530 N  vpk 2.28  track 0.458  app pk +1.4% P +1.9%
+strong user  obs_cal    felt vs cell   +3.3%  pk  1546 N  vpk 2.17  track 0.148  app pk -3.2% P -3.4%
+strong user  motor_cal  felt vs cell   +5.3%  pk  1546 N  vpk 2.13  track 0.444  app pk -3.2% P -3.4%
+strong user  motor_raw  felt vs cell  -31.6%  pk  1470 N  vpk 2.92  track 0.537  app pk -2.1% P -2.2%
+{'scenario': 'heavy squat-like (YoYo 0.11 kg m2 equiv.)', 'kind': 'cal', 'n': 25, 'felt_vs_cell_pct': (-3.2491424802891467, 1.6138238329038268), 'app_peak_force_err_pct': (-2.7270134709922123, 1.3326193784268359), 'app_mean_power_err_pct': (-2.689423776318367, 1.8621765669746493), 'all_stable': True}
+{'scenario': 'heavy squat-like (YoYo 0.11 kg m2 equiv.)', 'kind': 'raw', 'n': 25, 'felt_vs_cell_pct': (-2.985722970225313, 8.244406593832988), 'app_peak_force_err_pct': (-8.916796646695557, 1.937737970536224), 'app_mean_power_err_pct': (-9.681839693138272, 0.9992270653796265), 'all_stable': True}
+{'scenario': 'medium pull (kBox-medium-ish)', 'kind': 'cal', 'n': 25, 'felt_vs_cell_pct': (-2.6721387736232227, 1.5435249125048678), 'app_peak_force_err_pct': (-2.315257814966043, 1.7366151193648927), 'app_mean_power_err_pct': (-2.94748918061829, 1.2895487367578617), 'all_stable': True}
+{'scenario': 'medium pull (kBox-medium-ish)', 'kind': 'raw', 'n': 25, 'felt_vs_cell_pct': (-2.2995568301611202, 7.979932041073434), 'app_peak_force_err_pct': (-8.147512255373513, 2.0957444114368062), 'app_mean_power_err_pct': (-9.038652279631954, 0.8123828608934458), 'all_stable': True}
+{'scenario': 'light fast pull', 'kind': 'cal', 'n': 25, 'felt_vs_cell_pct': (-2.3029508284450606, 2.1463521791946993), 'app_peak_force_err_pct': (-2.8178431655374037, 1.4977296287338238), 'app_mean_power_err_pct': (-3.93358889644867, 0.28725620210916514), 'all_stable': True}
+{'scenario': 'light fast pull', 'kind': 'raw', 'n': 25, 'felt_vs_cell_pct': (-2.0612049818807376, 12.019651229318495), 'app_peak_force_err_pct': (-10.77439179156473, 2.869715606878498), 'app_mean_power_err_pct': (-12.326740361051447, 0.8128676260445777), 'all_stable': True}
+{'scenario': 'strong user above the cap', 'kind': 'cal', 'n': 25, 'felt_vs_cell_pct': (-12.56069390184903, 4.7745640347196305), 'app_peak_force_err_pct': (-2.5847999217692763, 0.6008873841986118), 'app_mean_power_err_pct': (-2.725459610760439, 0.3333102919643727), 'all_stable': True}
+{'scenario': 'strong user above the cap', 'kind': 'raw', 'n': 25, 'felt_vs_cell_pct': (-38.17146074341204, 11.917471280266213), 'app_peak_force_err_pct': (-7.906625073797602, 1.439403796811023), 'app_mean_power_err_pct': (-8.177121381492958, 0.8454426060152009), 'all_stable': True}
+{'kind': 'cal', 'F_N': 200.0, 'PL3_N': 10.0, 'mismatch_p50_N': 3.768189037977643, 'mismatch_p95_N': 10.356332397588723, 'pass_rate_pct': 94.075}
+{'kind': 'cal', 'F_N': 500.0, 'PL3_N': 10.0, 'mismatch_p50_N': 6.51916152708687, 'mismatch_p95_N': 18.05317210281275, 'pass_rate_pct': 69.6}
+{'kind': 'cal', 'F_N': 1000.0, 'PL3_N': 20.0, 'mismatch_p50_N': 12.135841451339003, 'mismatch_p95_N': 33.75202031554323, 'pass_rate_pct': 74.7}
+{'kind': 'raw', 'F_N': 200.0, 'PL3_N': 10.0, 'mismatch_p50_N': 7.593815878012933, 'mismatch_p95_N': 20.666516952956897, 'pass_rate_pct': 61.7}
+{'kind': 'raw', 'F_N': 500.0, 'PL3_N': 10.0, 'mismatch_p50_N': 19.391439470115124, 'mismatch_p95_N': 51.50270023184284, 'pass_rate_pct': 28.825}
+{'kind': 'raw', 'F_N': 1000.0, 'PL3_N': 20.0, 'mismatch_p50_N': 38.95289317911582, 'mismatch_p95_N': 103.22477058074392, 'pass_rate_pct': 27.175}
+{'m_v': 150, 'm_phys': 21.0, 'f_cut_Hz': 3, 'gain_at_180': 0.11095149588542019, 'encoder_ripple_N_at_1ms': 14.738048083492174}
+{'m_v': 150, 'm_phys': 21.0, 'f_cut_Hz': 10, 'gain_at_180': 0.36025055785690413, 'encoder_ripple_N_at_1ms': 47.045473596890766}
+{'m_v': 150, 'm_phys': 21.0, 'f_cut_Hz': 30, 'gain_at_180': 1.0046018900350706, 'encoder_ripple_N_at_1ms': 107.33091974472237}
+{'m_v': 150, 'm_phys': 80.0, 'f_cut_Hz': 3, 'gain_at_180': 0.029124767669922797, 'encoder_ripple_N_at_1ms': 14.738048083492174}
+{'m_v': 150, 'm_phys': 80.0, 'f_cut_Hz': 10, 'gain_at_180': 0.09456577143743733, 'encoder_ripple_N_at_1ms': 47.045473596890766}
+{'m_v': 150, 'm_phys': 80.0, 'f_cut_Hz': 30, 'gain_at_180': 0.263707996134206, 'encoder_ripple_N_at_1ms': 107.33091974472237}
+{'m_v': 500, 'm_phys': 21.0, 'f_cut_Hz': 3, 'gain_at_180': 0.40738679023577945, 'encoder_ripple_N_at_1ms': 49.126826944973914}
+{'m_v': 500, 'm_phys': 21.0, 'f_cut_Hz': 10, 'gain_at_180': 1.3227520483142816, 'encoder_ripple_N_at_1ms': 156.81824532296923}
+{'m_v': 500, 'm_phys': 21.0, 'f_cut_Hz': 30, 'gain_at_180': 3.6886527412738093, 'encoder_ripple_N_at_1ms': 357.76973248240785}
+{'m_v': 500, 'm_phys': 80.0, 'f_cut_Hz': 3, 'gain_at_180': 0.10693903243689211, 'encoder_ripple_N_at_1ms': 49.126826944973914}
+{'m_v': 500, 'm_phys': 80.0, 'f_cut_Hz': 10, 'gain_at_180': 0.3472224126824989, 'encoder_ripple_N_at_1ms': 156.81824532296923}
+{'m_v': 500, 'm_phys': 80.0, 'f_cut_Hz': 30, 'gain_at_180': 0.9682713445843749, 'encoder_ripple_N_at_1ms': 357.76973248240785}
+{'m_v': 1000, 'm_phys': 21.0, 'f_cut_Hz': 3, 'gain_at_180': 0.8308657821648642, 'encoder_ripple_N_at_1ms': 98.25365388994783}
+{'m_v': 1000, 'm_phys': 21.0, 'f_cut_Hz': 10, 'gain_at_180': 2.6977541775391067, 'encoder_ripple_N_at_1ms': 313.63649064593847}
+{'m_v': 1000, 'm_phys': 21.0, 'f_cut_Hz': 30, 'gain_at_180': 7.523011100186292, 'encoder_ripple_N_at_1ms': 715.5394649648157}
+{'m_v': 1000, 'm_phys': 80.0, 'f_cut_Hz': 3, 'gain_at_180': 0.2181022678182768, 'encoder_ripple_N_at_1ms': 98.25365388994783}
+{'m_v': 1000, 'm_phys': 80.0, 'f_cut_Hz': 10, 'gain_at_180': 0.7081604716040154, 'encoder_ripple_N_at_1ms': 313.63649064593847}
+{'m_v': 1000, 'm_phys': 80.0, 'f_cut_Hz': 30, 'gain_at_180': 1.9747904137989016, 'encoder_ripple_N_at_1ms': 715.5394649648157}
