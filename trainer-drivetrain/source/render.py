@@ -61,3 +61,9 @@ shot("08_mains_inlet.png", (-700, 250, 300), (-180, -100, 0), hide=("mains_ref",
      title="Mains entry: Schurter DD11 C14 inlet (fused, 2-pole switch) in earthed Al box, facing the rack", zoom=1.5)
 shot("09_mains_inlet_open.png", (-650, -50, 250), (-180, -100, 0), hide=("mains_ref", "mains_lid"), ghost=("frame", "drive"),
      title="Mains box, lid hidden: inlet body, PE stud, M16 gland to the PSU; LV connector bracket below", zoom=1.7)
+# ---- e-stop chain (2026-12-13)
+shot("10_lv_panel_estop.png", (-520, 420, 80), (-190, -60, -70), hide=("rack",),
+     title="LV panel (faces the rack): M12 12-pin link port with yellow solo shorting plug, M12 8-pin pendant, M8 carriage sensor, LED", zoom=3.2)
+shot("11_contactor_inner_face.png", (350, -650, 150), (-118, -185, -95),
+     hide=("rack", "drive", "levelwind", "loadcell", "rope", "exit", "printed", "estop_plugs"), ghost=("frame",),
+     title="Inner face of the tray: KM1 DC contactor (SW80C-class envelope) and K2 + 22 ohm precharge; K1 relay on the DIN rail outside", zoom=2.2)

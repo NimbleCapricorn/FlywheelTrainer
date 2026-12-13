@@ -1,20 +1,22 @@
 # Trainer drive module: parametric CAD (one machine)
 
-Concept-level CAD of one machine: M8325s motor, two-stage belt reduction, Ø51 mm drum on a Ø20 mm shaft, rope path with a level-wind and a load-cell sheave, a direct rope exit through a roller fairlead (no output arm), the rack bracket, the electronics tray with printable brackets, and a fused, switched C14 mains inlet in an earthed box. It is built from the requirements doc ([Motorized Flywheel Trainer: Requirements & Sizing](https://claude.ai/artifact/YNdUnUiY661h64oEfWomXs)) and catalogue dimensions. It is ready for layout and design review, **not for fabrication**: shafts, plates and the rack interface still need detailing and FEA.
+Concept-level CAD of one machine: M8325s motor, two-stage belt reduction, Ø51 mm drum on a Ø20 mm shaft, rope path with a level-wind and a load-cell sheave, a direct rope exit through a roller fairlead (no output arm), the rack bracket, the electronics tray with printable brackets, a fused, switched C14 mains inlet in an earthed box, and a hardwired e-stop chain (contactor, link port, pendant). It is built from the requirements doc ([Motorized Flywheel Trainer: Requirements & Sizing](https://claude.ai/artifact/YNdUnUiY661h64oEfWomXs)) and catalogue dimensions. It is ready for layout and design review, **not for fabrication**: shafts, plates and the rack interface still need detailing and FEA.
 
-As of 2026-12-12. All dimensions are in mm.
+As of 2026-12-13 (e-stop chain added). All dimensions are in mm.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `trainer_machine_assembly.step` | Full assembly, 106 named parts, named and coloured. Opens in Fusion 360, FreeCAD, Onshape and SolidWorks |
+| `trainer_machine_assembly.step` | Full assembly, 118 named parts, named and coloured. Opens in Fusion 360, FreeCAD, Onshape and SolidWorks |
 | `stl_printed/*.stl`, `*.step` | 5 printable brackets (below) |
-| `renders/*.png` | 9 preview images (08 and 09 show the mains entry) |
+| `renders/*.png` | 14 preview images (08 and 09 mains entry; 10 to 14 e-stop chain, 13 and 14 are the wiring diagrams, also as `.svg`) |
+| `estop_parts.step` | Off-drive e-stop parts: pendant, link cable with crossover junction, solo shorting plug |
 | `source/assembly.py` | The model. Edit the `P = dict(...)` block at the top, then run `python3 assembly.py` (CadQuery 2.x) |
 | `source/printed.py`, `parts.py` | Printed-bracket and catalogue-part generators |
 | `source/checks.py`, `checks_output.txt` | Hand calculations behind the numbers below |
 | `source/mains_checks.py`, `mains_checks_output.txt` | Mains-entry sizing (inlet, fuse, touch current) and clearances from the inlet to moving parts and the rope |
+| `source/estop.py`, `wiring.py`, `estop_checks.py`, `estop_checks_output.txt` | E-stop parts, wiring diagrams, loop and precharge budget, clearances |
 | `source/interfere.py` | Pairwise interference check. The only overlaps left are intended joints: pins in eyes, rail and carriage, rope in grooves |
 | `parameters_used.json` | Parameters and derived geometry (centre distances, ratio, bearing span) |
 
@@ -56,7 +58,7 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 | `regen_clamp_cover` | Finger guard and air guide over the clamp's 48 V terminals | M4 feet on 100 × 100 |
 | `mcu_adc_carrier` | Teensy cradle (it has no mounting holes), 4 × M3 ADC standoffs (40 × 30 assumed), cable-tie slots | M4 on 98 × 52 |
 | `motor_fan_duct` | 80 mm fan (M4 on 71.5) aimed at the motor can | M5 tab to plate O |
-| `lv_connector_panel` | L-bracket facing the rack: GX16 for the paired-mode CAN and fault loop, e-stop pendant connector, status LED (SELV only; replaces the old `iec_panel`) | 2 × M4 to the tray |
+| `lv_connector_panel` | L-bracket facing the rack (SELV only): M12 12-pin link port, M12 8-pin pendant port, M8 carriage-sensor port, 8 mm status LED. 48 × 72 face, 4 mm; replaced the GX16 version on 2026-12-13 | 2 × M4 to the tray |
 
 ## Mains inlet (added 2026-12-12)
 
@@ -80,6 +82,64 @@ Axes: X runs along the drum shaft (parallel to the rack face), −Y points towar
 3. **The PSU has a 115/230 V selector switch** (same spec sheet). Set it to 230 V **before** first power-up and label it; on 115 V the PSU will be destroyed at 230 V.
 4. **The PSU's AC terminals and the rest of the tray are still open.** Belt guards and a cover are already listed as not modelled. For mains, the electronics cover is mandatory, not optional: nothing live may be reachable without a tool. The cover is the next piece to model.
 5. The DD11 pins are rated to 70 °C. The box sits beside the regen-clamp cover and below the PSU, not in the resistor's heat path (that's on plate L's other face). Still, check the box temperature after a long heavy session.
+
+## E-stop chain (added 2026-12-13)
+
+Settings and mode selection live in the phone app. The only extra hardware is a **hardwired emergency stop that works without the phone, the app or the Teensy**. When two machines are paired, both stop if either button is pressed. Wiring diagrams: `renders/13_estop_loops.png` (both machines) and `renders/14_power_and_control.png` (one machine).
+
+**Why a contactor and not the ODrive's ENABLE pin.** ENABLE is a firmware input. ODrive's documentation says it "is not intended as an E-Stop" ([ODrive docs](https://docs.odriverobotics.com/v/latest/manual/error-enable.html)), and the [Pro datasheet](https://docs.odriverobotics.com/v/latest/hardware/pro-datasheet.html) lists no STO input. So the e-stop removes power. Contacts on the motor phases are not recommended, because breaking motor current causes inductive kickback ([ODrive forum](https://discourse.odriverobotics.com/t/e-stops-and-odrive/12963)). The cut is therefore a **DC contactor in the 48 V feed**, with precharge.
+
+**What a stop does** (IEC 60204-1, stop category 0)
+- Every button has **two 2-NC contact blocks**: OWN for its own machine's loop, P for the partner's loop.
+- Each machine powers **only its own** dual-channel loop, and that loop runs through **both** buttons. Pressing either button therefore opens both machines' loops. A machine that is switched off can't keep its partner running, because its contacts are passive and it supplies no loop current.
+- **ch1** goes to K1, a force-guided relay. K1 drops, and its NO contact removes the coil power of **KM1**, the DC contactor. This happens whatever the Teensy does. A diode + zener suppressor gives 8–20 ms drop-out; a bare diode gives about 50 ms (Albright SW80 data).
+- **ch2** goes to an opto input on the Teensy, which sets the ODrive to IDLE at once and logs the stop.
+- Torque is removed and the rope goes slack. A cable trainer has no real stored mass to brake (a virtual flywheel is only software), so category 0 is the right stop.
+
+**Restart.** Releasing the button never restarts the machine; you reset it in the app. The sequence is:
+1. Both loops are closed, K1 is pulled in and K1's NC mirror is open.
+2. KM1's aux contact must read **open**. If it reads closed, the contactor has welded and the Teensy refuses to start.
+3. Precharge runs through K2 and 22 Ω until the ODrive reports Vbus ≥ 90 %.
+4. KM1 closes, its aux confirms it, and K2 opens.
+5. The carriage is locked, so ENABLE goes high.
+
+The Teensy can only *remove* KM1's coil power (Q1 is in series after K1). It can never bypass the loop.
+
+**The Regen Clamp is on the ODrive side of KM1.** If the user is still pulling the rope when KM1 opens, the motor can generate above the bus voltage. At 48 V a 100 KV motor reaches that at about 4,800 rpm, which is about 2.5 m/s of rope through the 5.56:1 drive at r = 28 mm. That's within the 2.9 m/s overrun seen in the virtual-flywheel sim. The clamp keeps absorbing this energy instead of letting it pump the ODrive's capacitors.
+
+**Connectors** (all on the `lv_connector_panel`, facing the rack):
+
+| Port | Type | Pins |
+|---|---|---|
+| Link | M12 A-coded **12-pin**, PG9 front-mount, female | 1/2 own ch1 out/return · 3/4 own ch2 out/return · 5/6 partner ch1 through this machine's P block · 7/8 partner ch2 · 9 CAN_H · 10 CAN_L · 11 CAN_GND (0 V) · 12 LINK_SENSE |
+| Pendant | M12 A-coded **8-pin**, PG9 front-mount, female | 1-2 OWN ch1 · 3-4 OWN ch2 · 5-6 P ch1 · 7-8 P ch2 |
+| Carriage sensor | M8 3-pin | PNP inductive sensor under the carriage-lock plunger |
+| LED | 8 mm | green = armed, red = stopped, flashing = reset needed |
+
+The 8-pin and 12-pin A-coded inserts have different pin layouts, so the pendant can't be plugged into the link port. Check this on the parts you buy.
+
+**The link cable carries the pairing too.** It is the Teensy's CAN2 bus (the Teensy 4.1 has [3 CAN ports](https://www.pjrc.com/store/teensy41.html); CAN1 stays on its own ODrive). So the two machines can only be paired when their e-stops are also linked. The cable is **male–male with a crossover**: A1–4 ↔ B5–8 and A5–8 ↔ B1–4; 9, 10 and 11 run straight through and 12 is not connected. Make it from two moulded 12-pin male cordsets joined in an IP67 inline junction where the pairs cross, or use field-wireable 12-pin plugs. Terminate CAN with 120 Ω on each Teensy.
+
+**Running solo:** fit the yellow **shorting plug** in the link port. It bridges 1–2 and 3–4, so the own loop skips the partner, and 11–12, so LINK_SENSE reads low ("solo"). The port takes either the cable or the plug, never both. With nothing in the port the loop is open and the machine won't start. The app allows pairing only when LINK_SENSE reads high **and** the partner is seen on CAN2.
+
+**Pendant:** an Eaton RMQ-Titan M22-class surface enclosure, 72 × 80 × 100 ([M22-PV/KC02/IY](https://res.cloudinary.com/sonepar-fr/raw/upload/s--88nzTSGb--/v1/documents/5584/Eaton-187798-M22-PV-CKC02-IY-en_GB.pdf), 2 NC). It has a 38 mm red-on-yellow pull-release mushroom ([ISO 13850 colours](https://www.pilz.com/en-GB/support/faq/standards/articles/180023)) and **a second 2-NC element added**. **Check that your enclosure takes two contact elements**; if not, use the two-hole M22-IY2. It connects through an M20 gland to a 5 m M12 8-pin cordset. Mount it on a post at the platform edge, at hand height and out of the rope's path, so you can reach it without letting go mid-rep or stepping across the rope.
+
+**KM1 and precharge** sit on the **inner face of the tray**, in the 82 mm gap to plate L. They're wired through grommeted holes. KM1 clears plate L by 18 mm and the nearest moving or rope part by ≥ 55 mm (`estop_checks_output.txt`). K1 (22.5 mm DIN) sits on the rail between the DC-DC and the terminal blocks, which were shortened by 20 mm.
+
+| Part | Used | Source / status |
+|---|---|---|
+| KM1 | Albright **SW80C** class: 100 A interrupted / 125 A thermal, **600 A break at 48 V DC**, aux contact 2 A at 48 V, M8 studs, 12 V coil 7–13 W | [SW80 data](https://intellaparts.com/mm5/graphics/pdf/SW80.pdf), [SW80P data](https://cdn.shopify.com/s/files/1/0612/8493/files/SW80P-Data-Sheet.pdf). The sealed **SW80P has no aux contact option**, so use SW80A/C. Envelope 62 × 62 × 100 is **assumed**: check the drawing |
+| K1 | Force-guided relay, 1 NO + 1 NC mirror (EN 61810-3), 12 V coil, 22.5 mm DIN | Coil about 60 mA **assumed** |
+| K2 + R | 12 V ISO-mini relay; 22 Ω 25 W aluminium-clad resistor | Peak 2.2 A / 105 W for about 0.1 s (assumed 2 mF bus) |
+| Connectors | M12 12-pin and 8-pin A-coded PG9 front-mount, M8 3-pin | Envelopes |
+
+**Electrical budget** (`estop_checks.py`): KM1's coil current (0.6–1.1 A at 12 V) flows only through K1's contact and Q1, **never through the loops or the M12 pins**. The loops carry only K1's coil (about 60 mA) and the opto (10 mA). Over the worst-case 30 m loop (two 5 m pendants and the 5 m link, out and back) on 0.5 mm² wire, the drop is 0.07 V. Precharge: 22 Ω × the assumed 2 mF gives τ ≈ 44 ms and 90 % in about 0.1 s, which is 2.3 J into the resistor. **The ODrive Pro's bus capacitance isn't in the datasheet I read.** Measure the Vbus rise, or ask ODrive, before trusting the 1 s precharge timeout.
+
+**Carriage interlock:** the sensor's PNP output drives an opto whose output is **in series with** the Teensy's ENABLE line. An unlocked carriage holds ENABLE low even if the firmware asks for closed loop. It is a permissive, not part of the e-stop. Note that the ODrive's ENABLE can't abort calibration states, per the docs above.
+
+**Required firmware rules (because the phone can crash or lock mid-set):** auto-unload when the rope goes below the calibrated range of motion, on a long pause at the bottom, and on inactivity, as Vitruvian and Voltra do ([Vitruvian modes](https://knowledge.vitruvianform.com/support/the-training-modes-explained), [Voltra safety](https://help.beyond-power.com/en/articles/14247143-basic-controls-navigation-and-safety)). If the app link drops, keep the current load but block any increase.
+
+**This is not a certified safety function.** Weld detection through KM1's aux and K1's mirror covers the main failure a safety relay catches. If anyone else will use the machines, replace K1 with a certified dual-channel safety relay (Pilz PNOZ class) monitoring both channels.
 
 ## Design findings that change or challenge the requirements doc
 
