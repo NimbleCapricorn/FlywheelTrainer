@@ -19,7 +19,7 @@ You asked for a clip-in that doesn't rotate and no extra pulley, with the carria
 | Platform | New, built to suit | You |
 | Carriage | Fixed clip-in, no rotation, pulley in line with the drive | You |
 | Movements on the platform | Gravity-style lifts: squats, split and Cossack squats, deadlifts, curls. All are near-vertical pulls in the sheave's plane | You (2026-12-13) |
-| Movements with the carriage mounted on the machine | Face pulls, flies, rows. That mount is not modelled yet | You (2026-12-13) |
+| Movements with the carriage mounted on the machine | Face pulls, flies, rows: a swivel head under the drive, see `machine_mount/README.md` | You (2026-12-13) |
 | Platform thickness | 70 mm | **Assumed** |
 | Design loads | 1,310 N peak rope force; 3.9 kN design rope load | Drive README |
 
@@ -69,7 +69,7 @@ The only overlaps `interfere.py` finds are intended welded or bolted joints (che
 2. **The carriage sheave is still downstream of the load cell.** Bearing friction costs 0.09–0.13% (with μ = 0.0015 for deep-groove ball bearings, from [JTEKT table 8-1](https://www.jtekt.co.jp/products/bearing/en/support/bearing-knowledge/8-4000.html)), or up to 0.4% if you allow for seal drag. The rope bending around the 80 mm sheave adds a loss on top that hasn't been measured. Calibrate once with a reference load at 90° and 180° wrap.
 3. **Raising the drive while using the carriage costs range of motion one for one.** The drum holds 2.64 m of working rope. Use the carriage with the drive at its lowest stop.
 4. **The receiver must line up with the rope drop to within about 2 mm.** At the lowest stop the vertical run is only 117 mm, so 2 mm tilts the rope 1°. Locate the receiver from the drive, for example with a plumb line, before you fix it into the platform.
-5. **High-origin pulls aren't covered.** For pulldowns, the rope leaves the drive downward at a varying angle unless something redirects it there too.
+5. **Machine-mounted pulls (flies, rows, face pulls)** use the swivel head in `machine_mount/`. Its hanger lowers the drive's lowest part by 61 mm, so raise the lowest stop by about 45 mm or the hanger will hit this carriage. Pulldowns are still not covered. For pulldowns, the rope leaves the drive downward at a varying angle unless something redirects it there too.
 
 ## Files
 

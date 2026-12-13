@@ -1,0 +1,16 @@
+peak: vertical force on head, min..max (N; never downward)                                 (384, 2444)
+peak: load on the weight-retaining plunger from the rope (N)                               0
+peak: swivel 2x 32010 X, worst static SF                                                   26.4
+peak: sheave 2x 6204, worst static SF                                                      5.18
+peak: spigot edge load in the ring, worst (N)                                              2105
+peak: bending at the hanger top (N*m)                                                      527
+peak: side-plate bending, force along X (MPa)                                              31.2
+design: vertical force on head, min..max (N; never downward)                               (1142, 7277)
+design: load on the weight-retaining plunger from the rope (N)                             0
+design: swivel 2x 32010 X, worst static SF                                                 8.9
+design: sheave 2x 6204, worst static SF                                                    1.74
+design: spigot edge load in the ring, worst (N)                                            6266
+design: bending at the hanger top (N*m)                                                    1568
+design: side-plate bending, force along X (MPa)                                            92.8
+sheave bearing loss % (mu 0.0015..0.005, wrap 90)                                          (0.09, 0.3)
+swivel aligning: rope force needed to overcome ~0.3 N*m TRB friction at 5 deg misalignment (N) 57
