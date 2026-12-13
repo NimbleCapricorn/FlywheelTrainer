@@ -1,0 +1,4 @@
+Overlaps > 1 mm3 (rack reference excluded):
+       293 mm3  strap_anchor_dowel D6 (in both flanges)  <->  strap wound (0.5 m stored, r 17.6 -> 22.0 mm)
+        36 mm3  strap wound (0.5 m stored, r 17.6 -> 22.0 mm)  <->  strap 20 x 1.1 Dyneema (12.8 kN break) leaving the reel
+     28333 mm3  pulley_seat_spacer (prototype: plain collar on the keye  <->  LATER: 72T HTD 8M-30 pulley (taper bush)
