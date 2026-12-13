@@ -1,0 +1,25 @@
+inlet_load_ratio                                  0.75
+fuse_load_ratio                                   0.75
+fuse_W_at_7.5A_typ                                0.39
+fuse_W_at_7.5A_max                                0.56
+fuse_W_limit_per_pole                             1.60
+inrush_over_In                                    6.00
+touch_current_budget_mA (62368-1 limit 3.5)       1.50
+
+Min clearance from the mains entry to moving parts, rope path and rack (mm):
+     78.0  drum_shaft_D20 (42CrMo4 QT)
+     85.0  bearing_6204-2RS_L
+    104.0  rope_drum D51 root x 90 grooved (5 mm pitch)
+    105.0  rack_pin_D25_z-50
+    108.7  rack_bracket (S355 8 mm, welded)
+    109.0  locking_assembly 20x28 (ASSUMED size)
+    118.7  rack_upright_75x75 (reference)
+    137.9  stabiliser_anchor
+    140.8  screw_support_BK10/BF10_-112
+    147.3  linear_rail_MGN12
+    151.8  clamp_bar (anti-rattle, R2)
+    167.8  rope_UHMWPE_D5
+    234.1  proposed vertical rope drop (carriage concept, X -243 Y -178)
+
+Overlaps > 1 mm^3 involving the mains parts and the LV panel:
+      50.3  PE_stud_M4 (box + tray bond; star washers, bare metal)  x  electronics_tray (4 mm aluminium)
