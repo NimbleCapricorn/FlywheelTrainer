@@ -18,7 +18,8 @@ You asked for a clip-in that doesn't rotate and no extra pulley, with the carria
 | Drive height | Moves up and down the upright on a roller; lowest position about 200 mm above the floor | You |
 | Platform | New, built to suit | You |
 | Carriage | Fixed clip-in, no rotation, pulley in line with the drive | You |
-| Movements | Floor-origin pulls in one vertical plane, toward the user, from horizontal to vertical | **Assumed** |
+| Movements on the platform | Gravity-style lifts: squats, split and Cossack squats, deadlifts, curls. All are near-vertical pulls in the sheave's plane | You (2026-12-13) |
+| Movements with the carriage mounted on the machine | Face pulls, flies, rows. That mount is not modelled yet | You (2026-12-13) |
 | Platform thickness | 70 mm | **Assumed** |
 | Design loads | 1,310 N peak rope force; 3.9 kN design rope load | Drive README |
 
@@ -53,10 +54,10 @@ The only overlaps `interfere.py` finds are intended welded or bolted joints (che
 
 "In line with the drum" could mean either of these. The carriage itself is identical in both; only its X position changes. Set it with `DRIVE_EXIT=...` when you run `carriage.py`.
 
-**A. `cell_sheave_down` (default; I recommend it):** the drive keeps its level-wind and load-cell sheave. The cell sheave is turned 90° so the rope exits straight down at X = −243, Y = −178, and the carriage sits directly under that point.
+**A. `cell_sheave_down` (default; I recommend it):** the drive keeps its level-wind and load-cell sheave. The cell sheave is turned 90° so the rope exits straight down at X = −303, Y = −178, and the carriage sits directly under that point.
 - The load cell stays where it was, measuring the rope with a fixed 90° wrap. Nothing downstream of it changes with drive height.
 - The level-wind keeps the drum's fleet angle in check.
-- To change in the drive model: re-orient the cell, rod ends and stabiliser to the new force direction, and delete the front plate and 4-roller fairlead, which are no longer needed.
+- **Done in the drive model (2026-12-13):** the sheave lies in the XZ plane at X −260. The cell sits 45 mm behind the rope plane, parallel to the resultant. The front plate and fairlead are removed. See `../trainer-drivetrain/README.md`.
 
 **B. `straight_from_drum`:** the level-wind, load-cell sheave and fairlead come off, and the rope drops straight from the drum to the carriage at X = 0. The drive becomes much simpler, and the TR10 screw friction and the MGN12 overload problem disappear. But:
 - **Fleet angle:** at the lowest stop the drum is only 369 mm above the carriage sheave, a fleet angle of **7.0°**. The limit for a grooved drum is 5°, with the first sheave at least 12 × half the drum width away, which is 540 mm here ([NSW rigging guide](https://www.nsw.gov.au/employment/dogging-and-rigging/guide/part-1-general-rigging-principles/lifting-equipment/winches-sheaves-and-purchases-flexible-steel-wire-rope/fleet-angles)). The lowest stop would have to rise about 170 mm. The rope also walks ±45 mm across the carriage sheave as it winds.
@@ -64,7 +65,7 @@ The only overlaps `interfere.py` finds are intended welded or bolted joints (che
 
 ## Findings that challenge the idea
 
-1. **A fixed sheave only serves pulls in its own plane.** A pull more than a few degrees to the side (chops, cross-body rows, lateral raises) drags the rope across the groove flank and against the cheek. That adds friction downstream of the load cell, which the cell can't see, and wears the rope. If you want sideways movements later, the same block could lock into the receiver at a few fixed angles about the rope line (for example 0° and ±45°) without bringing back a swivel, because the incoming rope is on that line.
+1. **A fixed sheave only serves pulls in its own plane.** That suits the gravity-style lifts you listed, since they pull close to vertical. A pull more than a few degrees to the side (chops, cross-body rows, lateral raises) drags the rope across the groove flank and against the cheek. That adds friction downstream of the load cell, which the cell can't see, and wears the rope. If you want sideways movements later, the same block could lock into the receiver at a few fixed angles about the rope line (for example 0° and ±45°) without bringing back a swivel, because the incoming rope is on that line.
 2. **The carriage sheave is still downstream of the load cell.** Bearing friction costs 0.09–0.13% (with μ = 0.0015 for deep-groove ball bearings, from [JTEKT table 8-1](https://www.jtekt.co.jp/products/bearing/en/support/bearing-knowledge/8-4000.html)), or up to 0.4% if you allow for seal drag. The rope bending around the 80 mm sheave adds a loss on top that hasn't been measured. Calibrate once with a reference load at 90° and 180° wrap.
 3. **Raising the drive while using the carriage costs range of motion one for one.** The drum holds 2.64 m of working rope. Use the carriage with the drive at its lowest stop.
 4. **The receiver must line up with the rope drop to within about 2 mm.** At the lowest stop the vertical run is only 117 mm, so 2 mm tilts the rope 1°. Locate the receiver from the drive, for example with a plumb line, before you fix it into the platform.

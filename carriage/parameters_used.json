@@ -36,7 +36,7 @@
  },
  "derived": {
   "DRIVE_EXIT": "cell_sheave_down",
-  "drop_x": -243.0,
+  "drop_x": -303.0,
   "drop_y": -178.0,
   "sheave_centre_y": -218.0,
   "ZDRUM": 494.0,
