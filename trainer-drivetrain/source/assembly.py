@@ -280,6 +280,27 @@ if ROPE_PATH == "drum_direct":
         a = 2*math.pi*k/6 + math.pi/6
         bp = bp.cut(cylZ(10.5, -190, -160, X_WIN + 70*math.cos(a), Y_ROPE + 70*math.sin(a)))
     add("bottom_plate_drum_direct (12 mm; carries the head socket)", bp, ALU, "frame")
+    # Bolt-on drum bearing blocks on the plates' INNER faces (decision 2026-12-13: sensorless first, cells later).
+    # The plates get a plain 60 mm window; each 6204 sits in a 12 mm block held by 4x M8. To add force sensing later,
+    # swap a block for one that hangs on a shear-beam cell (vertical) with a horizontal guide; the plates don't change.
+    parts[:] = [q for q in parts if not (q[0].startswith("side_plate_") or q[0].startswith("bearing_6204")
+                                         or q[0].startswith("shaft_spacer"))]
+    BB = 110.0                                                                # block size (Y and Z)
+    Lp2 = side_plate(XL_out, XL_in, 300.0).cut(cylX(60, XL_out - 1, XL_in + 1, DY, DZ))
+    Rp2 = side_plate(XR_in, XR_out, 175.0).cut(cylX(60, XR_in - 1, XR_out + 1, DY, DZ)).cut(cylX(42, XR_in - 1, XR_out + 1, IY, IZ))
+    bolts = [(DY + sy*40, DZ + sz*40) for sy in (-1, 1) for sz in (-1, 1)]
+    for (y, z) in bolts:
+        Lp2 = Lp2.cut(cylX(8.5, XL_out - 1, XL_in + 1, y, z)); Rp2 = Rp2.cut(cylX(8.5, XR_in - 1, XR_out + 1, y, z))
+    add("side_plate_L (12 mm 6082-T6, 60 mm window for the bearing block)", Lp2, ALU, "frame")
+    add("side_plate_R (12 mm 6082-T6, 60 mm window for the bearing block)", Rp2, ALU, "frame")
+    XBL, XBR = XL_in + 6, XR_in - 6                                           # bearing centres: span 100 mm (was 124)
+    for nm, x0, x1, xc in (("L", XL_in, XL_in + 12, XBL), ("R", XR_in - 12, XR_in, XBR)):
+        blk = box(x0, x1, DY - BB/2, DY + BB/2, DZ - BB/2, DZ + BB/2).cut(cylX(47, x0 - 1, x1 + 1, DY, DZ))
+        for (y, z) in bolts: blk = blk.cut(cylX(6.8, x0 - 1, x1 + 1, y, z))   # M8 tapped
+        add(f"drum_bearing_block_{nm} (S355 12 mm, bolt-on; cell-ready)", blk, DARK, "drive")
+        add(f"bearing_6204-2RS_{nm}", bearing(20, 47, 14, xc, DY, DZ), BLACK, "drive")
+    for (a, b) in [(XBL + 7, -drum_len/2 - 5), (drum_len/2 + 5, XBR - 7)]:
+        add("shaft_spacer", tube(28, 20.2, (a, DY, DZ), (b, DY, DZ)), STEEL, "drive")
     for k in range(1, 8):
         x = xr + k*P["groove_pitch"]
         if x < drum_len/2 - 2:

@@ -19,7 +19,7 @@ It contains a CAD variant of the drive (built from `../trainer-drivetrain/source
 |---|---|---|
 | Rope path | drum → level-wind traverse sheave (90°) → load-cell sheave (90°) → down | drum → straight down |
 | Rope-path parts | 19 (level-wind 11, load cell 8) | **0** |
-| Mechanical parts in the drive model | 53 | **34** |
+| Mechanical parts in the drive model | 53 | **36** (incl. 2 bolt-on bearing blocks) |
 | Rope-path parts + bottom plate, volume | 1,705 cm³ | 501 cm³ |
 | Lowest point below the drum axis | 364 mm (load-cell sheave rim) | **300 mm** (rack bracket) |
 | Drum | Ø51 root, 15 + 3 wraps, 90 mm grooved | **Ø75 root, 7 + 3 wraps, 50 mm grooved** |
@@ -34,6 +34,8 @@ It contains a CAD variant of the drive (built from `../trainer-drivetrain/source
 Renders: [`renders/00_compare_iso.png`](renders/00_compare_iso.png) and [`renders/00_compare_below.png`](renders/00_compare_below.png) show today's drive and the drum-direct drive from the same cameras.
 
 **Why the gearing is safe.** Rope force × drum radius / pulley radius gives the same belt effective tension (575 N) as today, because the drum and its pulley grow together. Only the drum-shaft torque goes up, to 53 Nm. That's 34 MPa of shear on the Ø20 shaft. **Check that the 20 × 28 locking assembly is rated for at least 53 Nm with margin.** The size is still marked as assumed.
+
+**Bolt-on drum bearing blocks (decision 2026-12-13: sensorless first, cells later).** The side plates now have a plain Ø60 window. Each 6204 sits in a 12 mm, 110 × 110 mm S355 block held by 4 × M8 on the plate's inner face. To add force sensing later, swap a block for one that hangs on a shear-beam cell, with a horizontal guide; the plates don't change. The bearing span drops from 124 to 100 mm. That lowers shaft bending, but it raises the R bearing's share of the overhung belt pull: the belt part goes from 1.23 × to 1.40 × the belt load. Re-check the R bearing at L3. It was 3.4 kN against a C0 of 6.55 kN; I estimate about 3.7 kN now, but haven't recomputed it.
 
 **Use an aluminium 72T pulley.** The drum-side pulley turns at drum speed, so its inertia appears at the rope as J/r². A steel 72T (Ø183) would add about 10 kg of felt mass. An aluminium one adds about 3 kg, which is less than today's steel 50T (about 6 kg, my estimate). This also matters for Q1, the felt-inertia measurement.
 
@@ -152,7 +154,7 @@ The TR10 level-wind screw cost about 106 N of rope-equivalent friction (41 N wit
 ## 5. Recommendation
 
 1. **Build the prototype drum-direct (option C) and sensorless.** Use the motor-force scheme for the virtual flywheel, and weight mode from the motor model. Calibrate once by lifting and lowering a known mass (for example 20 kg and 50 kg) at a steady speed. Up and down give Kt·η and Coulomb friction. Read the motor thermistor for Kt drift. This is free, and the single prototype doesn't need pairing yet.
-2. **Make the drum bearings bolt-on housings rather than line-bored plates**, so that cells can be added under them later without a redesign. Add them only if the pairing bench test (Q8) shows the sensorless mismatch is too large. With a horizontal-ish belt this is a cheap retrofit. The stage-2 belt pulls at 80° here, so its hub load (about 0.035 × T vertical after calibration) needs calibrating out.
+2. **Done (you chose this): the drum bearings are now bolt-on housings rather than line-bored plates**, so that cells can be added under them later without a redesign. Add them only if the pairing bench test (Q8) shows the sensorless mismatch is too large. With a horizontal-ish belt this is a cheap retrofit. The stage-2 belt pulls at 80° here, so its hub load (about 0.035 × T vertical after calibration) needs calibrating out.
 3. **Decide whether PL3 stays at 2%.** If yes, plan on bearing-block cells for the paired build. If about 4% / 20 N is acceptable, no cell is needed at all.
 
 ## Files

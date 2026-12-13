@@ -14,10 +14,10 @@
  },
  "drum_direct": {
   "variant": "drum_direct",
-  "mechanical_parts": 34,
+  "mechanical_parts": 36,
   "by_group": {
    "frame": 15,
-   "drive": 19
+   "drive": 21
   },
   "rope_path_parts": 0,
   "rope_path_and_bottom_plate_volume_cm3": 501.0,
