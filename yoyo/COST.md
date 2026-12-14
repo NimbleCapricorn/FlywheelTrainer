@@ -110,7 +110,7 @@ In every scenario the bought parts (bearings, slip pack, pins, fasteners, strap,
 | A. Netherlands / Western EU online services (above) | 1,090 | **1,730** | 2,580 | 1–2 weeks | Price |
 | B. Eastern European job shops (all made parts) | 740 | **1,240** | 1,930 | 2–4 weeks | Finding a shop that takes one-offs and answers in English; quotes are by email, not instant |
 | C. All made parts from China | 940 | **1,500** | 2,390 | 2–3 weeks by air, 6–9 by sea | Shipping ~50 kg; steel discs may count as flat-rolled steel (safeguard duty); tolerances; certificates |
-| D. Mixed: China CNC + Eastern EU cutting + EU bought parts | 740 | **1,260** | 2,010 | 2–3 weeks | CNC tolerances and certificates, from China only |
+| D. Mixed: China CNC + Eastern EU cutting + EU bought parts | 750 | **1,260** | 2,010 | 2–3 weeks | CNC tolerances and certificates, from China only |
 
 **B and D tie within the uncertainty, at about €1.25k.** Both are roughly €450–500 below A. C is the worst of the three alternatives, because it ships ~38 kg of steel discs and ~14 kg of aluminium plate from China.
 
