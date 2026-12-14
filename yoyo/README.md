@@ -1,6 +1,14 @@
-# Yo-yo flywheel module, motor-ready (concept)
+# Yo-yo flywheel module, motor-ready (fabrication release, rev A)
 
-This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheaply now and fit a motor to later. It runs alongside the motorized drum-direct drive; it doesn't replace it. It is concept-level CAD with sizing numbers. It is **not ready for fabrication**: the shaft, the slip pack and the frame still need detailing, and the frame needs FEA.
+This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheaply now and fit a motor to later. It runs alongside the motorized drum-direct drive; it doesn't replace it. **Rev A (2026-12-14) is the fabrication release for online waterjet/laser cutting and CNC turning.** Everything you send out is generated from `source/yoyo.py`:
+
+- **`dxf/`**: 19 cut files, 1:1 mm, with material and thickness in the file name.
+- **`parts/`**: STEP files for every made part.
+- **`drawings/yoyo_drawings.pdf`**: 26 A3 sheets with fits, tolerances and the post-op holes.
+- **`BOM.md` / `BOM.csv`**: bought, laser/waterjet and turned parts, with part numbers.
+- **`ASSEMBLY.md`**: the pre-order checks, who gets which files, the assembly order, slip-pack calibration and commissioning.
+
+**Read section 0 of `ASSEMBLY.md` before ordering.** A few catalogue dimensions need checking against the exact parts you buy.
 
 The module hangs on the **same rack bracket** (the drive's 4 × M10 spine pattern). Its strap drops on the **same line** as the motorized drive's rope (X −303, Y −178). Its bottom plate carries the **same hanger bolt pattern**. So the platform receiver, the platform carriage and the swivel head all work with either module. The only change to them is a strap roller in place of the rope sheave (same axle, same bearings).
 
@@ -14,17 +22,17 @@ The user pulls a strap that is wound on a reel. This spins the shaft and the dis
 
 | Part | What it is |
 |---|---|
-| Frame | 12 mm 6082-T6 plates, like the drive: a spine plate to the rack bracket, two side plates, a bottom plate (strap slot and hanger holes), and top and back ties |
-| Bearings | 2 × **UCF205** 4-bolt flange units, bolted on the outer faces of the side plates. They are bolt-on, so bearing-block load cells can go in later (as on drum-direct) |
+| Frame | Bolted 6082-T651, **no welding**: a 20 mm spine plate to the rack bracket, two 12 mm side plates, a 12 mm bottom plate between them (strap slot and hanger holes), a 20 × 20 top tie, and 1.5 mm steel front and top covers. The plates join with M6 screws into tapped edge holes |
+| Bearings | 2 × **UCF205** 4-bolt flange units (95 mm square, 70 mm bolt square, M10), bolted on the outer faces of the side plates. They are bolt-on, so bearing-block load cells can go in later (as on drum-direct) |
 | Shaft | Ø25 42CrMo4 QT. It has a Ø30 shoulder, an M25 × 1.5 thread for a KM5 nut, keyways, a disc hub at the outboard end and a **keyed pulley seat** at the inboard end |
 | Strap | 20 × 1.1 mm Dyneema webbing, 12.8 kN break, €4.90/m ([extremtextil](https://www.extremtextil.de/en/dyneema-webbing-100-dyneema-20mm.html)). The end is a sewn loop around a Ø6 dowel set into the reel core |
-| Strap reel | Ø34 core with Ø84 flanges. It holds 1.3 m of strap, and its outer layer reaches r 27.6 mm. It **rides on DU bushes**: it is not keyed to the shaft |
-| Slip pack | The reel is clamped between a keyed fixed flange and a keyed pressure plate. There is a friction facing on each side, and a Belleville stack and KM5 nut set the clamp. This is a friction torque limiter, set to **63 N·m** |
-| Disc hub | A 22 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then a spacer ring and a cap go on, held by a **ball-lock pin** on a lanyard |
-| Discs | Five laser-cut steel discs, 28 kg in total (see the ladder below). DXF files are in `parts/` |
-| Shaft lock | A GN 617-class plunger in a tab over the hub flange. It drops into one of 4 radial holes so the shaft can't turn while you change discs |
-| Guards | A Ø450 perforated steel drum around the discs with a removable lid, and polycarbonate covers front and back over the reel. The strap leaves through a 32 × 72 slot in the bottom plate |
-| Motor-ready | The keyed pulley seat (a plain collar for now) and 4 × M8 holes in the tall inboard side plate for a future motor bracket. The 22T:72T HTD 8M stage, bracket and M8325s are drawn **ghosted** |
+| Strap reel | Ø34 core with Ø84 flanges. It holds 1.3 m of strap, and its outer layer reaches r 27.6 mm. It **rides on 2 × PCM 252815 E bushes**: it is not keyed to the shaft |
+| Slip pack | The reel is clamped between a keyed fixed flange and a keyed pressure plate. There is a 3 mm friction facing on each side. **3 × DIN 2093 50 × 25.4 × 2 springs in series** and a KM 5 nut set the clamp. This is a friction torque limiter, set to **63 N·m** and calibrated with a lever and a 21.4 kg weight |
+| Disc hub | A 28 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then a spacer ring and a cap go on, held by a **ball-lock pin** on a lanyard |
+| Discs | Five laser-cut steel discs, 28 kg in total (see the ladder below). DXF files are in `dxf/` |
+| Shaft lock | A GN 617.1-8 plunger in a waterjet-cut bracket over the hub flange. It drops into one of 4 radial holes so the shaft can't turn while you change discs |
+| Guards | A Ø450 guard (2 mm ring on the outboard plate, a rolled 1.5 mm perforated drum, and a lid on 3 knobs) around the discs. The reel is enclosed by the spine, the side plates, and the front and top covers. The strap leaves through a 32 × 72 slot in the bottom plate |
+| Motor-ready | The keyed pulley seat and 4 × Ø9 holes (M8) in the tall inboard side plate for a future motor bracket. The 22T:72T HTD 8M stage, bracket and M8325s are drawn **ghosted** |
 
 ![open](renders/02_iso_open.png)
 ![section](renders/03_section.png)
@@ -127,11 +135,13 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 
 | Check | Value |
 |---|---|
-| Shaft Ø25 at the 3.6 kN cap (reel 65/80 mm from the bearings) | Bending 84 MPa, torsion 21 MPa: fine for 42CrMo4 QT. **Marginal in fatigue for C45**, so don't substitute it |
-| UC205 insert (C 14 kN, C0 7.8 kN, typical catalogue values: check your supplier's) | Static SF **3.9** at the cap. L10 ≈ 1.2 billion reps at 1.2 kN |
+| Shaft Ø25 at the 3.6 kN cap (reel 67.5/79.9 mm from the bearings) | Bending 86 MPa, torsion 21 MPa: fine for 42CrMo4 QT. **Marginal in fatigue for C45**, so don't substitute it |
+| UC205 insert (C 14 kN, C0 7.85 kN, [NTN](https://bearingfinder.ntnamericas.com/item/four-bolt-flange-unit-square-style/quare-flanged-unit-cast-housing-set-screw-ucf-type/ucf205)) | Static SF **4.0** at the cap. L10 ≈ 1.2 billion reps at 1.2 kN |
 | Disc overhang | Stack centre 57 mm outboard of the bearing: 28 kg gives 16 N·m |
+| Slip pack (sizing 9) | 63 N·m needs 2.2–3.3 kN of clamp for μ 0.45–0.30. The springs give 2.9 kN at 1.1 nut turns past contact and 3.5 kN at 1.4. Facing wear of 0.5 mm costs about 20 %, so re-check monthly |
+| Frame (sizing 10) | Side-plate back-edge M6 screws: 0.6 kN tension + 0.65 kN shear each. A 20 mm spine twists 0.27° at the cap (0.10° at 1.31 kN); a 12 mm spine would twist 1.23°, so it was thickened. Sideways moment at the rack bracket: 1.09 kN·m, the same as the drive's own open check |
 | Disc balance | At 700 rpm, G6.3 allows 86 µm eccentricity. Laser cutting is fine; deburr the bore |
-| `interference_output.txt` | Only cosmetic overlaps: the anchor dowel under the first strap wrap, the strap tangent, and the ghosted 72T pulley sitting where today's spacer collar is (it replaces it) |
+| `interference_output.txt` | Only cosmetic overlaps: the anchor dowel under the first strap wrap, the strap tangent, and the end bolt in its thread, and the plunger in the bracket's thread |
 
 ## Safety (what the guards and the slip pack don't cover)
 
@@ -143,11 +153,11 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 
 ## Open items (not verified)
 
-- **UCF205 dimensions** (86 mm square, 64 mm bolt square, 27 mm deep) are assumed. Check the drawing of the unit you buy.
-- **Belleville stack** (DIN 2093 50 × 25.4, ~3.5 kN) and **facing μ 0.3** are assumed. Calibrate the slip torque on the built unit.
-- **Strap terminations:** 60 % efficiency is assumed. Proof-test each one.
+- **Before ordering:** the UCF205 brand's dimensions (A2 bearing-centre reading), the MB 5 tab slot, and the GN 617.1 pin projection. See ASSEMBLY section 0.
+- **Facing μ** is unknown until it is calibrated. The lever test sets it on the built unit.
+- **Strap terminations:** 60 % efficiency is assumed. Proof-load a sewn sample to 5.4 kN.
 - **The user force model is uncalibrated** (see section 4). Measuring a few reps with a phone encoder app would pin it down.
-- **Frame FEA:** same as the drive. The strap drop is 303 mm to the side of the upright, which gives about 1.1 kN·m of side bending at the cap.
+- **Frame:** hand checks pass (sizing 10). The rack bracket's 1.09 kN·m sideways moment is the drive's open FEA item, and it applies to both modules.
 - **M8325s rotor inertia** is still unknown (Q1).
 
 ## Files
@@ -156,12 +166,15 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 |---|---|
 | `yoyo_module.step` | The module: frame, bearings, shaft, slip pack, reel, strap stub, hub, discs, guards |
 | `yoyo_with_rack_and_later_motor.step` | The above, plus the rack bracket and the later motor stage |
-| `parts/*.step` | Shaft, reel, fixed flange, pressure plate, disc hub, the three frame plates, the spine plate, the strap roller |
-| `parts/disc_*.dxf` | Flat profiles for laser cutting. Thickness is in the file name |
+| `parts/*.step` | Every made part |
+| `dxf/*.dxf` | Waterjet/laser cut files (1:1 mm, datum at the lower-left). Material and thickness are in the file name |
+| `drawings/yoyo_drawings.pdf` (+ PNG per sheet) | Assembly views, 6 turned-part sheets, 19 flat-part sheets |
+| `BOM.md`, `BOM.csv` | Bill of materials |
+| `ASSEMBLY.md` | Ordering, assembly, calibration, commissioning |
 | `sizing_output.txt`, `sizing_results.json` | All the numbers above |
 | `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
 | `renders/` | 6 images |
-| `source/yoyo.py`, `sizing.py`, `render.py`, `interfere.py` | Model and scripts (CadQuery 2.x; renders need libosmesa6). Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 render.py` |
+| `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 render.py && python3 drawings.py && python3 bom.py` |
 
 ## Sources
 
@@ -169,4 +182,5 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 - [Toward an evidence-informed framework for load prescription … in flywheel resistance training (MDPI Sports 14(12))](https://www.mdpi.com/2075-4663/14/12/555): inertia bands; delayed braking for overload; cylindrical vs conical shafts.
 - [Exxentric flywheels](https://exxentric.com/flywheels): kBox discs 0.005–0.070 kg·m² (shaft radius not published, so not comparable directly).
 - [NASA NTRS 20250000276](https://ntrs.nasa.gov/citations/20250000276): Orion flywheel vs kBox Pro, both strap devices.
+- Catalogue parts: [NTN UCF205](https://bearingfinder.ntnamericas.com/item/four-bolt-flange-unit-square-style/quare-flanged-unit-cast-housing-set-screw-ucf-type/ucf205), [SKF KM 5 25 × 38 × 7](https://www.klium.be/en/skf-km-5-locknut-25-x-38-x-7-mm-m25x15-79750), [DIN 2093 table](https://aspenfasteners.com/content/pdf/Metric_DIN_2093_spec.pdf) (also used to check the Almen–László calculation: 12.0 kN for 50 × 25.4 × 3), [SKF PCM 252815 E](https://ph.rs-online.com/web/p/plain-bearings/2372257), [GN 617.1](https://www.ganternorm.com/en/products/3.1-Indexing-locking-blocking-with-pins-and-ball-shaped-elements/Indexing-plungers/GN-617.1-Indexing-Plungers-Steel-with-Rest-Position).
 - [extremtextil 20 mm Dyneema webbing](https://www.extremtextil.de/en/dyneema-webbing-100-dyneema-20mm.html): 1,280 daN, 1.1 mm.

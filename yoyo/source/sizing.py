@@ -18,7 +18,7 @@ S = dict(
     payout_max=1.30,                           # longest working payout the reel holds (flies ~1.0 m + margin)
     design_load=3.9e3,                         # project design rope load (3 x 1.31 kN); here capped by the slip hub
     slip_T=63.0,                               # slip-hub torque (N m): 3.9 kN at the bare-core strap radius
-    shaft_d=25e-3, brg_a=0.065, brg_b=0.080,  # UCF205 units: reel 65 mm from the outboard, 80 mm from the inboard bearing (CAD)
+    shaft_d=25e-3, brg_a=0.0675, brg_b=0.0799, # UCF205 units: reel 67.5 / 79.9 mm from the bearings (yoyo.py GEO, 2026-12-14)
     brg_C=14.0e3, brg_C0=7.8e3,                # UC205 insert (NSK/SKF class): C 14 kN, C0 7.8 kN
     G_motor=72/22,                             # later motor stage: HTD 8M 30 mm 22T:72T (same pulleys as drum-direct stage 2)
     motor_T=6.6, motor_wmax=4800*2*math.pi/60, # M8325s peak torque (80 A x 0.083), no-load at 48 V (100 KV)
@@ -212,6 +212,52 @@ line(f"  ours + optional 6th disc F (D400 x 10): felt {I_F/rmid_sq**2:5.0f} kg ~
 line("Published YoYo work uses 0.11 / 0.22 / 0.33 kg m2 (Munoz-Lopez 2022). Calibrating this model to its 0.32 m/s mean at 0.11")
 line("needs F0 ~ 350 N, i.e. far lower net strap force than the F0 values in section 4: treat section 4 velocities as upper bounds.")
 out["yoyo_equiv"] = dict(r_mid_yoyo_mm=r_mid_yoyo*1e3, I_with_F=I_F)
+line("")
+# ----------------------------------------------------------------- 9. slip pack setting (fabrication release)
+line("=== 9. Slip pack: Belleville stack and nut setting ===")
+E_, nu_ = 206e3, 0.3
+def bv_force(De, Di, t_, h0, s_):          # Almen-Laszlo (DIN EN 16983), no friction; matches DIN 2093 tables (12.0 kN for 50x25.4x3)
+    d = De/Di; K1 = (1/math.pi)*((d - 1)/d)**2/((d + 1)/(d - 1) - 2/math.log(d))
+    return 4*E_/(1 - nu_**2)*t_**4/(K1*De**2)*(s_/t_)*((h0/t_ - s_/t_)*(h0/t_ - s_/(2*t_)) + 1)
+r_eff = (84 + 44)/4/1e3                    # uniform-wear mean radius of a D84/D44 facing
+line(f"facings D84/D44 -> effective radius {r_eff*1e3:.0f} mm, 2 friction faces")
+for mu in (0.30, 0.35, 0.40, 0.45):
+    FN = S["slip_T"]/(2*mu*r_eff)
+    line(f"  mu {mu:.2f}: clamp needed for {S['slip_T']:.0f} N m = {FN/1e3:.2f} kN")
+line("3 x DIN 2093 B 50 x 25.4 x 2 (h0 1.4) in series: force vs deflection per disc, and nut travel from first contact")
+tbl = []
+for f in (0.2, 0.3, 0.4, 0.5, 0.6, 0.75):
+    sd = f*1.4; F = bv_force(50, 25.4, 2.0, 1.4, sd)
+    line(f"  s = {sd:.2f} mm/disc ({f:.2f} h0): {F/1e3:.2f} kN, nut travel {3*sd:.2f} mm = {3*sd/1.5:.2f} turns of M25x1.5; "
+         f"slip torque at mu 0.35: {2*0.35*r_eff*F:.0f} N m")
+    tbl.append(dict(s=sd, F=F))
+F_set = bv_force(50, 25.4, 2.0, 1.4, 0.70); F_worn = bv_force(50, 25.4, 2.0, 1.4, 0.70 - 0.5/3)
+line(f"design point 0.70 mm/disc = {F_set/1e3:.2f} kN; after 0.5 mm total facing wear {F_worn/1e3:.2f} kN "
+     f"(-{(1 - F_worn/F_set)*100:.0f} % slip torque): re-check the setting every few months")
+line(f"calibration lever: slip at {S['slip_T']:.0f} N m = {S['slip_T']/0.3/9.81:.1f} kg hung at 300 mm (strap tied to an anchor)")
+out["slip_pack"] = dict(r_eff=r_eff, F_set=F_set, F_worn=F_worn, table=tbl)
+line("")
+
+# ----------------------------------------------------------------- 10. frame hand checks at the slip cap (FEA still recommended)
+line("=== 10. Frame hand checks at the slip cap ===")
+Fc = S["slip_T"]/rc0
+Fo = Fc*S["brg_b"]/(S["brg_a"] + S["brg_b"]); Fi = Fc - Fo
+lever_y = 0.178 - 0.0675                   # bearing line to the spine front face
+Mo = Fo*lever_y
+zs = [0.030, 0.150, 0.270]                 # back-edge M6 bolts above the plate's bottom edge
+k = Mo/sum(z*z for z in zs)
+line(f"  bearing loads {Fo/1e3:.2f} kN outboard / {Fi/1e3:.2f} kN inboard; side plate cantilever {lever_y*1e3:.0f} mm -> {Mo:.0f} N m")
+line(f"  3 x M6 8.8 into the plate's back edge: max tension {k*zs[-1]:.0f} N + shear {Fo/3:.0f} N per bolt "
+     f"(M6 8.8 proof 16 kN; 18 mm thread in 6082 >> 5 kN pull-out)")
+T_tw = Fc*lever_y
+for tsp in (0.012, 0.020):
+    J = (1/3)*0.370*tsp**3; tau = T_tw/((1/3)*0.370*tsp**2)
+    th = T_tw*0.300/(26e9*J)
+    line(f"  spine {tsp*1e3:.0f} mm as an open plate in torsion ({T_tw:.0f} N m over ~300 mm): tau {tau/1e6:.0f} MPa, twist {math.degrees(th):.2f} deg"
+         f" (at 1.31 kN: {math.degrees(th)*1310/Fc:.2f} deg)")
+M_side = Fc*0.303
+line(f"  sideways moment at the rack bracket (drop line 303 mm from the upright): {M_side:.0f} N m, same as the drive's own check")
+out["frame"] = dict(Fo=Fo, Fi=Fi, M_side=M_side, T_twist=T_tw)
 line("")
 with open(os.path.join(OUT, "sizing_results.json"), "w") as f: json.dump(dict(inputs=S, **out), f, indent=1, default=float)
 with open(os.path.join(OUT, "sizing_output.txt"), "w") as f: f.write("\n".join(REPORT) + "\n")

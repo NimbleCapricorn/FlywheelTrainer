@@ -1,0 +1,88 @@
+# Yo-yo module: ordering, assembly and commissioning (rev A, 2026-12-14)
+
+The quantities are per machine. The part names match `BOM.md`, the DXF files in `dxf/`, the STEP files in `parts/` and the sheets in `drawings/yoyo_drawings.pdf`.
+
+## 0. Before you order (check these first)
+
+| Check | Why it matters | What to do |
+|---|---|---|
+| **UCF205 dimensions of the brand you buy** | The side-plate holes use NTN's values: 95 mm square, 70 mm bolt square, 12 mm bolt holes, 27 mm housing, bearing centre 16 mm from the face (A2, my reading) | Compare the datasheet of your unit. If L, J or A2 differ, change `CAT["UCF205"]` in `source/yoyo.py` and rebuild |
+| **MB 5 tab slot** | The shaft keyway also takes the MB 5 tab (5 mm tab in the 8 mm slot; M = 23 is unchecked) | Check against the SKF MB 5 table before the shaft goes out for machining |
+| **GN 617.1-8 pin projection** | The bracket assumes the pin reaches about 11 mm below the bracket. The datasheet's l2 = 7 may be the projection | If the pin is short, shim the bracket down, up to 4 mm (the hub flange clears it by 2 mm) |
+| **Rack bracket** | The module uses the drive's bracket and its 4 × M10 pattern (x ±28, z 10 / −165) | Build the bracket from `trainer-drivetrain` first, or order it with these parts |
+| **Plate material at the service** | Waterjet cuts 12–20 mm 6082 cleanly. Laser cutting is fine for the steel parts | Order the aluminium plates by waterjet and the steel parts by laser |
+
+## 1. What to send to whom
+
+- **Waterjet / laser service:** every file in `dxf/` (1:1, mm, datum at the lower-left corner). The material and thickness are in each file name. Ask the service to **tap the face holes marked "M6 tapped"** if they offer it. The edge holes (E-numbers on the sheets) are post-ops; most services don't do them.
+- **CNC turning service:** `parts/shaft.step`, `strap_reel.step`, `fixed_friction_flange.step`, `pressure_plate.step`, `disc_hub.step` and `strap_roller.step` (qty 2), plus the matching sheets of `drawings/yoyo_drawings.pdf`. The tolerances and fits are on the sheets. Everything else is ISO 2768-mK.
+- **Rigger or sailmaker:** 3 m of 20 mm Dyneema. Have them sew:
+  - a 15 mm anchor loop at one end (it must pass the Ø6 dowel inside the 23 mm reel gap)
+  - a handle loop at the other end
+  - a 10-loop daisy chain (50 mm pitch) next to the handle loop
+
+  Ask for a **proof load of 5.4 kN** (1.5 × the slip cap) on one sewn sample, or on the finished strap.
+- **Post-ops** (yours, or a local shop's): tap the edge holes in the plates (M6 × 18: tap drill 5.0; M5 × 12: 4.2) and in the top tie (M8 × 18 at both ends, M5 × 10 on top). Do the lock bracket's 3 holes (M16 × 1.5 and 2 × Ø6.6). Bond the friction facings.
+
+## 2. Sub-assemblies
+
+1. **Friction faces:** degrease. Bond one D84/D44 lining annulus to the **inboard** face of the fixed flange and one to the **outboard** face of the pressure plate. Clamp them flat while the adhesive cures. Keep adhesive out of the bore and the keyway.
+2. **Reel:** press the two PCM 252815 E bushes flush, one from each side. Lay the strap's anchor loop in the core groove and press the Ø6 × 32 dowel through flange, loop and flange (Loctite 638). Wind the strap on by hand so it leaves the **user side** (−Y) when the reel is fitted.
+3. **Hub:** press the two Ø10 × 50 drive pins into the flange holes until 36 mm protrudes on the spigot side.
+
+## 3. Shaft and slip pack (on the bench)
+
+From the inboard end of the shaft:
+
+1. Fit the 8 × 7 × 10 key, then slide the fixed flange on, **facing toward the inboard end**, up to the Ø30 shoulder.
+2. Slide the reel on (on its bushes).
+3. Fit the 8 × 7 × 20 sliding key. Slide the pressure plate on, facing the reel. It must slide freely on the key.
+4. Fit 3 disc springs **in series**, alternating the cone direction: )( then ). The first spring's outer edge sits on the pressure plate.
+5. Fit the MB 5 with its tab in the keyway, then thread the KM 5 on finger-tight.
+
+## 4. Frame and bearings
+
+1. Bolt the **outboard side plate**, **spine** and **bottom plate** together loosely. The bottom plate sits **between** the side plates, screwed through them into its ends. Use M6 × 30 throughout.
+2. Push the shaft's outboard end through the outboard plate's Ø60 hole, with the slip pack between the plates. Then fit the **inboard side plate**. Fit the top tie (2 × M8 × 30). Square the frame and tighten all the M6 screws.
+3. Slide a UCF205 onto each shaft end and bolt it to the plate's outer face (M10 × 45). Shift the shaft axially until the **strap sits centred over the 32 mm slot** (strap centre at X −303). Tighten the insert set screws to the bearing maker's torque, with Loctite 243.
+4. **Hub:** fit the 8 × 7 × 25 key, slide the hub on, and fit the M10 × 30 10.9 end bolt with washer (Loctite 243, 50 N·m). Turn the shaft by hand. Nothing may rub, and the reel must stay still when you hold the strap.
+
+## 5. Setting and calibrating the slip pack
+
+**Start:** tighten the KM 5 until the stack goes solid by hand, which is first contact. Then add **1.1 turns**: about 0.56 mm per spring, 2.9 kN of clamp, and about 65 N·m at μ 0.35 (`sizing_output.txt`, section 9).
+
+**Calibrate.** μ varies by ±25 %, so the nut angle alone is only a starting point.
+
+1. Take the discs off. Put the **calibration lever** on the spigot and drive pins, and secure it with the cap and ball-lock pin. The shaft lock must be **out**.
+2. Tie the strap's handle end to a fixed floor anchor, with the strap fully unwound. The reel now can't turn in the winding direction.
+3. Hang a weight in the D13 hole, on the side that would **wind the strap in**. Add weight until the shaft creeps.
+   - **21.4 kg at 300 mm = 63 N·m.** If it slips earlier, tighten 1/6 turn and repeat. If it holds well past that, back off.
+4. Bend the MB 5 tab into a KM 5 slot. Write the final nut angle on the top cover.
+5. **Re-check every few months.** 0.5 mm of facing wear costs about 20 % of the torque.
+
+## 6. Guards and covers
+
+1. Guard ring onto the outboard plate face (4 × M6 × 10 into the tapped holes). The UCF housing sits in its Ø170 hole.
+2. Lock bracket onto the plate (2 × M6 × 25), then screw the GN 617.1 into it. With the plunger released, the pin must drop into a hub hole by at least 5 mm when the shaft is turned. Shim the bracket if it doesn't.
+3. Roll the drum strip (or have the service roll it). Rivet it to the ring tabs and close the seam. Fit 3 rivet nuts on the front tabs.
+4. Fit the front cover (6 × M5) and the top cover (4 × M5).
+
+## 7. On the rack
+
+1. Bolt the spine to the drive's rack bracket (4 × M10).
+2. **Platform work:** swap the platform carriage's rope sheave for a **strap roller** (same axle, same 6204s). Route the strap down through the bottom-plate slot and over the roller.
+3. **Rows, flies and face pulls:** bolt the swivel-head hanger under the bottom plate (same 4 × M10 pattern as the drive) and swap its sheave for the second strap roller. Take the hanger off for platform work: it hangs about 200 mm below the module.
+
+## 8. Commissioning
+
+1. **No discs:** pull slowly by hand. The strap must track centred, leave the reel cleanly in both directions (it reverses at the bottom) and clear the slot edges.
+2. **Disc A, then B:** do 10 easy reps. Listen for rubbing at the guard, bracket and covers.
+3. **Strap length:** with the handle at full extension, the strap must be **fully unwound**. Clip the daisy chain coarsely, then fine-tune with the module's height on the rack.
+4. **Slip test** (2 people): with disc D on, spin up gently and brake hard with the hands on the strap. The discs should slip audibly instead of jerking the strap.
+5. **Then the heavy settings.** Start every set with 2–3 sub-maximal spin-up reps.
+
+## Inspection
+
+- **Each session:** strap edges and sewing, the ball-lock pin seated, the lid knobs.
+- **Monthly:** the slip torque (lever test), the UCF set screws, and the frame screws.
+- **Replace the strap** at the first cut fibres or glazing, or every 12 months.

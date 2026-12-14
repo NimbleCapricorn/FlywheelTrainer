@@ -72,9 +72,9 @@ fastest shaft in any sim: 1337 rpm (squat (strap force), discs none); biggest st
   the reel alone (below the clutch) at 2.3 m/s strap: 3.4 J -> 1.7 kN if jammed (not capped, but small)
 
 === 6. Shaft, bearings, strap at the capped force ===
-  cap force 3.59 kN, reel 65/80 mm from the bearings: M 129 N m, bending 84 MPa, torsion 21 MPa in D25 (C45 yield ~ 340 MPa; 42CrMo4 QT ~ 650)
-  UC205 bearing static load 1.98 kN (outboard, the worse one) -> SF 3.9 on C0 7.8 kN
-  life at 1.2 kN strap force: L10 = 9455 M rev = 1174 M reps (8.1 rev per 0.5 m rep)
+  cap force 3.59 kN, reel 68/80 mm from the bearings: M 131 N m, bending 86 MPa, torsion 21 MPa in D25 (C45 yield ~ 340 MPa; 42CrMo4 QT ~ 650)
+  UC205 bearing static load 1.95 kN (outboard, the worse one) -> SF 4.0 on C0 7.8 kN
+  life at 1.2 kN strap force: L10 = 9970 M rev = 1238 M reps (8.1 rev per 0.5 m rep)
   strap: break 12.8 kN; sewn ends at ~60 % efficiency (assumed) -> 7.7 kN, SF 2.1 on the cap, 5.9 on 1.31 kN working
 
 === 7. Motor retrofit (M8325s + ODrive Pro, one belt stage 22T:72T 8M, ratio 3.27) ===
@@ -98,4 +98,27 @@ YoYo-class reel, mid-stroke strap radius 13.8 mm (strap thickness ASSUMED equal 
   ours + optional 6th disc F (D400 x 10): felt  1855 kg ~ YoYo 0.353 kg m2
 Published YoYo work uses 0.11 / 0.22 / 0.33 kg m2 (Munoz-Lopez 2022). Calibrating this model to its 0.32 m/s mean at 0.11
 needs F0 ~ 350 N, i.e. far lower net strap force than the F0 values in section 4: treat section 4 velocities as upper bounds.
+
+=== 9. Slip pack: Belleville stack and nut setting ===
+facings D84/D44 -> effective radius 32 mm, 2 friction faces
+  mu 0.30: clamp needed for 63 N m = 3.28 kN
+  mu 0.35: clamp needed for 63 N m = 2.81 kN
+  mu 0.40: clamp needed for 63 N m = 2.46 kN
+  mu 0.45: clamp needed for 63 N m = 2.19 kN
+3 x DIN 2093 B 50 x 25.4 x 2 (h0 1.4) in series: force vs deflection per disc, and nut travel from first contact
+  s = 0.28 mm/disc (0.20 h0): 1.60 kN, nut travel 0.84 mm = 0.56 turns of M25x1.5; slip torque at mu 0.35: 36 N m
+  s = 0.42 mm/disc (0.30 h0): 2.29 kN, nut travel 1.26 mm = 0.84 turns of M25x1.5; slip torque at mu 0.35: 51 N m
+  s = 0.56 mm/disc (0.40 h0): 2.91 kN, nut travel 1.68 mm = 1.12 turns of M25x1.5; slip torque at mu 0.35: 65 N m
+  s = 0.70 mm/disc (0.50 h0): 3.49 kN, nut travel 2.10 mm = 1.40 turns of M25x1.5; slip torque at mu 0.35: 78 N m
+  s = 0.84 mm/disc (0.60 h0): 4.02 kN, nut travel 2.52 mm = 1.68 turns of M25x1.5; slip torque at mu 0.35: 90 N m
+  s = 1.05 mm/disc (0.75 h0): 4.76 kN, nut travel 3.15 mm = 2.10 turns of M25x1.5; slip torque at mu 0.35: 107 N m
+design point 0.70 mm/disc = 3.49 kN; after 0.5 mm total facing wear 2.80 kN (-20 % slip torque): re-check the setting every few months
+calibration lever: slip at 63 N m = 21.4 kg hung at 300 mm (strap tied to an anchor)
+
+=== 10. Frame hand checks at the slip cap ===
+  bearing loads 1.95 kN outboard / 1.64 kN inboard; side plate cantilever 110 mm -> 215 N m
+  3 x M6 8.8 into the plate's back edge: max tension 603 N + shear 649 N per bolt (M6 8.8 proof 16 kN; 18 mm thread in 6082 >> 5 kN pull-out)
+  spine 12 mm as an open plate in torsion (397 N m over ~300 mm): tau 22 MPa, twist 1.23 deg (at 1.31 kN: 0.45 deg)
+  spine 20 mm as an open plate in torsion (397 N m over ~300 mm): tau 8 MPa, twist 0.27 deg (at 1.31 kN: 0.10 deg)
+  sideways moment at the rack bracket (drop line 303 mm from the upright): 1088 N m, same as the drive's own check
 

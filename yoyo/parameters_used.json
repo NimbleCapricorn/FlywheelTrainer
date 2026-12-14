@@ -1,101 +1,173 @@
 {
  "params": {
   "core_d": 34.0,
-  "strap_w": 20.0,
-  "strap_t": 1.1,
   "strap_gap": 23.0,
   "reel_flange_t": 5.0,
   "reel_flange_d": 84.0,
   "facing_t": 3.0,
+  "facing_id": 44.0,
   "fixed_flange_t": 10.0,
   "fixed_flange_d": 84.0,
   "shoulder_d": 30.0,
+  "shoulder_l": 8.0,
   "pressure_plate_t": 8.0,
-  "belleville_stack": 12.0,
-  "belleville_d": 50.0,
-  "km_nut_t": 11.0,
-  "km_nut_d": 45.0,
+  "bv_working_s": 0.7,
   "slip_T": 63.0,
   "shaft_d": 25.0,
   "plate_t": 12.0,
-  "y_back": -59.5,
+  "spine_t": 20.0,
+  "y_back": -67.5,
   "y_front": -275.0,
   "z_bot": -170.0,
-  "ucf_sq": 86.0,
-  "ucf_bolt": 64.0,
-  "ucf_h": 27.0,
+  "z_top_o": 130.0,
+  "z_top_i": 330.0,
+  "spine_z0": -195.0,
+  "spine_z1": 175.0,
   "hub_flange_d": 120.0,
-  "hub_flange_t": 22.0,
+  "hub_flange_t": 28.0,
   "spigot_d": 40.0,
-  "spigot_len": 66.0,
+  "spigot_len": 68.0,
   "pin_pcd": 80.0,
   "pin_d": 10.0,
+  "hub_gap": 6.0,
   "discs": [
    [
     "A",
     250.0,
-    3.0
+    3.0,
+    "S235JR"
    ],
    [
     "B",
     300.0,
-    5.0
+    5.0,
+    "S235JR"
    ],
    [
     "C",
     400.0,
-    5.0
+    5.0,
+    "S235JR"
    ],
    [
     "D",
     400.0,
-    10.0
+    10.0,
+    "S235JR"
    ],
    [
     "E",
     400.0,
-    10.0
+    10.0,
+    "S235JR"
    ]
   ],
   "guard_d": 450.0,
-  "guard_t": 2.0,
+  "guard_ring_hole": 170.0,
+  "cover_t": 1.5,
   "belt_L": 800.0,
   "motor_angle_deg": 90.0,
   "payout_shown": 0.5,
   "strap_stub": 420.0
  },
+ "catalogue": {
+  "UCF205": {
+   "d": 25.0,
+   "L": 95.0,
+   "J": 70.0,
+   "A": 27.0,
+   "A0": 35.8,
+   "A1": 13.0,
+   "A2": 16.0,
+   "N": 12.0,
+   "B": 34.1,
+   "S": 14.3,
+   "Cr": 14000.0,
+   "C0r": 7850.0,
+   "src": "NTN UCF205 bearing finder"
+  },
+  "KM5": {
+   "thread": "M25x1.5",
+   "d2": 38.0,
+   "B": 7.0,
+   "src": "SKF KM 5 (25 x 38 x 7)"
+  },
+  "MB5": {
+   "t": 1.25,
+   "tab_w": 5.0,
+   "M": 23.0,
+   "src": "SKF MB 5: tab 5 mm, M = 23 (CHECK)"
+  },
+  "BELLEVILLE": {
+   "De": 50.0,
+   "Di": 25.4,
+   "t": 2.0,
+   "l0": 3.4,
+   "h0": 1.4,
+   "n_series": 3,
+   "src": "DIN 2093 series B 50 x 25.4 x 2"
+  },
+  "BUSH": {
+   "name": "SKF PCM 252815 E (PTFE composite)",
+   "d": 25.0,
+   "D": 28.0,
+   "L": 15.0,
+   "n": 2
+  },
+  "PLUNGER": {
+   "name": "GN 617.1-8-AK (indexing plunger, rest position)",
+   "d1": 8.0,
+   "thread": "M16x1.5",
+   "l3": 26.0,
+   "l2": 7.0
+  },
+  "BALLPIN": {
+   "name": "GN 113.2-10-45 class ball-lock pin with lanyard",
+   "d1": 10.0,
+   "grip": 45.0
+  },
+  "STRAP": {
+   "name": "Dyneema webbing 20 mm, 1.1 mm, 1280 daN",
+   "w": 20.0,
+   "t": 1.1,
+   "brk": 12800.0
+  }
+ },
  "derived": {
   "reel_centre_x": -303.0,
   "shaft_y": -178.0,
   "bearing_centres_x": [
-   -368.0,
+   -370.5,
    -223.0
   ],
-  "bearing_span": 145.0,
+  "bearing_span": 147.5,
+  "reel_from_bearings": [
+   67.5,
+   80.0
+  ],
   "reel_x": [
    -319.5,
    -286.5
   ],
   "disc_stack_x": [
-   -443.0,
-   -407.5
+   -451.0,
+   -415.5
   ],
-  "hub_overhang_from_bearing": 57.25,
+  "hub_overhang_from_bearing": 62.75,
   "guard_lowest_z": -225.0,
-  "frame_lowest_z": -182.0,
+  "frame_lowest_z": -195.0,
   "belt_centre_distance": 201.96653753862978,
   "motor_centre": [
    -178.0,
    201.96653753862978
   ],
   "strap_radius_shown": 21.978920296526965,
-  "strap_tangent_y": [
-   -199.97892029652695,
-   -156.02107970347305
-  ],
   "shaft_x": [
-   -451.0,
-   -157.5
-  ]
+   -417.5,
+   -162.0
+  ],
+  "shaft_length": 255.5,
+  "belleville_stack_working": 8.100000000000001,
+  "side_plate_inner_gap": 91.5
  }
 }
