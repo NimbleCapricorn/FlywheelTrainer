@@ -9,6 +9,7 @@ in that plane, toward -Y, anywhere from horizontal (wrap 90 deg) to straight up 
 DRIVE_EXIT (env var) selects how the rope leaves the drive:
   "cell_sheave_down"   - keep level-wind + load-cell sheave, sheave turned 90 deg so the rope exits downward (default)
   "straight_from_drum" - remove level-wind, load-cell sheave and fairlead; rope drops straight off the drum
+                         (builds the drive with ROPE_PATH=drum_direct: D75 drum, see ../../drum-direct/)
 """
 import math, os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,8 @@ plat_t = P["plat_t"]
 Rp = P["sheave_pitch_d"]/2
 
 os.environ.setdefault("OUT", "/tmp/drive_ref_unused")
+if DRIVE_EXIT == "straight_from_drum":
+    os.environ.setdefault("ROPE_PATH", "drum_direct")
 import assembly as A
 YD = A.Y_ROPE                                            # rope plane in front of the drum (-178)
 if DRIVE_EXIT == "cell_sheave_down":
@@ -48,7 +51,7 @@ if DRIVE_EXIT == "cell_sheave_down":
     drive_lowest_below_drum = -(A.Z_ROPE - 2*A.rf - 5)   # rim of the turned sheave (364)
     SKIP = {"rack", "rope"}                              # drive model already has the turned load-cell sheave (2026-12-13)
 else:
-    XD = 0.0                                             # drum centre; rope wanders +-45 mm in X as it winds
+    XD = A.X_WIN                                         # centre of the drum's working window; rope walks +-half of it
     drive_lowest_below_drum = 300.0                      # rack bracket bottom
     SKIP = {"rack", "exit", "rope", "loadcell", "levelwind"}
 ZDRUM = -plat_t + P["drive_min_above_floor"] + drive_lowest_below_drum

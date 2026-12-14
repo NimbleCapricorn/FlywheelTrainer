@@ -1,0 +1,837 @@
+{
+ "true_drive": {
+  "F_c": 15.0,
+  "c_v": 8.0,
+  "k_l": 0.04,
+  "m_drive": 19.0
+ },
+ "encoder": {
+  "counts": 16384,
+  "inl_deg": 0.3,
+  "f_vel": 500.0
+ },
+ "current": {
+  "noise_A": 0.3
+ },
+ "cases": {
+  "cell": {
+   "e_kt": 0.0,
+   "m_hat": 19.0,
+   "Fc": 0.0,
+   "kl": 0.0,
+   "g": 0.0,
+   "off": 0.0,
+   "txt": "load cell on fixed sheave (today)"
+  },
+  "bearing": {
+   "e_kt": 0.0,
+   "m_hat": 19.0,
+   "Fc": 0.0,
+   "kl": 0.0,
+   "g": 0.015,
+   "off": 5.0,
+   "txt": "cells under drum bearing blocks"
+  },
+  "obs_cal": {
+   "e_kt": 0.015,
+   "m_hat": 20.0,
+   "Fc": 12.0,
+   "kl": 0.03,
+   "g": 0,
+   "off": 0,
+   "txt": "no cell, observer feed-forward (rejected)"
+  },
+  "motor_cal": {
+   "e_kt": 0.015,
+   "m_hat": 20.0,
+   "Fc": 12.0,
+   "kl": 0.03,
+   "g": 0,
+   "off": 0,
+   "txt": "no cell, motor force only, calibrated"
+  },
+  "motor_raw": {
+   "e_kt": -0.06,
+   "m_hat": 16.0,
+   "Fc": 0.0,
+   "kl": 0.0,
+   "g": 0,
+   "off": 0,
+   "txt": "no cell, motor force only, uncalibrated"
+  }
+ },
+ "uncertainty": {
+  "raw": {
+   "e_kt": [
+    -0.088,
+    0.04
+   ],
+   "m_rel": [
+    -0.2,
+    0.2
+   ],
+   "fric_rel": null
+  },
+  "cal": {
+   "e_kt": [
+    -0.015,
+    0.015
+   ],
+   "m_rel": [
+    -0.05,
+    0.05
+   ],
+   "fric_rel": [
+    -0.25,
+    0.25
+   ]
+  }
+ },
+ "observer_Hz": 40.0,
+ "results": [
+  {
+   "case": "cell",
+   "label": "load cell on fixed sheave (today)",
+   "m_virtual_kg": 1000.0,
+   "reps": 3,
+   "felt_mass_kg": 1014.6197481720654,
+   "felt_mass_err_pct": 1.461974817206535,
+   "force_est_bias_pct": 0.009509324940584696,
+   "force_est_rms_N": 8.036585870654312,
+   "peak_rope_force_N": 1179.7022130405517,
+   "peak_speed_ms": 0.710197028563874,
+   "max_rope_out_m": 0.507506573659737,
+   "rms_tracking_ms": 0.01300338296871246,
+   "app_peak_force_err_pct": -0.4998071016978245,
+   "app_mean_force_err_pct": 0.00950932494054868,
+   "app_mean_power_err_pct": 0.5999128143721055,
+   "app_force_rms_N": 8.036585870654312,
+   "stable": true,
+   "felt_vs_cell_pct": 0.0,
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)"
+  },
+  {
+   "case": "bearing",
+   "label": "cells under drum bearing blocks",
+   "m_virtual_kg": 1000.0,
+   "reps": 3,
+   "felt_mass_kg": 993.4275592593489,
+   "felt_mass_err_pct": -0.6572440740651109,
+   "force_est_bias_pct": 2.125022235831048,
+   "force_est_rms_N": 19.571377616509903,
+   "peak_rope_force_N": 1179.4799956895886,
+   "peak_speed_ms": 0.7243287268995076,
+   "max_rope_out_m": 0.49451393977594327,
+   "rms_tracking_ms": 0.0144723067533597,
+   "app_peak_force_err_pct": 1.4432337021930142,
+   "app_mean_force_err_pct": 2.1250222358310644,
+   "app_mean_power_err_pct": 2.7266557187700435,
+   "app_force_rms_N": 19.571377616509903,
+   "stable": true,
+   "felt_vs_cell_pct": -2.088682873647618,
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)"
+  },
+  {
+   "case": "obs_cal",
+   "label": "no cell, observer feed-forward (rejected)",
+   "m_virtual_kg": 1000.0,
+   "reps": 0,
+   "felt_mass_kg": 897.9540182756176,
+   "felt_mass_err_pct": -10.204598172438239,
+   "force_est_bias_pct": -2.696606269830357,
+   "force_est_rms_N": 121.29008016934995,
+   "peak_rope_force_N": 1366.0148872997497,
+   "peak_speed_ms": 0.2560403969556989,
+   "max_rope_out_m": 0.5167465976999259,
+   "rms_tracking_ms": 0.005077216472986968,
+   "app_peak_force_err_pct": -3.4851970792586506,
+   "app_mean_force_err_pct": -2.646592714335305,
+   "app_mean_power_err_pct": -2.7356844106704026,
+   "app_force_rms_N": 51.34920939959664,
+   "stable": true,
+   "felt_vs_cell_pct": -11.498468279040729,
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)"
+  },
+  {
+   "case": "motor_cal",
+   "label": "no cell, motor force only, calibrated",
+   "m_virtual_kg": 1000.0,
+   "reps": 3,
+   "felt_mass_kg": 1029.3644310891946,
+   "felt_mass_err_pct": 2.936443108919451,
+   "force_est_bias_pct": -4.230930330752582,
+   "force_est_rms_N": 40.594314942538595,
+   "peak_rope_force_N": 1179.2221163946012,
+   "peak_speed_ms": 0.6963473556435256,
+   "max_rope_out_m": 0.5173984207890664,
+   "rms_tracking_ms": 0.004338887587462644,
+   "app_peak_force_err_pct": -3.2845235645288295,
+   "app_mean_force_err_pct": -2.5190811886458553,
+   "app_mean_power_err_pct": -3.2667059285649835,
+   "app_force_rms_N": 24.545117989327387,
+   "stable": true,
+   "felt_vs_cell_pct": 1.4532225440804902,
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)"
+  },
+  {
+   "case": "motor_raw",
+   "label": "no cell, motor force only, uncalibrated",
+   "m_virtual_kg": 1000.0,
+   "reps": 3,
+   "felt_mass_kg": 1003.547518877818,
+   "felt_mass_err_pct": 0.3547518877818012,
+   "force_est_bias_pct": 0.06472711926633648,
+   "force_est_rms_N": 29.07702078084734,
+   "peak_rope_force_N": 1176.6532823441848,
+   "peak_speed_ms": 0.7174805405139648,
+   "max_rope_out_m": 0.5176018307766151,
+   "rms_tracking_ms": 0.004579138379215442,
+   "app_peak_force_err_pct": -0.050361650897423615,
+   "app_mean_force_err_pct": 1.4810961553855417,
+   "app_mean_power_err_pct": -0.9255990482228915,
+   "app_force_rms_N": 32.36321908417865,
+   "stable": true,
+   "felt_vs_cell_pct": -1.0912688535971382,
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)"
+  },
+  {
+   "case": "cell",
+   "label": "load cell on fixed sheave (today)",
+   "m_virtual_kg": 500.0,
+   "reps": 3,
+   "felt_mass_kg": 506.180605758846,
+   "felt_mass_err_pct": 1.2361211517692094,
+   "force_est_bias_pct": -0.01693675698224038,
+   "force_est_rms_N": 6.4975800503786365,
+   "peak_rope_force_N": 1116.1342631423495,
+   "peak_speed_ms": 1.0876117414790547,
+   "max_rope_out_m": 0.7410864152824614,
+   "rms_tracking_ms": 0.015043169359447732,
+   "app_peak_force_err_pct": -0.15033667540877982,
+   "app_mean_force_err_pct": -0.016936756982255385,
+   "app_mean_power_err_pct": 0.6331714067590255,
+   "app_force_rms_N": 6.4975800503786365,
+   "stable": true,
+   "felt_vs_cell_pct": 0.0,
+   "scenario": "medium pull (kBox-medium-ish)"
+  },
+  {
+   "case": "bearing",
+   "label": "cells under drum bearing blocks",
+   "m_virtual_kg": 500.0,
+   "reps": 3,
+   "felt_mass_kg": 496.5418574902577,
+   "felt_mass_err_pct": -0.6916285019484603,
+   "force_est_bias_pct": 2.120386320964229,
+   "force_est_rms_N": 18.405627358619533,
+   "peak_rope_force_N": 1116.3161813481574,
+   "peak_speed_ms": 1.1071378721823768,
+   "max_rope_out_m": 0.721136366486978,
+   "rms_tracking_ms": 0.01650136797092962,
+   "app_peak_force_err_pct": 1.8944089179295798,
+   "app_mean_force_err_pct": 2.120386320964207,
+   "app_mean_power_err_pct": 2.7862304988082176,
+   "app_force_rms_N": 18.405627358619533,
+   "stable": true,
+   "felt_vs_cell_pct": -1.9042112951242474,
+   "scenario": "medium pull (kBox-medium-ish)"
+  },
+  {
+   "case": "obs_cal",
+   "label": "no cell, observer feed-forward (rejected)",
+   "m_virtual_kg": 500.0,
+   "reps": 3,
+   "felt_mass_kg": 262.1124395490457,
+   "felt_mass_err_pct": -47.577512090190865,
+   "force_est_bias_pct": -1.5906475438748386,
+   "force_est_rms_N": 392.1873277687497,
+   "peak_rope_force_N": 1211.601405741482,
+   "peak_speed_ms": 0.38076592006189597,
+   "max_rope_out_m": 0.08439606031191911,
+   "rms_tracking_ms": 0.07735529130238791,
+   "app_peak_force_err_pct": 0.5052302715843782,
+   "app_mean_force_err_pct": -0.9088713482086841,
+   "app_mean_power_err_pct": -0.9589275154172405,
+   "app_force_rms_N": 18.82498693283386,
+   "stable": true,
+   "felt_vs_cell_pct": -48.21760522489852,
+   "scenario": "medium pull (kBox-medium-ish)"
+  },
+  {
+   "case": "motor_cal",
+   "label": "no cell, motor force only, calibrated",
+   "m_virtual_kg": 500.0,
+   "reps": 3,
+   "felt_mass_kg": 515.7392114914217,
+   "felt_mass_err_pct": 3.1478422982843313,
+   "force_est_bias_pct": -6.318616521590003,
+   "force_est_rms_N": 54.50254293338958,
+   "peak_rope_force_N": 1118.7289580291713,
+   "peak_speed_ms": 1.067759504112021,
+   "max_rope_out_m": 0.7496292716718883,
+   "rms_tracking_ms": 0.004574198755099274,
+   "app_peak_force_err_pct": -2.8093533492597134,
+   "app_mean_force_err_pct": -2.6992146234423586,
+   "app_mean_power_err_pct": -3.3464030323834715,
+   "app_force_rms_N": 23.947694992382104,
+   "stable": true,
+   "felt_vs_cell_pct": 1.8883785004456533,
+   "scenario": "medium pull (kBox-medium-ish)"
+  },
+  {
+   "case": "motor_raw",
+   "label": "no cell, motor force only, uncalibrated",
+   "m_virtual_kg": 500.0,
+   "reps": 3,
+   "felt_mass_kg": 504.7005283003818,
+   "felt_mass_err_pct": 0.9401056600763624,
+   "force_est_bias_pct": -2.6059905611447785,
+   "force_est_rms_N": 32.22970137287518,
+   "peak_rope_force_N": 1117.276150094978,
+   "peak_speed_ms": 1.0892776096575145,
+   "max_rope_out_m": 0.7408034424418294,
+   "rms_tracking_ms": 0.004865058844525982,
+   "app_peak_force_err_pct": -0.0780668936121387,
+   "app_mean_force_err_pct": 0.3559588720576379,
+   "app_mean_power_err_pct": -1.3424635028312037,
+   "app_force_rms_N": 23.743639663250732,
+   "stable": true,
+   "felt_vs_cell_pct": -0.29240106033801005,
+   "scenario": "medium pull (kBox-medium-ish)"
+  },
+  {
+   "case": "cell",
+   "label": "load cell on fixed sheave (today)",
+   "m_virtual_kg": 150.0,
+   "reps": 3,
+   "felt_mass_kg": 152.4348164694592,
+   "felt_mass_err_pct": 1.6232109796394667,
+   "force_est_bias_pct": -0.03546323314893443,
+   "force_est_rms_N": 6.158068525727307,
+   "peak_rope_force_N": 711.5796152913681,
+   "peak_speed_ms": 1.4127842206266779,
+   "max_rope_out_m": 0.8977890341134033,
+   "rms_tracking_ms": 0.015442719493737623,
+   "app_peak_force_err_pct": -0.2036044815313165,
+   "app_mean_force_err_pct": -0.035463233148935736,
+   "app_mean_power_err_pct": 0.8206835513544508,
+   "app_force_rms_N": 6.158068525727307,
+   "stable": true,
+   "felt_vs_cell_pct": 0.0,
+   "scenario": "light fast pull"
+  },
+  {
+   "case": "bearing",
+   "label": "cells under drum bearing blocks",
+   "m_virtual_kg": 150.0,
+   "reps": 3,
+   "felt_mass_kg": 148.75078165040804,
+   "felt_mass_err_pct": -0.8328122330613086,
+   "force_est_bias_pct": 2.4110136980131913,
+   "force_est_rms_N": 14.339596470714664,
+   "peak_rope_force_N": 711.1704387869677,
+   "peak_speed_ms": 1.444894678225044,
+   "max_rope_out_m": 0.8695756610664841,
+   "rms_tracking_ms": 0.016492520688011682,
+   "app_peak_force_err_pct": 2.2940113092100978,
+   "app_mean_force_err_pct": 2.411013698013198,
+   "app_mean_power_err_pct": 3.267818662310429,
+   "app_force_rms_N": 14.339596470714664,
+   "stable": true,
+   "felt_vs_cell_pct": -2.4167935543710106,
+   "scenario": "light fast pull"
+  },
+  {
+   "case": "obs_cal",
+   "label": "no cell, observer feed-forward (rejected)",
+   "m_virtual_kg": 150.0,
+   "reps": 0,
+   "felt_mass_kg": 228.56000500389825,
+   "felt_mass_err_pct": 52.37333666926551,
+   "force_est_bias_pct": -12.310066814405355,
+   "force_est_rms_N": 304.26242659831667,
+   "peak_rope_force_N": 852.4381009922006,
+   "peak_speed_ms": 0.6512119551082335,
+   "max_rope_out_m": 0.9652378387160502,
+   "rms_tracking_ms": 0.008170631408759779,
+   "app_peak_force_err_pct": -0.6290470368979229,
+   "app_mean_force_err_pct": -3.1167315157574427,
+   "app_mean_power_err_pct": -3.342783636507851,
+   "app_force_rms_N": 21.191199587791186,
+   "stable": true,
+   "felt_vs_cell_pct": 49.939502206630706,
+   "scenario": "light fast pull"
+  },
+  {
+   "case": "motor_cal",
+   "label": "no cell, motor force only, calibrated",
+   "m_virtual_kg": 150.0,
+   "reps": 3,
+   "felt_mass_kg": 155.03596502383883,
+   "felt_mass_err_pct": 3.357310015892545,
+   "force_est_bias_pct": -14.743160212956372,
+   "force_est_rms_N": 82.69152417314041,
+   "peak_rope_force_N": 711.699708195304,
+   "peak_speed_ms": 1.3833789451263152,
+   "max_rope_out_m": 0.9074304547031655,
+   "rms_tracking_ms": 0.005457412517100774,
+   "app_peak_force_err_pct": -2.3734772001539284,
+   "app_mean_force_err_pct": -2.7814431582695587,
+   "app_mean_power_err_pct": -3.562475312501756,
+   "app_force_rms_N": 16.514445010814125,
+   "stable": true,
+   "felt_vs_cell_pct": 1.7064005550862849,
+   "scenario": "light fast pull"
+  },
+  {
+   "case": "motor_raw",
+   "label": "no cell, motor force only, uncalibrated",
+   "m_virtual_kg": 150.0,
+   "reps": 3,
+   "felt_mass_kg": 156.26770793999762,
+   "felt_mass_err_pct": 4.178471959998409,
+   "force_est_bias_pct": -12.292516795365255,
+   "force_est_rms_N": 70.91385161927151,
+   "peak_rope_force_N": 712.9449389604733,
+   "peak_speed_ms": 1.3734939435626712,
+   "max_rope_out_m": 0.9001636639497088,
+   "rms_tracking_ms": 0.005454036604841139,
+   "app_peak_force_err_pct": -2.4890811093436938,
+   "app_mean_force_err_pct": -2.7656887229724036,
+   "app_mean_power_err_pct": -4.346674588466315,
+   "app_force_rms_N": 22.50750327685798,
+   "stable": true,
+   "felt_vs_cell_pct": 2.514446213346777,
+   "scenario": "light fast pull"
+  },
+  {
+   "case": "cell",
+   "label": "load cell on fixed sheave (today)",
+   "m_virtual_kg": 800.0,
+   "reps": 3,
+   "felt_mass_kg": 357.59337361095453,
+   "felt_mass_err_pct": -55.30082829863068,
+   "force_est_bias_pct": -0.2829972361852089,
+   "force_est_rms_N": 8.898129572589909,
+   "peak_rope_force_N": 1530.3293206402793,
+   "peak_speed_ms": 2.285712966395836,
+   "max_rope_out_m": 0.7949309751433052,
+   "rms_tracking_ms": 0.4557926852221611,
+   "app_peak_force_err_pct": -0.40749525363541483,
+   "app_mean_force_err_pct": -0.2829972361852007,
+   "app_mean_power_err_pct": 0.09691725811777907,
+   "app_force_rms_N": 8.898129572589909,
+   "stable": true,
+   "felt_vs_cell_pct": 0.0,
+   "scenario": "strong user above the cap"
+  },
+  {
+   "case": "bearing",
+   "label": "cells under drum bearing blocks",
+   "m_virtual_kg": 800.0,
+   "reps": 3,
+   "felt_mass_kg": 358.7774972851749,
+   "felt_mass_err_pct": -55.15281283935314,
+   "force_est_bias_pct": 1.6099079296814351,
+   "force_est_rms_N": 23.63892465707917,
+   "peak_rope_force_N": 1530.3179590897073,
+   "peak_speed_ms": 2.282218126317142,
+   "max_rope_out_m": 0.7825650113220884,
+   "rms_tracking_ms": 0.45779116300080347,
+   "app_peak_force_err_pct": 1.412913217557854,
+   "app_mean_force_err_pct": 1.6099079296814311,
+   "app_mean_power_err_pct": 1.9368861183615138,
+   "app_force_rms_N": 23.63892465707917,
+   "stable": true,
+   "felt_vs_cell_pct": 0.3311369174051393,
+   "scenario": "strong user above the cap"
+  },
+  {
+   "case": "obs_cal",
+   "label": "no cell, observer feed-forward (rejected)",
+   "m_virtual_kg": 800.0,
+   "reps": 0,
+   "felt_mass_kg": 369.5023476836896,
+   "felt_mass_err_pct": -53.8122065395388,
+   "force_est_bias_pct": -12.937330297393048,
+   "force_est_rms_N": 187.06101269466038,
+   "peak_rope_force_N": 1545.8445269831905,
+   "peak_speed_ms": 2.1712181253800513,
+   "max_rope_out_m": 0.7383920563455378,
+   "rms_tracking_ms": 0.14817626649622778,
+   "app_peak_force_err_pct": -3.2369904698568153,
+   "app_mean_force_err_pct": -2.9767869570154093,
+   "app_mean_power_err_pct": -3.412883617545348,
+   "app_force_rms_N": 43.7327458384065,
+   "stable": true,
+   "felt_vs_cell_pct": 3.3303117315846897,
+   "scenario": "strong user above the cap"
+  },
+  {
+   "case": "motor_cal",
+   "label": "no cell, motor force only, calibrated",
+   "m_virtual_kg": 800.0,
+   "reps": 3,
+   "felt_mass_kg": 376.52602527689737,
+   "felt_mass_err_pct": -52.934246840387836,
+   "force_est_bias_pct": -7.866872160870461,
+   "force_est_rms_N": 112.72920817997995,
+   "peak_rope_force_N": 1545.6949656350646,
+   "peak_speed_ms": 2.1332183658586397,
+   "max_rope_out_m": 0.7307095222147234,
+   "rms_tracking_ms": 0.44360327311411446,
+   "app_peak_force_err_pct": -3.1642636760401133,
+   "app_mean_force_err_pct": -2.7059955159704274,
+   "app_mean_power_err_pct": -3.4315658689091366,
+   "app_force_rms_N": 41.187882137222736,
+   "stable": true,
+   "felt_vs_cell_pct": 5.29446378571341,
+   "scenario": "strong user above the cap"
+  },
+  {
+   "case": "motor_raw",
+   "label": "no cell, motor force only, uncalibrated",
+   "m_virtual_kg": 800.0,
+   "reps": 3,
+   "felt_mass_kg": 244.754904789005,
+   "felt_mass_err_pct": -69.40563690137438,
+   "force_est_bias_pct": -6.277874707144963,
+   "force_est_rms_N": 101.57148681220269,
+   "peak_rope_force_N": 1469.535568217717,
+   "peak_speed_ms": 2.923497903348294,
+   "max_rope_out_m": 0.9016005954728133,
+   "rms_tracking_ms": 0.5373279744043439,
+   "app_peak_force_err_pct": -2.1396692474875856,
+   "app_mean_force_err_pct": 0.17011096762746813,
+   "app_mean_power_err_pct": -2.2476941542592166,
+   "app_force_rms_N": 42.475244973652316,
+   "stable": true,
+   "felt_vs_cell_pct": -31.554966380532733,
+   "scenario": "strong user above the cap"
+  }
+ ],
+ "monte_carlo": [
+  {
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)",
+   "kind": "cal",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -3.2491424802891467,
+    1.6138238329038268
+   ],
+   "app_peak_force_err_pct": [
+    -2.7270134709922123,
+    1.3326193784268359
+   ],
+   "app_mean_power_err_pct": [
+    -2.689423776318367,
+    1.8621765669746493
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "heavy squat-like (YoYo 0.11 kg m2 equiv.)",
+   "kind": "raw",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -2.985722970225313,
+    8.244406593832988
+   ],
+   "app_peak_force_err_pct": [
+    -8.916796646695557,
+    1.937737970536224
+   ],
+   "app_mean_power_err_pct": [
+    -9.681839693138272,
+    0.9992270653796265
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "medium pull (kBox-medium-ish)",
+   "kind": "cal",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -2.6721387736232227,
+    1.5435249125048678
+   ],
+   "app_peak_force_err_pct": [
+    -2.315257814966043,
+    1.7366151193648927
+   ],
+   "app_mean_power_err_pct": [
+    -2.94748918061829,
+    1.2895487367578617
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "medium pull (kBox-medium-ish)",
+   "kind": "raw",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -2.2995568301611202,
+    7.979932041073434
+   ],
+   "app_peak_force_err_pct": [
+    -8.147512255373513,
+    2.0957444114368062
+   ],
+   "app_mean_power_err_pct": [
+    -9.038652279631954,
+    0.8123828608934458
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "light fast pull",
+   "kind": "cal",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -2.3029508284450606,
+    2.1463521791946993
+   ],
+   "app_peak_force_err_pct": [
+    -2.8178431655374037,
+    1.4977296287338238
+   ],
+   "app_mean_power_err_pct": [
+    -3.93358889644867,
+    0.28725620210916514
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "light fast pull",
+   "kind": "raw",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -2.0612049818807376,
+    12.019651229318495
+   ],
+   "app_peak_force_err_pct": [
+    -10.77439179156473,
+    2.869715606878498
+   ],
+   "app_mean_power_err_pct": [
+    -12.326740361051447,
+    0.8128676260445777
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "strong user above the cap",
+   "kind": "cal",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -12.56069390184903,
+    4.7745640347196305
+   ],
+   "app_peak_force_err_pct": [
+    -2.5847999217692763,
+    0.6008873841986118
+   ],
+   "app_mean_power_err_pct": [
+    -2.725459610760439,
+    0.3333102919643727
+   ],
+   "all_stable": true
+  },
+  {
+   "scenario": "strong user above the cap",
+   "kind": "raw",
+   "n": 25,
+   "felt_vs_cell_pct": [
+    -38.17146074341204,
+    11.917471280266213
+   ],
+   "app_peak_force_err_pct": [
+    -7.906625073797602,
+    1.439403796811023
+   ],
+   "app_mean_power_err_pct": [
+    -8.177121381492958,
+    0.8454426060152009
+   ],
+   "all_stable": true
+  }
+ ],
+ "paired_weight_mode": [
+  {
+   "kind": "cal",
+   "F_N": 200.0,
+   "PL3_N": 10.0,
+   "mismatch_p50_N": 3.768189037977643,
+   "mismatch_p95_N": 10.356332397588723,
+   "pass_rate_pct": 94.075
+  },
+  {
+   "kind": "cal",
+   "F_N": 500.0,
+   "PL3_N": 10.0,
+   "mismatch_p50_N": 6.51916152708687,
+   "mismatch_p95_N": 18.05317210281275,
+   "pass_rate_pct": 69.6
+  },
+  {
+   "kind": "cal",
+   "F_N": 1000.0,
+   "PL3_N": 20.0,
+   "mismatch_p50_N": 12.135841451339003,
+   "mismatch_p95_N": 33.75202031554323,
+   "pass_rate_pct": 74.7
+  },
+  {
+   "kind": "raw",
+   "F_N": 200.0,
+   "PL3_N": 10.0,
+   "mismatch_p50_N": 7.593815878012933,
+   "mismatch_p95_N": 20.666516952956897,
+   "pass_rate_pct": 61.7
+  },
+  {
+   "kind": "raw",
+   "F_N": 500.0,
+   "PL3_N": 10.0,
+   "mismatch_p50_N": 19.391439470115124,
+   "mismatch_p95_N": 51.50270023184284,
+   "pass_rate_pct": 28.825
+  },
+  {
+   "kind": "raw",
+   "F_N": 1000.0,
+   "PL3_N": 20.0,
+   "mismatch_p50_N": 38.95289317911582,
+   "mismatch_p95_N": 103.22477058074392,
+   "pass_rate_pct": 27.175
+  }
+ ],
+ "pure_impedance": [
+  {
+   "m_v": 150,
+   "m_phys": 21.0,
+   "f_cut_Hz": 3,
+   "gain_at_180": 0.11095149588542019,
+   "encoder_ripple_N_at_1ms": 14.738048083492174
+  },
+  {
+   "m_v": 150,
+   "m_phys": 21.0,
+   "f_cut_Hz": 10,
+   "gain_at_180": 0.36025055785690413,
+   "encoder_ripple_N_at_1ms": 47.045473596890766
+  },
+  {
+   "m_v": 150,
+   "m_phys": 21.0,
+   "f_cut_Hz": 30,
+   "gain_at_180": 1.0046018900350706,
+   "encoder_ripple_N_at_1ms": 107.33091974472237
+  },
+  {
+   "m_v": 150,
+   "m_phys": 80.0,
+   "f_cut_Hz": 3,
+   "gain_at_180": 0.029124767669922797,
+   "encoder_ripple_N_at_1ms": 14.738048083492174
+  },
+  {
+   "m_v": 150,
+   "m_phys": 80.0,
+   "f_cut_Hz": 10,
+   "gain_at_180": 0.09456577143743733,
+   "encoder_ripple_N_at_1ms": 47.045473596890766
+  },
+  {
+   "m_v": 150,
+   "m_phys": 80.0,
+   "f_cut_Hz": 30,
+   "gain_at_180": 0.263707996134206,
+   "encoder_ripple_N_at_1ms": 107.33091974472237
+  },
+  {
+   "m_v": 500,
+   "m_phys": 21.0,
+   "f_cut_Hz": 3,
+   "gain_at_180": 0.40738679023577945,
+   "encoder_ripple_N_at_1ms": 49.126826944973914
+  },
+  {
+   "m_v": 500,
+   "m_phys": 21.0,
+   "f_cut_Hz": 10,
+   "gain_at_180": 1.3227520483142816,
+   "encoder_ripple_N_at_1ms": 156.81824532296923
+  },
+  {
+   "m_v": 500,
+   "m_phys": 21.0,
+   "f_cut_Hz": 30,
+   "gain_at_180": 3.6886527412738093,
+   "encoder_ripple_N_at_1ms": 357.76973248240785
+  },
+  {
+   "m_v": 500,
+   "m_phys": 80.0,
+   "f_cut_Hz": 3,
+   "gain_at_180": 0.10693903243689211,
+   "encoder_ripple_N_at_1ms": 49.126826944973914
+  },
+  {
+   "m_v": 500,
+   "m_phys": 80.0,
+   "f_cut_Hz": 10,
+   "gain_at_180": 0.3472224126824989,
+   "encoder_ripple_N_at_1ms": 156.81824532296923
+  },
+  {
+   "m_v": 500,
+   "m_phys": 80.0,
+   "f_cut_Hz": 30,
+   "gain_at_180": 0.9682713445843749,
+   "encoder_ripple_N_at_1ms": 357.76973248240785
+  },
+  {
+   "m_v": 1000,
+   "m_phys": 21.0,
+   "f_cut_Hz": 3,
+   "gain_at_180": 0.8308657821648642,
+   "encoder_ripple_N_at_1ms": 98.25365388994783
+  },
+  {
+   "m_v": 1000,
+   "m_phys": 21.0,
+   "f_cut_Hz": 10,
+   "gain_at_180": 2.6977541775391067,
+   "encoder_ripple_N_at_1ms": 313.63649064593847
+  },
+  {
+   "m_v": 1000,
+   "m_phys": 21.0,
+   "f_cut_Hz": 30,
+   "gain_at_180": 7.523011100186292,
+   "encoder_ripple_N_at_1ms": 715.5394649648157
+  },
+  {
+   "m_v": 1000,
+   "m_phys": 80.0,
+   "f_cut_Hz": 3,
+   "gain_at_180": 0.2181022678182768,
+   "encoder_ripple_N_at_1ms": 98.25365388994783
+  },
+  {
+   "m_v": 1000,
+   "m_phys": 80.0,
+   "f_cut_Hz": 10,
+   "gain_at_180": 0.7081604716040154,
+   "encoder_ripple_N_at_1ms": 313.63649064593847
+  },
+  {
+   "m_v": 1000,
+   "m_phys": 80.0,
+   "f_cut_Hz": 30,
+   "gain_at_180": 1.9747904137989016,
+   "encoder_ripple_N_at_1ms": 715.5394649648157
+  }
+ ]
+}

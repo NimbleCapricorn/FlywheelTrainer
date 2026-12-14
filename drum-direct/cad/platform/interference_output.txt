@@ -1,0 +1,7 @@
+    113.6 mm3  carriage_base (S355: body plate, neck, two tabs)  <->  cheek_plate_8mm_L (S355, welded to base)
+    113.6 mm3  carriage_base (S355: body plate, neck, two tabs)  <->  cheek_plate_8mm_R (S355, welded to base)
+   1608.5 mm3  cheek_plate_8mm_L (S355, welded to base)  <->  cheek_tie_bar_D16
+   1608.5 mm3  cheek_plate_8mm_L (S355, welded to base)  <->  cheek_tie_bar_D16
+   1608.5 mm3  cheek_plate_8mm_R (S355, welded to base)  <->  cheek_tie_bar_D16
+   1608.5 mm3  cheek_plate_8mm_R (S355, welded to base)  <->  cheek_tie_bar_D16
+done

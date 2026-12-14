@@ -1,0 +1,194 @@
+{
+ "today": {
+  "bearing_tilt_arcmin": {
+   "peak 1310 N": 2.7,
+   "L3 3900 N": 8.0
+  },
+  "belt_centre_mm": 139.4,
+  "F_e_at_motor_peak_N": 579,
+  "cases": {
+   "T_i = 0.6 x F_e,pk (348 N)": {
+    "slack rope (pretension only)": {
+     "L_N": 152,
+     "R_N": 824,
+     "worst_bearing_static_SF": 7.95,
+     "shaft_M_Nm": 18.8,
+     "shaft_bending_MPa": 24.0
+    },
+    "continuous 992 N": {
+     "L_N": 890,
+     "R_N": 600,
+     "worst_bearing_static_SF": 7.36,
+     "shaft_M_Nm": 41.0,
+     "shaft_bending_MPa": 52.0
+    },
+    "peak 1310 N": {
+     "L_N": 1127,
+     "R_N": 546,
+     "worst_bearing_static_SF": 5.81,
+     "shaft_M_Nm": 50.8,
+     "shaft_bending_MPa": 65.0
+    },
+    "L3 3900 N, belt capped at motor peak": {
+     "L_N": 3049,
+     "R_N": 2605,
+     "worst_bearing_static_SF": 2.15,
+     "shaft_M_Nm": 130.7,
+     "shaft_bending_MPa": 166.0
+    },
+    "L3 3900 N, belt proportional (conservative)": {
+     "L_N": 3280,
+     "R_N": 1703,
+     "worst_bearing_static_SF": 2.0,
+     "shaft_M_Nm": 146.0,
+     "shaft_bending_MPa": 186.0
+    },
+    "L10 at continuous load": {
+     "P_N": 890,
+     "L10_Mrev": 3490.0,
+     "reps_millions": 438.57,
+     "revs_per_rep": 7.96
+    }
+   },
+   "T_i = 1.0 x F_e,pk (579 N)": {
+    "slack rope (pretension only)": {
+     "L_N": 253,
+     "R_N": 1373,
+     "worst_bearing_static_SF": 4.77,
+     "shaft_M_Nm": 31.4,
+     "shaft_bending_MPa": 40.0
+    },
+    "continuous 992 N": {
+     "L_N": 990,
+     "R_N": 1136,
+     "worst_bearing_static_SF": 5.77,
+     "shaft_M_Nm": 48.5,
+     "shaft_bending_MPa": 62.0
+    },
+    "peak 1310 N": {
+     "L_N": 1227,
+     "R_N": 1068,
+     "worst_bearing_static_SF": 5.34,
+     "shaft_M_Nm": 58.0,
+     "shaft_bending_MPa": 74.0
+    },
+    "L3 3900 N, belt capped at motor peak": {
+     "L_N": 3149,
+     "R_N": 2087,
+     "worst_bearing_static_SF": 2.08,
+     "shaft_M_Nm": 137.1,
+     "shaft_bending_MPa": 175.0
+    },
+    "L3 3900 N, belt proportional (conservative)": {
+     "L_N": 3280,
+     "R_N": 1703,
+     "worst_bearing_static_SF": 2.0,
+     "shaft_M_Nm": 146.0,
+     "shaft_bending_MPa": 186.0
+    },
+    "L10 at continuous load": {
+     "P_N": 1136,
+     "L10_Mrev": 1678.3,
+     "reps_millions": 210.9,
+     "revs_per_rep": 7.96
+    }
+   }
+  }
+ },
+ "drum_direct": {
+  "bearing_tilt_arcmin": {
+   "peak 1310 N": 1.8,
+   "L3 3900 N": 5.2
+  },
+  "belt_centre_mm": 137.2,
+  "F_e_at_motor_peak_N": 579,
+  "cases": {
+   "T_i = 0.6 x F_e,pk (348 N)": {
+    "slack rope (pretension only)": {
+     "L_N": 246,
+     "R_N": 862,
+     "worst_bearing_static_SF": 7.6,
+     "shaft_M_Nm": 24.6,
+     "shaft_bending_MPa": 31.0
+    },
+    "continuous 992 N": {
+     "L_N": 853,
+     "R_N": 587,
+     "worst_bearing_static_SF": 7.68,
+     "shaft_M_Nm": 39.4,
+     "shaft_bending_MPa": 50.0
+    },
+    "peak 1310 N": {
+     "L_N": 1049,
+     "R_N": 578,
+     "worst_bearing_static_SF": 6.24,
+     "shaft_M_Nm": 47.2,
+     "shaft_bending_MPa": 60.0
+    },
+    "L3 3900 N, belt capped at motor peak": {
+     "L_N": 2602,
+     "R_N": 2203,
+     "worst_bearing_static_SF": 2.52,
+     "shaft_M_Nm": 111.0,
+     "shaft_bending_MPa": 141.0
+    },
+    "L3 3900 N, belt proportional (conservative)": {
+     "L_N": 2996,
+     "R_N": 1787,
+     "worst_bearing_static_SF": 2.19,
+     "shaft_M_Nm": 133.1,
+     "shaft_bending_MPa": 170.0
+    },
+    "L10 at continuous load": {
+     "P_N": 853,
+     "L10_Mrev": 3964.2,
+     "reps_millions": 711.65,
+     "revs_per_rep": 5.57
+    }
+   },
+   "T_i = 1.0 x F_e,pk (579 N)": {
+    "slack rope (pretension only)": {
+     "L_N": 411,
+     "R_N": 1437,
+     "worst_bearing_static_SF": 4.56,
+     "shaft_M_Nm": 41.1,
+     "shaft_bending_MPa": 52.0
+    },
+    "continuous 992 N": {
+     "L_N": 1014,
+     "R_N": 1104,
+     "worst_bearing_static_SF": 5.94,
+     "shaft_M_Nm": 50.1,
+     "shaft_bending_MPa": 64.0
+    },
+    "peak 1310 N": {
+     "L_N": 1209,
+     "R_N": 1031,
+     "worst_bearing_static_SF": 5.42,
+     "shaft_M_Nm": 57.3,
+     "shaft_bending_MPa": 73.0
+    },
+    "L3 3900 N, belt capped at motor peak": {
+     "L_N": 2763,
+     "R_N": 1693,
+     "worst_bearing_static_SF": 2.37,
+     "shaft_M_Nm": 119.8,
+     "shaft_bending_MPa": 153.0
+    },
+    "L3 3900 N, belt proportional (conservative)": {
+     "L_N": 2996,
+     "R_N": 1787,
+     "worst_bearing_static_SF": 2.19,
+     "shaft_M_Nm": 133.1,
+     "shaft_bending_MPa": 170.0
+    },
+    "L10 at continuous load": {
+     "P_N": 1104,
+     "L10_Mrev": 1828.5,
+     "reps_millions": 328.25,
+     "revs_per_rep": 5.57
+    }
+   }
+  }
+ }
+}

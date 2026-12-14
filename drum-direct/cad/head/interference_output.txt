@@ -1,0 +1,8 @@
+    109.5 mm3  turntable_D130  <->  cheek_plate_8mm_L
+    109.5 mm3  turntable_D130  <->  cheek_plate_8mm_R
+      4.0 mm3  sheave_D80pitch (2x 6204-2RS)  <->  rope_UHMWPE_D5
+   1608.5 mm3  cheek_plate_8mm_L  <->  cheek_tie_bar_D16
+   1399.7 mm3  cheek_plate_8mm_L  <->  cheek_tie_bar_D16
+   1608.5 mm3  cheek_plate_8mm_R  <->  cheek_tie_bar_D16
+   1399.7 mm3  cheek_plate_8mm_R  <->  cheek_tie_bar_D16
+done

@@ -1,0 +1,26 @@
+{
+ "levelwind": {
+  "variant": "levelwind",
+  "mechanical_parts": 53,
+  "by_group": {
+   "frame": 15,
+   "drive": 19,
+   "levelwind": 11,
+   "loadcell": 8
+  },
+  "rope_path_parts": 19,
+  "rope_path_and_bottom_plate_volume_cm3": 1704.6,
+  "lowest_point_below_drum_mm": 363.5
+ },
+ "drum_direct": {
+  "variant": "drum_direct",
+  "mechanical_parts": 36,
+  "by_group": {
+   "frame": 15,
+   "drive": 21
+  },
+  "rope_path_parts": 0,
+  "rope_path_and_bottom_plate_volume_cm3": 501.0,
+  "lowest_point_below_drum_mm": 300.0
+ }
+}

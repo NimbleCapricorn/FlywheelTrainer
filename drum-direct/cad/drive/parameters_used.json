@@ -1,0 +1,54 @@
+{
+ "params": {
+  "upright": 75.0,
+  "upright_wall": 3.0,
+  "hole_d": 25.5,
+  "hole_pitch": 50.8,
+  "plate_t": 12.0,
+  "plate_gap": 112.0,
+  "drum_root_d": 75.0,
+  "rope_d": 5.0,
+  "groove_pitch": 5.0,
+  "wraps_working": 7,
+  "wraps_dead": 3,
+  "drum_y": -150.0,
+  "drum_z": 0.0,
+  "s1_pitch": 5,
+  "s1_small": 18,
+  "s1_big": 44,
+  "s1_belt_w": 25,
+  "s1_belt_L": 375,
+  "s2_pitch": 8,
+  "s2_small": 22,
+  "s2_big": 72,
+  "s2_belt_w": 30,
+  "s2_belt_L": 680,
+  "s2_angle_deg": 80.0,
+  "lw_screw_lead": 2.0,
+  "lw_drum_T": 40,
+  "lw_screw_T": 16,
+  "trav_pitch_r": 28.0,
+  "fixed_pitch_r": 43.0,
+  "cell_sheave_x": -260.0,
+  "cell_offset_y": 45.0,
+  "cell_anchor_dist": 170.0,
+  "rope_stub": 400.0,
+  "x_rope_display": 7.5
+ },
+ "derived": {
+  "ratio": 8.000000000000002,
+  "rope_radius_mm": 40.0,
+  "C2_mm": 137.23378419755915,
+  "intermediate": [
+   -126.16960345975707,
+   135.14889465296048
+  ],
+  "motor": [
+   -126.16960345975707,
+   243.1673725597767
+  ],
+  "x_window_centre": 7.5,
+  "y_rope": -190.0,
+  "drum_grooved_mm": 50.0
+ }
+}

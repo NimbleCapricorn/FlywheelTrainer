@@ -74,6 +74,41 @@ What this shows:
 4. **Fairlead friction:** the fairlead is downstream of the load cell, so its friction adds to what the user feels and the model doesn't see (LC4/Q7).
 5. **The 1 Ω resistor** and its cooling.
 
+## Update 2026-12-13: sensorless control (no load cell)
+
+**You chose the drum-direct drive with no load cell** for the prototype (decision 2026-12-13). Cells can be added later under the bolt-on drum bearing blocks if paired force matching needs them. The evidence is in `../drum-direct/README.md` section 4, and the model in `../drum-direct/source/sensing_sim.py`.
+
+**What changes in the control law above.** The virtual flywheel is now driven by the motor's own force instead of T_meas, and the ODrive runs a PI velocity loop:
+
+```
+F_hat  = I_q · Kt_cal · N / r                     # motor force at the rope, from the commanded current
+T_hat  = LPF_40Hz(F_hat) + tanh(v/0.02)·(F_c,cal + k_l,cal·|F_hat|)    # + calibrated drivetrain friction
+m_model = m_v - m_drive,cal                         # the real drivetrain supplies its own ~19 kg
+m_model · dw/dt = (T_hat - F_min) · g(p)            # rest of the virtual model unchanged
+F_cmd  = LPF_40Hz(F_hat) + K (v - v_ref)           # PI velocity loop; the low-pass supplies the integral
+```
+
+- **Simulated result:** felt mass within −3.2…+2.1% of the load-cell version once calibrated (−3…+12% uncalibrated). Stable in every draw, and rope tracking is better than with the cell.
+- **Don't** compute force as m_v × encoder acceleration (pure impedance): it goes unstable above about 150–500 kg felt unless the acceleration filter is so slow the flywheel lags.
+- **The app's force and power** are computed after each rep from the logged motor force + m_drive × zero-phase-filtered acceleration + the friction model. Calibrated, that's within ±3% for peak force and ±4% for mean power.
+
+**Calibration routine** (needed, cheap):
+
+1. Hang a known mass (for example 20 kg, then 50 kg) on the handle.
+2. Lift and lower it at a steady 0.3 m/s. Lifting gives (Kt·η, F_c) one way, lowering the other.
+3. Measure m_drive with a step in commanded current and the encoder (Q1).
+4. Compensate Kt with the motor thermistor: sintered NdFeB loses about 0.12% of flux per K.
+5. Redo the calibration after any belt or bearing change.
+
+**Rules that change in the safety table:**
+
+- "Load cell vs motor-current cross-check" goes away, because there is no cell.
+- Keep the tracking watchdog.
+- Handle-release detection now relies on a speed spike together with a collapse in motor force (F_hat, the force estimated from the motor current).
+- Rope force can't exceed what the motor's current limit allows.
+
+**Paired mode:** sensorless matching is about ±3.5% (p95) after calibration, against PL3's 2%. Test it on the bench (Q8) before deciding on cells.
+
 ## Files
 
 | File | What it is |

@@ -1,0 +1,108 @@
+{
+ "limits_deg": [
+  2.0,
+  5.0
+ ],
+ "head_drops_mm": [
+  361.0,
+  450.0
+ ],
+ "options": [
+  {
+   "option": "A: today's drum, full travel",
+   "note": "no gear change",
+   "root_d_mm": 51.0,
+   "rope_radius_mm": 28.0,
+   "working_wraps": 15,
+   "travel_m": 2.64,
+   "usable_to_hard_limit_m": 2.34,
+   "half_walk_mm": 37.5,
+   "ratio": 5.56,
+   "stage2_big_teeth": 50.0,
+   "N_over_r_per_m": 198.4,
+   "rope_force_at_motor_peak_N": 1317,
+   "drum_torque_at_motor_peak_Nm": 36.9,
+   "stage2_small_pulley_torque_Nm": 16.2,
+   "fleet_platform_lowest_stop_deg": 5.8,
+   "drop_platform_lowest_mm": 369.0,
+   "raise_lowest_stop_for_2deg_mm": 705,
+   "fleet_head_deg": {
+    "361": 5.93,
+    "450": 4.76
+   },
+   "head_drop_for_2deg_mm": 1074
+  },
+  {
+   "option": "B: today's drum, travel cut",
+   "note": "no gear change; just a shorter rope",
+   "root_d_mm": 51.0,
+   "rope_radius_mm": 28.0,
+   "working_wraps": 9,
+   "travel_m": 1.58,
+   "usable_to_hard_limit_m": 1.28,
+   "half_walk_mm": 22.5,
+   "ratio": 5.56,
+   "stage2_big_teeth": 50.0,
+   "N_over_r_per_m": 198.4,
+   "rope_force_at_motor_peak_N": 1317,
+   "drum_torque_at_motor_peak_Nm": 36.9,
+   "stage2_small_pulley_torque_Nm": 16.2,
+   "fleet_platform_lowest_stop_deg": 3.49,
+   "drop_platform_lowest_mm": 369.0,
+   "raise_lowest_stop_for_2deg_mm": 275,
+   "fleet_head_deg": {
+    "361": 3.57,
+    "450": 2.86
+   },
+   "head_drop_for_2deg_mm": 644
+  },
+  {
+   "option": "C: D75 drum (modelled)",
+   "note": "stage 2 becomes 22T:72T",
+   "root_d_mm": 75.0,
+   "rope_radius_mm": 40.0,
+   "working_wraps": 7,
+   "travel_m": 1.76,
+   "usable_to_hard_limit_m": 1.46,
+   "half_walk_mm": 17.5,
+   "ratio": 7.94,
+   "stage2_big_teeth": 71.4,
+   "N_over_r_per_m": 198.4,
+   "rope_force_at_motor_peak_N": 1317,
+   "drum_torque_at_motor_peak_Nm": 52.7,
+   "stage2_small_pulley_torque_Nm": 16.2,
+   "fleet_platform_lowest_stop_deg": 2.72,
+   "drop_platform_lowest_mm": 369.0,
+   "raise_lowest_stop_for_2deg_mm": 132,
+   "fleet_head_deg": {
+    "361": 2.78,
+    "450": 2.23
+   },
+   "head_drop_for_2deg_mm": 501
+  },
+  {
+   "option": "D: D95 drum",
+   "note": "ratio 9.9:1, stage 2 small pulley over its rating",
+   "root_d_mm": 95.0,
+   "rope_radius_mm": 50.0,
+   "working_wraps": 5,
+   "travel_m": 1.57,
+   "usable_to_hard_limit_m": 1.27,
+   "half_walk_mm": 12.5,
+   "ratio": 9.92,
+   "stage2_big_teeth": 89.3,
+   "N_over_r_per_m": 198.4,
+   "rope_force_at_motor_peak_N": 1317,
+   "drum_torque_at_motor_peak_Nm": 65.9,
+   "stage2_small_pulley_torque_Nm": 29.0,
+   "fleet_platform_lowest_stop_deg": 1.94,
+   "drop_platform_lowest_mm": 369.0,
+   "raise_lowest_stop_for_2deg_mm": 0,
+   "fleet_head_deg": {
+    "361": 1.98,
+    "450": 1.59
+   },
+   "head_drop_for_2deg_mm": 358
+  }
+ ]
+}
