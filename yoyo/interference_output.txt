@@ -1,0 +1,5 @@
+Overlaps > 1 mm3 (rack reference excluded):
+       349 mm3  shaft  <->  end bolt M10x30 + washer
+       281 mm3  strap_anchor_dowel ISO 8734 6x32  <->  strap wound (0.5 m stored)
+        36 mm3  strap wound (0.5 m stored)  <->  strap 20 x 1.1 Dyneema leaving the reel
+       990 mm3  lock_bracket  <->  plunger GN 617.1-8-AK (into the hub rim)

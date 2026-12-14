@@ -1,0 +1,124 @@
+=== 1. Strap reel geometry (20 x 1.1 mm webbing on a D34 core) ===
+payout 0.30 m:  2.52 turns, strap radius 17.6 -> 20.3 mm, felt-mass ratio start/end (r_max/r_min)^2 = 1.34
+payout 0.50 m:  4.03 turns, strap radius 17.6 -> 22.0 mm, felt-mass ratio start/end (r_max/r_min)^2 = 1.57
+payout 0.70 m:  5.43 turns, strap radius 17.6 -> 23.5 mm, felt-mass ratio start/end (r_max/r_min)^2 = 1.80
+payout 1.00 m:  7.37 turns, strap radius 17.6 -> 25.7 mm, felt-mass ratio start/end (r_max/r_min)^2 = 2.14
+payout 1.30 m:  9.16 turns, strap radius 17.6 -> 27.6 mm, felt-mass ratio start/end (r_max/r_min)^2 = 2.48
+reel must hold 1.3 m -> outer strap radius 27.6 mm; flange OD >= 75 mm (10 mm lip)
+
+=== 2. Options: core radius vs disc mass, felt-mass swing and motor fit ===
+Target: 1,500 kg felt mass at mid-stroke of a 0.5 m squat (heavy end, YoYo-class), solid steel D400 discs
+strap, D20 core (YoYo-like)            r 10.6-16.9 mm, swing x2.57, I 0.298 kg m2 =  14.8 kg of D400 disc | motor G 2.31, force at r_max   899 N | shaft torque @3.9 kN  66.0 N m
+strap, D34 core (chosen)               r 17.6-22.0 mm, swing x1.57, I 0.593 kg m2 =  29.4 kg of D400 disc | motor G 3.84, force at r_max  1152 N | shaft torque @3.9 kN  85.7 N m
+strap, D50 core                        r 25.6-28.8 mm, swing x1.27, I 1.111 kg m2 =  55.0 kg of D400 disc | motor G 5.58, force at r_max  1281 N | shaft torque @3.9 kN 112.2 N m
+rope, D51 grooved drum, r 28 const     r 28.0-28.0 mm, swing x1.00, I 1.176 kg m2 =  58.2 kg of D400 disc | motor G 6.12, force at r_max  1442 N | shaft torque @3.9 kN 109.2 N m
+Rope on a D51 drum needs ~2x the disc mass of the D34 strap reel; a D20 core halves it again but swings x2.5 in felt mass
+Rope at r 12 mm is ruled out separately: D/d = 5 for a 5 mm rope (HMPE wants >= 8-10, see README)
+
+=== 3. Disc set (laser-cut S235/S355, bore 40.5, 2 x D10.5 drive-pin holes on PCD 80) ===
+disc A: D250 x 3 mm   1.13 kg  I  0.0090 kg m2
+disc B: D300 x 5 mm   2.72 kg  I  0.0312 kg m2
+disc C: D400 x 5 mm   4.88 kg  I  0.0986 kg m2
+disc D: D400 x 10 mm   9.76 kg  I  0.1973 kg m2
+disc E: D400 x 10 mm   9.76 kg  I  0.1973 kg m2
+felt mass M = I / r^2 at mid-stroke of a 0.5 m pull (r = 19.9 mm); hub/shaft/reel alone I = 0.003
+  none       I 0.0030 kg m2  discs   0.0 kg  felt      8 kg
+  A          I 0.0120 kg m2  discs   1.1 kg  felt     30 kg
+  B          I 0.0342 kg m2  discs   2.7 kg  felt     86 kg
+  A+B        I 0.0432 kg m2  discs   3.8 kg  felt    109 kg
+  C          I 0.1016 kg m2  discs   4.9 kg  felt    257 kg
+  A+C        I 0.1107 kg m2  discs   6.0 kg  felt    280 kg
+  B+C        I 0.1328 kg m2  discs   7.6 kg  felt    336 kg
+  A+B+C      I 0.1419 kg m2  discs   8.7 kg  felt    359 kg
+  D          I 0.2003 kg m2  discs   9.8 kg  felt    506 kg
+  A+D        I 0.2093 kg m2  discs  10.9 kg  felt    529 kg
+  B+D        I 0.2315 kg m2  discs  12.5 kg  felt    585 kg
+  A+B+D      I 0.2405 kg m2  discs  13.6 kg  felt    608 kg
+  C+D        I 0.2989 kg m2  discs  14.6 kg  felt    756 kg
+  A+C+D      I 0.3079 kg m2  discs  15.8 kg  felt    779 kg
+  B+C+D      I 0.3301 kg m2  discs  17.4 kg  felt    835 kg
+  A+B+C+D    I 0.3391 kg m2  discs  18.5 kg  felt    857 kg
+  D+E        I 0.3975 kg m2  discs  19.5 kg  felt   1005 kg
+  A+D+E      I 0.4066 kg m2  discs  20.7 kg  felt   1028 kg
+  B+D+E      I 0.4287 kg m2  discs  22.3 kg  felt   1084 kg
+  A+B+D+E    I 0.4378 kg m2  discs  23.4 kg  felt   1107 kg
+  C+D+E      I 0.4962 kg m2  discs  24.4 kg  felt   1254 kg
+  A+C+D+E    I 0.5052 kg m2  discs  25.5 kg  felt   1277 kg
+  B+C+D+E    I 0.5274 kg m2  discs  27.1 kg  felt   1333 kg
+  A+B+C+D+E  I 0.5364 kg m2  discs  28.3 kg  felt   1356 kg
+
+=== 4. Rep model: user pulls with a linear force-velocity profile F = F0 (1 - v/v0), brakes over the last third of the eccentric ===
+Energy check: with no losses, eccentric braking force over a fraction f of the ROM = (mean concentric force) / f, whatever the inertia or radius
+mean concentric velocity band used: 0.3-0.8 m/s for big lifts, 0.4-1.0 for accessories (velocity-based selection; see README)
+  curl                 F0   250 N ROM 0.45 m -> discs giving 0.4-0.9 m/s mean: B (0.73 m/s, mean F 162 N, 73 J), A+B (0.66 m/s, mean F 170 N, 77 J), C (0.44 m/s, mean F 195 N, 88 J), A+C (0.43 m/s, mean F 197 N, 89 J)
+  lateral/face pull    F0   350 N ROM 0.60 m -> discs giving 0.4-1.0 m/s mean: B (0.98 m/s, mean F 189 N, 113 J), A+B (0.89 m/s, mean F 203 N, 122 J), B+D (0.42 m/s, mean F 278 N, 167 J), A+B+D (0.41 m/s, mean F 279 N, 168 J)
+  row                  F0   800 N ROM 0.60 m -> discs giving 0.4-0.9 m/s mean: C (0.88 m/s, mean F 467 N, 280 J), A+C (0.85 m/s, mean F 478 N, 287 J), B+C+D+E (0.42 m/s, mean F 636 N, 381 J), A+B+C+D+E (0.42 m/s, mean F 637 N, 382 J)
+  RDL/deadlift         F0  1600 N ROM 0.55 m -> discs giving 0.3-0.8 m/s mean: B+D (0.79 m/s, mean F 993 N, 546 J), A+B+D (0.78 m/s, mean F 1003 N, 551 J), B+C+D+E (0.55 m/s, mean F 1172 N, 645 J), A+B+C+D+E (0.54 m/s, mean F 1175 N, 646 J)
+  squat (strap force)  F0  1800 N ROM 0.50 m -> discs giving 0.3-0.8 m/s mean: B+D (0.79 m/s, mean F 1116 N, 558 J), A+B+D (0.78 m/s, mean F 1126 N, 563 J), B+C+D+E (0.55 m/s, mean F 1317 N, 659 J), A+B+C+D+E (0.54 m/s, mean F 1321 N, 660 J)
+  split squat          F0  1100 N ROM 0.45 m -> discs giving 0.3-0.8 m/s mean: B+C (0.77 m/s, mean F 692 N, 311 J), A+B+C (0.75 m/s, mean F 703 N, 316 J), B+C+D+E (0.41 m/s, mean F 876 N, 394 J), A+B+C+D+E (0.41 m/s, mean F 878 N, 395 J)
+  heaviest set (A+B+C+D+E) curl                : mean 0.20 m/s, mean F 225 N, late-brake eccentric peak 674 N (before the slip-hub cap)
+  heaviest set (A+B+C+D+E) lateral/face pull   : mean 0.28 m/s, mean F 301 N, late-brake eccentric peak 904 N (before the slip-hub cap)
+  heaviest set (A+B+C+D+E) row                 : mean 0.42 m/s, mean F 637 N, late-brake eccentric peak 1910 N (before the slip-hub cap)
+  heaviest set (A+B+C+D+E) RDL/deadlift        : mean 0.54 m/s, mean F 1175 N, late-brake eccentric peak 3525 N (before the slip-hub cap)
+  heaviest set (A+B+C+D+E) squat (strap force) : mean 0.54 m/s, mean F 1321 N, late-brake eccentric peak 3963 N (before the slip-hub cap)
+  heaviest set (A+B+C+D+E) split squat         : mean 0.41 m/s, mean F 878 N, late-brake eccentric peak 2633 N (before the slip-hub cap)
+fastest shaft in any sim: 1337 rpm (squat (strap force), discs none); biggest stored energy: 660 J
+
+=== 5. Handle jam / let-go: flywheel stopped by the strap ===
+  stored   50 J, no slip hub: peak strap force ~   6.5 kN (k = 427 kN/m, 1 m strap)
+  stored  200 J, no slip hub: peak strap force ~  13.1 kN (k = 427 kN/m, 1 m strap)
+  stored  600 J, no slip hub: peak strap force ~  22.6 kN (k = 427 kN/m, 1 m strap)
+  with the slip hub at 63.0 N m: strap force capped at 2.28-3.59 kN (r 27.6 -> 17.6 mm), plus the reel's own small inertia below
+  the reel alone (below the clutch) at 2.3 m/s strap: 3.4 J -> 1.7 kN if jammed (not capped, but small)
+
+=== 6. Shaft, bearings, strap at the capped force ===
+  cap force 3.59 kN, reel 68/80 mm from the bearings: M 131 N m, bending 86 MPa, torsion 21 MPa in D25 (C45 yield ~ 340 MPa; 42CrMo4 QT ~ 650)
+  UC205 bearing static load 1.95 kN (outboard, the worse one) -> SF 4.0 on C0 7.8 kN
+  life at 1.2 kN strap force: L10 = 9970 M rev = 1238 M reps (8.1 rev per 0.5 m rep)
+  strap: break 12.8 kN; sewn ends at ~60 % efficiency (assumed) -> 7.7 kN, SF 2.1 on the cap, 5.9 on 1.31 kN working
+
+=== 7. Motor retrofit (M8325s + ODrive Pro, one belt stage 22T:72T 8M, ratio 3.27) ===
+  payout stored 0.0 m, r 17.6 mm: motor force  1231 N, no-load strap speed 2.70 m/s, N/r   186 /m
+  payout stored 0.5 m, r 22.0 mm: motor force   983 N, no-load strap speed 3.38 m/s, N/r   149 /m
+  payout stored 1.0 m, r 25.7 mm: motor force   842 N, no-load strap speed 3.94 m/s, N/r   128 /m
+  payout stored 1.3 m, r 27.6 mm: motor force   782 N, no-load strap speed 4.24 m/s, N/r   118 /m
+  belt torque on the 72T = 21.6 N m (motor-limited; discs are on the reel shaft so user force never crosses the belt)
+  motor rotor (assumed 0.0004 kg m2) adds 11 kg of felt mass at mid-stroke - leave it coupled
+  virtual mode (discs off): the drive's own felt mass is hub 8 kg + rotor 11 kg at mid-stroke, below the 150 kg the virtual-flywheel sim renders
+  hybrid mode (discs on): the motor can only ADD force (eccentric boost) up to the figures above; it cannot make the discs feel lighter
+
+=== 8. What our settings equal on a YoYo Squat (r = 10 mm shaft, strap winding on itself) ===
+YoYo-class reel, mid-stroke strap radius 13.8 mm (strap thickness ASSUMED equal to ours)
+  ours none       felt     8 kg  ~ YoYo 0.001 kg m2
+  ours A          felt    30 kg  ~ YoYo 0.006 kg m2
+  ours C          felt   257 kg  ~ YoYo 0.049 kg m2
+  ours D          felt   506 kg  ~ YoYo 0.096 kg m2
+  ours D+E        felt  1005 kg  ~ YoYo 0.191 kg m2
+  ours A+B+C+D+E  felt  1356 kg  ~ YoYo 0.258 kg m2
+  ours + optional 6th disc F (D400 x 10): felt  1855 kg ~ YoYo 0.353 kg m2
+Published YoYo work uses 0.11 / 0.22 / 0.33 kg m2 (Munoz-Lopez 2022). Calibrating this model to its 0.32 m/s mean at 0.11
+needs F0 ~ 350 N, i.e. far lower net strap force than the F0 values in section 4: treat section 4 velocities as upper bounds.
+
+=== 9. Slip pack: Belleville stack and nut setting ===
+facings D84/D44 -> effective radius 32 mm, 2 friction faces
+  mu 0.30: clamp needed for 63 N m = 3.28 kN
+  mu 0.35: clamp needed for 63 N m = 2.81 kN
+  mu 0.40: clamp needed for 63 N m = 2.46 kN
+  mu 0.45: clamp needed for 63 N m = 2.19 kN
+3 x DIN 2093 B 50 x 25.4 x 2 (h0 1.4) in series: force vs deflection per disc, and nut travel from first contact
+  s = 0.28 mm/disc (0.20 h0): 1.60 kN, nut travel 0.84 mm = 0.56 turns of M25x1.5; slip torque at mu 0.35: 36 N m
+  s = 0.42 mm/disc (0.30 h0): 2.29 kN, nut travel 1.26 mm = 0.84 turns of M25x1.5; slip torque at mu 0.35: 51 N m
+  s = 0.56 mm/disc (0.40 h0): 2.91 kN, nut travel 1.68 mm = 1.12 turns of M25x1.5; slip torque at mu 0.35: 65 N m
+  s = 0.70 mm/disc (0.50 h0): 3.49 kN, nut travel 2.10 mm = 1.40 turns of M25x1.5; slip torque at mu 0.35: 78 N m
+  s = 0.84 mm/disc (0.60 h0): 4.02 kN, nut travel 2.52 mm = 1.68 turns of M25x1.5; slip torque at mu 0.35: 90 N m
+  s = 1.05 mm/disc (0.75 h0): 4.76 kN, nut travel 3.15 mm = 2.10 turns of M25x1.5; slip torque at mu 0.35: 107 N m
+design point 0.70 mm/disc = 3.49 kN; after 0.5 mm total facing wear 2.80 kN (-20 % slip torque): re-check the setting every few months
+calibration lever: slip at 63 N m = 21.4 kg hung at 300 mm (strap tied to an anchor)
+
+=== 10. Frame hand checks at the slip cap ===
+  bearing loads 1.95 kN outboard / 1.64 kN inboard; side plate cantilever 110 mm -> 215 N m
+  3 x M6 8.8 into the plate's back edge: max tension 603 N + shear 649 N per bolt (M6 8.8 proof 16 kN; 18 mm thread in 6082 >> 5 kN pull-out)
+  spine 12 mm as an open plate in torsion (397 N m over ~300 mm): tau 22 MPa, twist 1.23 deg (at 1.31 kN: 0.45 deg)
+  spine 20 mm as an open plate in torsion (397 N m over ~300 mm): tau 8 MPa, twist 0.27 deg (at 1.31 kN: 0.10 deg)
+  sideways moment at the rack bracket (drop line 303 mm from the upright): 1088 N m, same as the drive's own check
+

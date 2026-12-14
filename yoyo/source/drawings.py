@@ -1,0 +1,141 @@
+"""Fabrication drawings for the yo-yo module, generated from the part definitions in yoyo.py.
+Run:  python3 drawings.py  -> ../drawings/yoyo_drawings.pdf (+ one PNG per sheet for quick viewing)."""
+import os, io, contextlib, math, datetime
+HERE = os.path.dirname(os.path.abspath(__file__))
+with contextlib.redirect_stdout(io.StringIO()):
+    import yoyo as Y
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.patches import Circle, Polygon, Rectangle
+
+OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
+os.makedirs(OUT, exist_ok=True)
+REV = "A (2026-12-14)"
+GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
+
+def sheet(title, material, qty, notes):
+    fig = plt.figure(figsize=(16.54, 11.69))            # A3 landscape
+    ax = fig.add_axes([0.04, 0.30, 0.92, 0.66]); ax.set_aspect("equal"); ax.axis("off")
+    tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
+    tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
+    tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
+    tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {REV}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
+            fontsize=10, transform=tb.transAxes)
+    y = 0.64
+    for n in list(notes) + [GEN]:
+        tb.text(0.01, y, "- " + n, fontsize=8, transform=tb.transAxes); y -= 0.052
+    return fig, ax
+
+def hdim(ax, x0, x1, y, txt, off=0):
+    ax.annotate("", (x0, y), (x1, y), arrowprops=dict(arrowstyle="<->", lw=0.7))
+    ax.text((x0 + x1)/2, y + off, txt, ha="center", va="bottom", fontsize=7.5)
+
+def turned_sheet(name, d):
+    segs, bores = d["segments"], d["bores"]
+    segnotes = [f"Section {i + 1} (Ø{dia:g} {tol} x {L:g}): {note}" for i, (L, dia, tol, note) in enumerate(segs)]
+    fig, ax = sheet(name.replace("_", " "), d["material"], d["qty"], list(d["features"]) + segnotes)
+    z = 0.0; prof = []
+    for (L, dia, tol, note) in segs:
+        prof += [(z, dia/2), (z + L, dia/2)]; z += L
+    Ltot = z; dmax = max(s[1] for s in segs)
+    up = [(0, 0)] + prof + [(Ltot, 0)]
+    ax.add_patch(Polygon(up, closed=True, fill=True, fc="#dde3ea", ec="k", lw=1.0))
+    ax.add_patch(Polygon([(px, -py) for px, py in up], closed=True, fill=True, fc="#dde3ea", ec="k", lw=1.0))
+    ax.plot([-8, Ltot + 8], [0, 0], "k-.", lw=0.6)
+    for (z0, L, dia, tol) in bores:
+        ax.add_patch(Rectangle((z0, -dia/2), L, dia, fill=True, fc="white", ec="k", lw=0.8, ls="--"))
+        ax.text(z0 + L/2, 0, f"bore Ø{dia:g} {tol}", ha="center", va="center", fontsize=7.5, color="b")
+    for (z0, z1, lab) in d.get("marks", []):
+        rad = max(s[1] for s in segs)/2
+        ax.add_patch(Rectangle((z0, d.get("mark_r", rad) - 4.0), z1 - z0, 4.0, fill=False, ec="r", lw=0.9))
+        ax.text((z0 + z1)/2, d.get("mark_r", rad) + 2, lab, ha="center", va="bottom", fontsize=7, color="r")
+    # chain dimensions underneath, diameters above
+    z = 0.0; ybase = -dmax/2 - 14
+    for i, (L, dia, tol, note) in enumerate(segs):
+        hdim(ax, z, z + L, ybase - (i % 2)*9, f"{L:g}")
+        ax.text(z + L/2, dia/2 + 3 + (i % 2)*9, f"({i + 1}) Ø{dia:g} {tol}".strip(), ha="center", va="bottom", fontsize=8, weight="bold")
+        z += L
+    hdim(ax, 0, Ltot, ybase - 26, f"overall {Ltot:g}")
+    for i, (L, dia, tol, note) in enumerate(segs):
+        pass
+    ax.set_xlim(-15, Ltot + 15); ax.set_ylim(-dmax/2 - 50, dmax/2 + 30)
+    return fig
+
+from drawings_shift import shifted
+
+def flat_sheet(name, d):
+    d = shifted(d)
+    fig, ax = sheet(name.replace("_", " "), f"{d['material']}, t = {d['t']:g}", d["qty"],
+                    ([d["notes"]] if d["notes"] else []) + ["Cut file: dxf/" + f"{name}_t{d['t']:g}_{Y.matcode(d['material'])}.dxf (1:1, mm)"])
+    o = d["outline"]
+    if o[0] == "rect":
+        _, u0, u1, v0, v1 = o; ax.add_patch(Rectangle((u0, v0), u1 - u0, v1 - v0, fill=True, fc="#e8edf2", ec="k", lw=1.1))
+        bb = (u0, u1, v0, v1)
+        hdim(ax, u0, u1, v0 - 18, f"{u1 - u0:g}")
+        ax.annotate("", (u1 + 15, v0), (u1 + 15, v1), arrowprops=dict(arrowstyle="<->", lw=0.7))
+        ax.text(u1 + 18, (v0 + v1)/2, f"{v1 - v0:g}", rotation=90, va="center", fontsize=7.5)
+        ax.text(u0, v0 - 32, "datum (0, 0) = lower-left corner as drawn (same as the DXF)", fontsize=7)
+    elif o[0] == "circle":
+        ax.add_patch(Circle((0, 0), o[1], fill=True, fc="#e8edf2", ec="k", lw=1.1)); bb = (-o[1], o[1], -o[1], o[1])
+        ax.text(0, -o[1] - 14, f"Ø{2*o[1]:g}", ha="center", fontsize=8.5, weight="bold")
+    else:
+        ax.add_patch(Polygon(o[1], closed=True, fill=True, fc="#e8edf2", ec="k", lw=1.1))
+        us = [p[0] for p in o[1]]; vs = [p[1] for p in o[1]]; bb = (min(us), max(us), min(vs), max(vs))
+        for (pu, pv) in o[1]:
+            ax.text(pu, pv, f"({pu:g},{pv:g})", fontsize=6.5, color="#555")
+    for c in d["cutouts"]:
+        if c[0] == "rect":
+            _, a0, a1, b0, b1 = c; ax.add_patch(Rectangle((a0, b0), a1 - a0, b1 - b0, fill=True, fc="white", ec="k", lw=0.9))
+            ax.text((a0 + a1)/2, (b0 + b1)/2, f"slot {a1 - a0:g} x {b1 - b0:g}", ha="center", va="center", fontsize=7)
+        else:
+            ax.add_patch(Circle((c[1], c[2]), c[3], fill=True, fc="white", ec="k", lw=0.9))
+            ax.text(c[1], c[2], f"Ø{2*c[3]:g}", ha="center", va="center", fontsize=7.5)
+    rows = []
+    for i, (hu, hv, hd, lab) in enumerate(d["holes"]):
+        ax.add_patch(Circle((hu, hv), hd/2, fill=True, fc="white", ec="k", lw=0.7))
+        ax.text(hu + hd/2 + 1, hv + hd/2 + 1, str(i + 1), fontsize=6.5, color="b")
+        rows.append(f"H{i + 1}: ({hu:.1f}, {hv:.1f})  Ø{hd:g}  {lab}")
+    for j, (hu, hv, du, dv, hd, depth, lab) in enumerate(d["edge_holes"]):
+        ax.plot([hu, hu + du*depth], [hv, hv + dv*depth], "r--", lw=1.0)
+        ax.text(hu + du*(depth + 2), hv + dv*(depth + 2), f"E{j + 1}", fontsize=6.5, color="r")
+        rows.append(f"E{j + 1}: edge hole at ({hu:.1f}, {hv:.1f}), direction ({du:g},{dv:g}), {lab}")
+    w = bb[1] - bb[0]; h = bb[3] - bb[2]
+    tx = bb[1] + 40 + 0.05*w
+    ax.text(tx, bb[3], "Holes (centre coordinates):", fontsize=8.5, weight="bold")
+    for k, r in enumerate(rows[:46]):
+        ax.text(tx, bb[3] - (k + 1)*max(h, 150)/40, r, fontsize=6.8)
+    if len(rows) > 46:
+        ax.text(tx, bb[3] - 47*max(h, 150)/40, f"... {len(rows) - 46} more in the DXF", fontsize=6.8)
+    ax.set_xlim(bb[0] - 30, tx + max(w, 200)*1.25); ax.set_ylim(bb[2] - 45, bb[3] + 25)
+    return fig
+
+# ------------------------------------------------------------------ marks (keyways etc.) for the turned drawings
+x0 = Y.x_sh_o
+Y.TURNED["shaft"]["marks"] = [(3, 28, "key 8P9 x 4.0"), (Y.x_fix0 + 0.5 - x0, Y.x_fix0 + 10.5 - x0, "key 8P9"),
+                              (Y.x_rf_i + 1 - x0, Y.x_th1 - x0, "keyway 8 N9 x 4.0 (sliding key + MB tab)"),
+                              (Y.x_pul0 + 2 - x0, Y.x_pul0 + 38 - x0, "key 8P9 x 4.0")]
+Y.TURNED["shaft"]["mark_r"] = 12.5
+
+def assembly_sheet(pdf):
+    fig = plt.figure(figsize=(16.54, 11.69))
+    fig.text(0.04, 0.95, "Yo-yo flywheel module: fabrication drawings, rev " + REV, fontsize=18, weight="bold")
+    imgs = ["01_iso_user_side.png", "03_section.png", "02_iso_open.png", "06_retrofit.png"]
+    rd = os.path.join(HERE, "..", "renders")
+    for i, im in enumerate(imgs):
+        p = os.path.join(rd, im)
+        if os.path.exists(p):
+            a = fig.add_axes([0.03 + (i % 2)*0.48, 0.48 - (i // 2)*0.44, 0.46, 0.44]); a.imshow(plt.imread(p)); a.axis("off")
+    fig.text(0.04, 0.02, "Index: this sheet, turned parts (" + ", ".join(Y.TURNED) + "), then flat parts (" + ", ".join(Y.FLAT) + "). "
+             "BOM and assembly sequence: BOM.md / ASSEMBLY.md.", fontsize=8, wrap=True)
+    pdf.savefig(fig); plt.close(fig)
+
+if __name__ == "__main__":
+    with PdfPages(os.path.join(OUT, "yoyo_drawings.pdf")) as pdf:
+        assembly_sheet(pdf)
+        for nm, d in Y.TURNED.items():
+            f = turned_sheet(nm, d); pdf.savefig(f); f.savefig(os.path.join(OUT, f"T_{nm}.png"), dpi=70); plt.close(f)
+        for nm, d in Y.FLAT.items():
+            f = flat_sheet(nm, d); pdf.savefig(f); f.savefig(os.path.join(OUT, f"F_{nm}.png"), dpi=70); plt.close(f)
+    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 1, "sheets")

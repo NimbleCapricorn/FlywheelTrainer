@@ -1,0 +1,186 @@
+# Yo-yo flywheel module, motor-ready (fabrication release, rev A)
+
+This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheaply now and fit a motor to later. It runs alongside the motorized drum-direct drive; it doesn't replace it. **Rev A (2026-12-14) is the fabrication release for online waterjet/laser cutting and CNC turning.** Everything you send out is generated from `source/yoyo.py`:
+
+- **`dxf/`**: 19 cut files, 1:1 mm, with material and thickness in the file name.
+- **`parts/`**: STEP files for every made part.
+- **`drawings/yoyo_drawings.pdf`**: 26 A3 sheets with fits, tolerances and the post-op holes.
+- **`BOM.md` / `BOM.csv`**: bought, laser/waterjet and turned parts, with part numbers.
+- **`ASSEMBLY.md`**: the pre-order checks, who gets which files, the assembly order, slip-pack calibration and commissioning.
+
+**Read section 0 of `ASSEMBLY.md` before ordering.** A few catalogue dimensions need checking against the exact parts you buy.
+
+The module hangs on the **same rack bracket** (the drive's 4 × M10 spine pattern). Its strap drops on the **same line** as the motorized drive's rope (X −303, Y −178). Its bottom plate carries the **same hanger bolt pattern**. So the platform receiver, the platform carriage and the swivel head all work with either module. The only change to them is a strap roller in place of the rope sheave (same axle, same bearings).
+
+Frame: the drive frame. X runs along the shaft, −Y points toward the user, +Z is up, and X = Y = 0 is the upright's centre. Z = 0 is the yo-yo shaft axis. All dimensions are in mm.
+
+![iso](renders/01_iso_user_side.png)
+
+## How it works
+
+The user pulls a strap that is wound on a reel. This spins the shaft and the discs (the **concentric** phase). At full extension the strap is fully unwound. The discs keep turning and wind the strap back on **the other way round**, pulling the user back in (the **eccentric** phase). The user brakes the discs to a stop at the bottom, and the next rep starts. Nothing is lifted, and nothing retracts the strap on its own.
+
+| Part | What it is |
+|---|---|
+| Frame | Bolted 6082-T651, **no welding**: a 20 mm spine plate to the rack bracket, two 12 mm side plates, a 12 mm bottom plate between them (strap slot and hanger holes), a 20 × 20 top tie, and 1.5 mm steel front and top covers. The plates join with M6 screws into tapped edge holes |
+| Bearings | 2 × **UCF205** 4-bolt flange units (95 mm square, 70 mm bolt square, M10), bolted on the outer faces of the side plates. They are bolt-on, so bearing-block load cells can go in later (as on drum-direct) |
+| Shaft | Ø25 42CrMo4 QT. It has a Ø30 shoulder, an M25 × 1.5 thread for a KM5 nut, keyways, a disc hub at the outboard end and a **keyed pulley seat** at the inboard end |
+| Strap | 20 × 1.1 mm Dyneema webbing, 12.8 kN break, €4.90/m ([extremtextil](https://www.extremtextil.de/en/dyneema-webbing-100-dyneema-20mm.html)). The end is a sewn loop around a Ø6 dowel set into the reel core |
+| Strap reel | Ø34 core with Ø84 flanges. It holds 1.3 m of strap, and its outer layer reaches r 27.6 mm. It **rides on 2 × PCM 252815 E bushes**: it is not keyed to the shaft |
+| Slip pack | The reel is clamped between a keyed fixed flange and a keyed pressure plate. There is a 3 mm friction facing on each side. **3 × DIN 2093 50 × 25.4 × 2 springs in series** and a KM 5 nut set the clamp. This is a friction torque limiter, set to **63 N·m** and calibrated with a lever and a 21.4 kg weight |
+| Disc hub | A 28 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then a spacer ring and a cap go on, held by a **ball-lock pin** on a lanyard |
+| Discs | Five laser-cut steel discs, 28 kg in total (see the ladder below). DXF files are in `dxf/` |
+| Shaft lock | A GN 617.1-8 plunger in a waterjet-cut bracket over the hub flange. It drops into one of 4 radial holes so the shaft can't turn while you change discs |
+| Guards | A Ø450 guard (2 mm ring on the outboard plate, a rolled 1.5 mm perforated drum, and a lid on 3 knobs) around the discs. The reel is enclosed by the spine, the side plates, and the front and top covers. The strap leaves through a 32 × 72 slot in the bottom plate |
+| Motor-ready | The keyed pulley seat and 4 × Ø9 holes (M8) in the tall inboard side plate for a future motor bracket. The 22T:72T HTD 8M stage, bracket and M8325s are drawn **ghosted** |
+
+![open](renders/02_iso_open.png)
+![section](renders/03_section.png)
+
+## Decisions, with the numbers (`sizing_output.txt`, from `source/sizing.py`)
+
+### 1. Strap, not rope
+
+- **A rope can't use a small shaft radius.** A 5 mm rope on a ~Ø20 shaft gives a D/d of about 5. A commonly quoted minimum for HMPE rope is D/d ≈ 8–10, with life improving well beyond that (typical maker guidance; I haven't checked a specific datasheet). So a rope pushes you back to a drum like the motor drive's (r 28 mm).
+- **A rope at r 28 needs about twice the disc mass** for the same feel: 58 kg against 29 kg of Ø400 steel for 1,500 kg of felt mass (section 2). A rope drum also needs twice the drum length for the two wrap directions, and a level-wind that can reverse.
+- **Commercial yo-yo devices use straps.** The YoYo Squat's strap winds on itself around a 10 mm shaft ([Muñoz-López et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884883/)), and the kBox and NASA's Orion flywheel are strap devices too ([NTRS 20250000276](https://ntrs.nasa.gov/citations/20250000276)).
+
+### 2. Ø34 core, not the YoYo's ~Ø20. This challenges the "r ≈ 10 mm" assumption
+
+A strap winds **on itself**, so the working radius grows with every turn. Muñoz-López 2022 notes this for the YoYo too. Felt mass is I/r², so it changes through the stroke:
+
+| Core | Strap radius over a 0.5 m pull | Felt-mass swing over the stroke | Ø400 disc mass for 1,500 kg felt | Later motor force at r_max |
+|---|---|---|---|---|
+| Ø20 (YoYo-like) | 10.6 → 16.9 mm | × 2.57 | 15 kg | 900 N |
+| **Ø34 (chosen)** | **17.6 → 22.0 mm** | **× 1.57** | **29 kg** | **1,150 N** |
+| Ø50 | 25.6 → 28.8 mm | × 1.27 | 55 kg | 1,280 N |
+| Rope drum, r 28 | 28 mm | × 1.00 | 58 kg | 1,440 N |
+
+- **I chose Ø34 as the middle ground.** The disc set stays under 30 kg on a cantilevered, rack-mounted shaft. Feel varies about 1.6× through a squat instead of 2.6×, which is gentler than a conical shaft ([Muñoz-López 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884883/) compares the two shapes). A motor fits later without a second belt stage.
+- **The swing doesn't remove the eccentric overload.** With no losses, the energy you put in on the way out is the energy you must take back out. So if you brake over the last third of the range, the braking force is about 3 × the mean concentric force, **whatever the inertia or radius** (section 4). Literature agrees that overload comes from **delaying braking** to the final third ([MDPI Sports narrative review](https://www.mdpi.com/2075-4663/14/12/555)).
+- **With a motor, the radius is known exactly:** r(φ) = r₀ + t·φ/2π, counting shaft turns from the reversal point. Strap compaction still needs a one-off calibration.
+
+### 3. Slip pack: a new safety element the earlier plan didn't have
+
+If you let go, or the handle jams against the carriage, the strap stops a spinning flywheel. Dyneema is stiff (~3 % stretch at break, assumed), so with no slip pack the peak strap force is **6.5 kN at 50 J, 13 kN at 200 J and 23 kN at 600 J**. That is more than the strap, the carriage or the rack bracket can take.
+
+The reel is therefore the clamped member of a friction torque limiter:
+- At 63 N·m, strap force is capped at **3.6 kN on the bare core** and **2.3 kN at a full reel**, inside the project's 3.9 kN design load. A jam or a too-hard brake now just slips the discs.
+- Only the reel (I ≈ 0.0004 kg·m²) sits below the clutch. A jam at 2.3 m/s stores 3.4 J, which gives about 1.7 kN.
+- The cap also limits the **eccentric peak**. A late, hard brake in a heavy set could ask for about 4 kN (section 4). The slip pack then slips, and you feel the cap instead of a spike. **This is the price of the protection.** For lighter users, set it lower.
+- Set it by torquing the KM5 nut, then **calibrate**: hang a known weight from a lever on the locked shaft. The friction coefficient of organic facings varies by about ±25 %, so the nut-torque number alone is a guess.
+- Strap check: 12.8 kN break; with sewn ends at an assumed 60 % that's 7.7 kN, so SF 2.1 on the 3.6 kN cap and 5.9 on 1.31 kN working. **Proof-load every sewn termination before use.**
+
+### 4. Disc set: from accessories to heavy squats
+
+| Disc | Size | Mass | I (kg·m²) |
+|---|---|---|---|
+| A | Ø250 × 3 | 1.1 kg | 0.009 |
+| B | Ø300 × 5 | 2.7 kg | 0.031 |
+| C | Ø400 × 5 | 4.9 kg | 0.099 |
+| D, E | Ø400 × 10 | 9.8 kg each | 0.197 each |
+
+Felt mass is quoted at mid-stroke of a 0.5 m pull (r 19.9 mm). The 23 combinations run from **8 kg (hub only)**, then 33, 89, 112, 259 … 1,008 (D+E), up to **1,360 kg (all five, 28 kg of steel)**. Steps stay between about 1.05× and 2.3×. The full ladder is in `sizing_output.txt`.
+
+**What that equals on a YoYo Squat** (section 8): all five discs ≈ **0.26 kg·m²** on a YoYo, between its medium (0.22) and large (0.33) settings in the published work. The **optional sixth disc F** (Ø400 × 10) takes it to 1,860 kg ≈ 0.35. The spigot already has room for it: it replaces the 10 mm spacer ring. Inertia ranges in the literature (0.010–0.025 for speed and power, ≥ 0.05 for eccentric overload) are quoted **without shaft radius**, so they don't transfer between devices. Compare by felt mass, or by measured speed.
+
+**How to choose discs: by speed, not by "kg."** The rep model in section 4 uses a linear force-velocity user, F = F₀ (1 − v/v₀). It suggests, for a mean concentric speed of 0.3–0.8 m/s:
+- curls: **B or A+B**
+- rows: **C to D**
+- squats and deadlifts: **B+D up to all five**
+
+**Treat these speeds as upper bounds.** Calibrated to the YoYo's measured 0.32 m/s at 0.11 kg·m², the model needs only about 350 N of net strap force, far less than the F₀ values I assumed. Real users will move slower, so they will want lighter settings than the model suggests.
+
+Speeds and energy: the shaft peaks at **≈ 1,330 rpm** (hub only, fast pull) and 500–750 rpm with discs. Stored energy is ≤ 660 J. At 1,330 rpm a Ø400 disc sees about 2.5 MPa of hoop stress, so **bursting isn't a credible failure**. The guard is there for hands, the strap and a disc coming loose.
+
+### 5. Range of motion: the strap must run out exactly at full extension
+
+On a yo-yo, the strap must be fully unwound at the end of the concentric. If it is too long, the slack snatches when the reel reverses. If it is too short, you're stopped early. So:
+- **Coarse setting:** sew a daisy chain (loops every 50 mm) on the handle end and clip it with a locking carabiner.
+- **Fine setting:** the drive's height on the rack roller. Raising the module 1 mm shortens the free strap 1 mm, continuously.
+- The reel holds 1.3 m, which covers flies (~1.0 m) with margin. Squats, deadlifts and curls use 0.45–0.6 m.
+
+### 6. How it fits the platform carriage and the swivel head
+
+- **Strap roller** (`parts/strap_roller.step`): Ø78.9 crowned face with 1 mm lips, 22 mm wide, a Ø47 bore for the same 2 × 6204-2RS, and the same Ø20 axle. The strap centreline sits on the old 40 mm rope pitch radius, so neither carriage changes.
+- **Tangent swing:** the strap leaves the reel at Y −178 ± r, and that flips side when the strap reverses at the bottom. At the swivel head (~400 mm down) the strap is about 4.5 mm off-axis inside the Ø40 bore. At ±10 mm half-width that's 11 mm from the axis, so it clears.
+- **Twist through the swivel:** a 90° fly twists the strap over ~0.45 m. Edge strain is about 0.1 %, which is negligible.
+- **Platform at the lowest stop:** the guard bottom sits 200 mm off the floor and the bottom plate is 62 mm above the carriage cheeks ([render 05](renders/05_platform_lowest_stop.png)).
+- **Same open issue as the motorized drive:** the swivel-head hanger hangs about 200 mm below this module. Take it off for platform work, or raise the lowest stop.
+
+![platform](renders/05_platform_lowest_stop.png)
+![head](renders/04_machine_head_row.png)
+
+### 7. Fitting a motor later
+
+- **Stage:** HTD 8M 30 mm, **22T:72T** (ratio 3.27), the same pulleys as drum-direct stage 2. Belt 8M-800 (assumed length, centre distance 202 mm). The motor sits above the shaft on a bracket bolted to the 4 × M8 holes.
+- **The discs stay on the reel shaft.** So the belt carries only motor torque, at most 21.6 N·m on the 72T. User force never crosses the belt.
+- **Force and speed vary with the strap radius:**
+
+| Strap stored | r | Max motor force | No-load strap speed |
+|---|---|---|---|
+| 0 | 17.6 mm | 1,231 N | 2.7 m/s |
+| 0.5 m | 22.0 mm | 983 N | 3.4 m/s |
+| 1.3 m | 27.6 mm | 782 N | 4.2 m/s |
+
+- **The "~23 N·m for 2.3 kN at r ≈ 10 mm" estimate doesn't hold.** At the real 17.6–27.6 mm radius, 2.3 kN needs 40–63 N·m at the shaft. This stage gives a motorized yo-yo **0.8–1.2 kN**, the same class as the 1.3 kN drive. 230+ kg still comes from pairing drum-direct machines. A motorized yo-yo is a poor pairing partner, because force matching depends on a strap radius that drifts.
+- **Two modes once a motor is fitted:**
+  - **Virtual flywheel: take the discs off.** The module's own felt mass is then about 8 kg (hub) + 11 kg (rotor, **rotor inertia assumed**), well under the 150 kg minimum the virtual-flywheel sim renders.
+  - **Hybrid "eccentric boost": leave the discs on.** The motor adds up to 0.8–1.2 kN of braking on the way back in. It can't make the discs feel *lighter*.
+- **Electronics:** the ODrive Pro still needs an encoder. The e-stop and contactor chain from PR 4 apply unchanged. Sensorless force (motor current) works as on drum-direct, with r(φ) computed from turn count.
+
+![retrofit](renders/06_retrofit.png)
+
+## Checks
+
+| Check | Value |
+|---|---|
+| Shaft Ø25 at the 3.6 kN cap (reel 67.5/79.9 mm from the bearings) | Bending 86 MPa, torsion 21 MPa: fine for 42CrMo4 QT. **Marginal in fatigue for C45**, so don't substitute it |
+| UC205 insert (C 14 kN, C0 7.85 kN, [NTN](https://bearingfinder.ntnamericas.com/item/four-bolt-flange-unit-square-style/quare-flanged-unit-cast-housing-set-screw-ucf-type/ucf205)) | Static SF **4.0** at the cap. L10 ≈ 1.2 billion reps at 1.2 kN |
+| Disc overhang | Stack centre 57 mm outboard of the bearing: 28 kg gives 16 N·m |
+| Slip pack (sizing 9) | 63 N·m needs 2.2–3.3 kN of clamp for μ 0.45–0.30. The springs give 2.9 kN at 1.1 nut turns past contact and 3.5 kN at 1.4. Facing wear of 0.5 mm costs about 20 %, so re-check monthly |
+| Frame (sizing 10) | Side-plate back-edge M6 screws: 0.6 kN tension + 0.65 kN shear each. A 20 mm spine twists 0.27° at the cap (0.10° at 1.31 kN); a 12 mm spine would twist 1.23°, so it was thickened. Sideways moment at the rack bracket: 1.09 kN·m, the same as the drive's own open check |
+| Disc balance | At 700 rpm, G6.3 allows 86 µm eccentricity. Laser cutting is fine; deburr the bore |
+| `interference_output.txt` | Only cosmetic overlaps: the anchor dowel under the first strap wrap, the strap tangent, and the end bolt in its thread, and the plunger in the bracket's thread |
+
+## Safety (what the guards and the slip pack don't cover)
+
+1. **Nothing retracts the strap.** The first rep is a spin-up pull. Teach "start with 2–3 sub-maximal reps."
+2. **Reversal:** a heavy flywheel pulls you back in at the bottom with the energy you gave it. Footing on the platform matters, and harness and belt choice matter for squats (see the review's spine-loading notes).
+3. **Letting go:** the handle flies back to the carriage roller. Fit a Ø60 rubber bumper on the handle end, so it stops against the cheeks rather than being drawn in. The slip pack then caps the stop force.
+4. **Disc changes:** only with the shaft locked (plunger in) and the strap slack. The ball-lock pin is on a lanyard.
+5. **Spin-down:** at 600 J, the flywheel coasts for a long time between sets. A bicycle disc-brake caliper on the hub flange is a cheap optional addition. It isn't modelled.
+
+## Open items (not verified)
+
+- **Before ordering:** the UCF205 brand's dimensions (A2 bearing-centre reading), the MB 5 tab slot, and the GN 617.1 pin projection. See ASSEMBLY section 0.
+- **Facing μ** is unknown until it is calibrated. The lever test sets it on the built unit.
+- **Strap terminations:** 60 % efficiency is assumed. Proof-load a sewn sample to 5.4 kN.
+- **The user force model is uncalibrated** (see section 4). Measuring a few reps with a phone encoder app would pin it down.
+- **Frame:** hand checks pass (sizing 10). The rack bracket's 1.09 kN·m sideways moment is the drive's open FEA item, and it applies to both modules.
+- **M8325s rotor inertia** is still unknown (Q1).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `yoyo_module.step` | The module: frame, bearings, shaft, slip pack, reel, strap stub, hub, discs, guards |
+| `yoyo_with_rack_and_later_motor.step` | The above, plus the rack bracket and the later motor stage |
+| `parts/*.step` | Every made part |
+| `dxf/*.dxf` | Waterjet/laser cut files (1:1 mm, datum at the lower-left). Material and thickness are in the file name |
+| `drawings/yoyo_drawings.pdf` (+ PNG per sheet) | Assembly views, 6 turned-part sheets, 19 flat-part sheets |
+| `BOM.md`, `BOM.csv` | Bill of materials |
+| `ASSEMBLY.md` | Ordering, assembly, calibration, commissioning |
+| `sizing_output.txt`, `sizing_results.json` | All the numbers above |
+| `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
+| `renders/` | 6 images |
+| `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 render.py && python3 drawings.py && python3 bom.py` |
+
+## Sources
+
+- Muñoz-López A, et al. (2022). [The flywheel device shaft shape determines force and velocity profiles in the half squat exercise](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884883/). J Hum Kinet 81:15–25. YoYo shaft r 0.01 m, strap radius grows as it winds, inertias 0.11/0.22/0.33 kg·m², mean concentric 0.32 m/s at 0.11.
+- [Toward an evidence-informed framework for load prescription … in flywheel resistance training (MDPI Sports 14(12))](https://www.mdpi.com/2075-4663/14/12/555): inertia bands; delayed braking for overload; cylindrical vs conical shafts.
+- [Exxentric flywheels](https://exxentric.com/flywheels): kBox discs 0.005–0.070 kg·m² (shaft radius not published, so not comparable directly).
+- [NASA NTRS 20250000276](https://ntrs.nasa.gov/citations/20250000276): Orion flywheel vs kBox Pro, both strap devices.
+- Catalogue parts: [NTN UCF205](https://bearingfinder.ntnamericas.com/item/four-bolt-flange-unit-square-style/quare-flanged-unit-cast-housing-set-screw-ucf-type/ucf205), [SKF KM 5 25 × 38 × 7](https://www.klium.be/en/skf-km-5-locknut-25-x-38-x-7-mm-m25x15-79750), [DIN 2093 table](https://aspenfasteners.com/content/pdf/Metric_DIN_2093_spec.pdf) (also used to check the Almen–László calculation: 12.0 kN for 50 × 25.4 × 3), [SKF PCM 252815 E](https://ph.rs-online.com/web/p/plain-bearings/2372257), [GN 617.1](https://www.ganternorm.com/en/products/3.1-Indexing-locking-blocking-with-pins-and-ball-shaped-elements/Indexing-plungers/GN-617.1-Indexing-Plungers-Steel-with-Rest-Position).
+- [extremtextil 20 mm Dyneema webbing](https://www.extremtextil.de/en/dyneema-webbing-100-dyneema-20mm.html): 1,280 daN, 1.1 mm.
