@@ -131,6 +131,67 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 
 ![retrofit](renders/06_retrofit.png)
 
+### 8. Eccentric boost: how the motor knows the phase (`motor_boost_output.txt`, from `source/motor_boost.py`)
+
+The person's choice (2026-12-15) is **one yo-yo plus a motor drive later**, not two yo-yos. This section is the control law for the motor once it is fitted to this module. It is a **model**: it uses the same uncalibrated user model as section 4, an assumed rotor inertia, and an assumed sensor noise.
+
+**The shaft never reverses inside a rep.**
+- At full payout the strap passes its anchor on the core, and the same rotation winds it back the other way. So the strap torque on the shaft flips sign, while the speed doesn't.
+- The next rep pulls the strap off the other way, so the spin direction alternates from rep to rep. It never changes within one rep.
+
+**The controller sees the phase from the motor's own signals, with no extra sensor:**
+
+  τ_user = I · α − τ_motor
+
+Here α comes from the encoder, τ_motor from the measured current, and I from a spin-up test at session start (±5 % is assumed). The user's torque along the spin is positive in the concentric and negative in the eccentric.
+
+| Step | What the controller does | Simulated result (encoder 14 bit, 0.5 A current noise) |
+|---|---|---|
+| First rep after power-up | Detects the turnaround when the estimated user torque flips sign. It learns the **anchor angle** by re-filtering the last 400 ms zero-phase and finding the middle of the torque step | Flip detected 59–63 ms after the true turnaround; anchor learned to **1.1–1.3 mm of strap** (40 noisy runs, none missed) |
+| Every later rep, either spin direction | The anchor is a fixed angle on the shaft (the reel is clamped to it), so the turnaround is **predicted from the encoder count** | Detected within 2 ms. Strap payout and radius r(φ) are now known all through the eccentric |
+| Cross-check | The measured flip must land within 30 mm of strap of the predicted anchor. If it doesn't, the clutch slipped: no boost that rep, and the anchor is re-learned | A 50 mm slip raised the fault; 0 J was added |
+
+**Boost law (energy target):**
+- After the turnaround, and **only once the user is braking the strap with more than 120 N**, the motor pushes the shaft along its spin.
+- It keeps pushing until it has added (k − 1) × the user's measured concentric work. k is the eccentric/concentric energy target set in the app.
+- Limits:
+  - motor torque (21.6 N·m at the shaft)
+  - 1 kW power (under the 1.2 kW PSU burst)
+  - 900 N of added strap force
+  - nothing in the last 25 % of the stroke
+
+| Lift (model) | Discs | k asked | Eccentric work ÷ concentric work | Motor energy | Limited by |
+|---|---|---|---|---|---|
+| Row, F0 800 N | C | 1.2 / 1.4 / 1.6 | 1.22 / 1.43 / 1.64 | 62–181 J | none |
+| Split squat, F0 1,100 N | B+C | 1.2 / 1.4 / 1.6 | 1.22 / 1.44 / 1.49 | 69–154 J | power, at 1.6 |
+| Squat, F0 1,800 N | B+D | 1.2 / 1.4 / 1.6 | 1.22 / 1.31 / 1.31 | 122–172 J | 1 kW power cap and the boost window |
+| Squat, all discs | A–E | 1.2 / 1.4 / 1.6 | 1.21 / 1.28 / 1.28 | 143–183 J | same |
+
+**What this buys, and its limits:**
+- A passive flywheel can only return the energy you put in. Whether users actually reach eccentric overload on one depends on technique: one study of flywheel squats in young soccer players found it mostly wasn't achieved ([Raya-González et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7277616/)). The boost makes eccentric work exceed concentric work by design.
+- With this motor stage and a 1 kW cap, heavy lower-body lifts get about **1.2–1.3×**. Rows and split squats get up to about 1.5–1.6×.
+- In the model the user's braking force hits their assumed eccentric strength cap (1.4 × F0). In heavy squats that is about 2.5 kN of strap force: roughly 88 % of the slip-clutch torque at the top of a 0.5 m stroke (r 22 mm, 55 of 63 N·m). The boost doesn't raise the clutch load directly. The motor acts on the shaft side, and the clutch only carries what the user pulls. It just makes the user pull harder to stop the flywheel.
+
+**Let-go (model, squat B+D, k 1.4):**
+
+| Case | Flywheel energy when the handle reaches the top |
+|---|---|
+| Let go at the turnaround, passive or boosted | 560 J (no boost starts, because the user never braked) |
+| Let go mid-braking, passive | 297 J |
+| Let go mid-braking, boosted, no let-go response | 348 J |
+| Let go mid-braking, boosted, **motor brakes on detection** (strap torque below 60 N for 40 ms) | **252 J**, less than passive |
+
+- The motor kept pushing for about 55 ms after the let-go before the detector fired.
+- Whatever energy is left is what the slip clutch and the handle bumper absorb, as in a passive rep.
+
+**Open:**
+- Calibrate the user model and the current noise on the real machine.
+- Confirm the M8325s rotor inertia.
+- Check that the ODrive keeps its multi-turn count through an idle (on power-up the anchor is re-learned on the first rep anyway).
+- Decide whether the app shows k or a target eccentric force.
+
+![rep 2](plots/motor_boost_rep2.png)
+
 ## Checks
 
 | Check | Value |
@@ -172,6 +233,7 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 | `BOM.md`, `BOM.csv` | Bill of materials |
 | `ASSEMBLY.md` | Ordering, assembly, calibration, commissioning |
 | `sizing_output.txt`, `sizing_results.json` | All the numbers above |
+| `motor_boost_output.txt`, `motor_boost.json`, `plots/motor_boost_*.png` | Section 8: phase detection, boost and let-go simulation (`source/motor_boost.py`) |
 | `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
 | `renders/` | 6 images |
 | `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 render.py && python3 drawings.py && python3 bom.py` |

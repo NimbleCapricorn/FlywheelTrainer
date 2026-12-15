@@ -1,0 +1,44 @@
+=== Motor eccentric boost on the yo-yo: phase detection and boost law (model) ===
+motor stage 22T:72T (G 3.27), max shaft torque 21.6 N m, power cap 1000 W, added strap force cap 900 N
+sensing: 16384-count motor encoder, current noise 0.5 A rms, inertia known to +5 % (spin-up identification)
+
+1. Turnaround detection (squat-like pull, F0 1800 N, ROM 0.5 m, discs B+D)
+  rep 1 (anchor unknown): detected by torque flip, 62 ms after the true turnaround; learned anchor off by 1.2 mm of strap
+  rep 2 (opposite spin, anchor predicted): detected by encoder prediction, 2 ms after the true turnaround; fault: None
+  torque-flip detector, 40 noisy runs: delay 59 ms median, 63 ms worst; anchor error 1.1 mm median, 1.3 mm worst; missed 0
+  clutch-slip check (anchor 50 mm away from the learned one): encoder prediction; fault raised: True; boost energy added 0 J
+    (the prediction fires at the OLD anchor, but the boost waits for the user to brake; the measured flip lands 50 mm away, so the boost is blocked for that rep and the anchor is re-learned)
+
+2. Energy-target boost, k = ecc/con energy target. User brakes over the last 2/3 of the stroke, eccentric strength cap 1.4 x F0
+  exercise               discs         k con mean F ecc work/con ecc peak F  motor J P peak W  v at top
+  row                    C           1.0        472         1.00        679        0        0    0.16 m/s   (passive)
+  row                    C           1.2        472         1.22       1120       62      995    0.16 m/s
+  row                    C           1.4        472         1.43       1120      123      995    0.18 m/s
+  row                    C           1.6        472         1.64       1120      181      995    0.30 m/s
+  RDL/deadlift           B+D         1.0        998         1.00       1467        0        0    0.15 m/s   (passive)
+  RDL/deadlift           B+D         1.2        998         1.22       2240      120      993    0.15 m/s
+  RDL/deadlift           B+D         1.4        998         1.35       2240      190      993    0.16 m/s
+  RDL/deadlift           B+D         1.6        998         1.35       2240      190      993    0.16 m/s
+  squat                  B+D         1.0       1121         1.00       1652        0        0    0.16 m/s   (passive)
+  squat                  B+D         1.2       1121         1.22       2520      122      993    0.16 m/s
+  squat                  B+D         1.4       1121         1.31       2520      172      993    0.16 m/s
+  squat                  B+D         1.6       1121         1.31       2520      172      993    0.16 m/s
+  squat heavy            A+B+C+D+E   1.0       1322         1.00       1954        0        0    0.11 m/s   (passive)
+  squat heavy            A+B+C+D+E   1.2       1322         1.21       2520      143      841    0.12 m/s
+  squat heavy            A+B+C+D+E   1.4       1322         1.28       2520      183      841    0.13 m/s
+  squat heavy            A+B+C+D+E   1.6       1322         1.28       2520      183      841    0.13 m/s
+  split squat            B+C         1.0        697         1.00       1016        0        0    0.16 m/s   (passive)
+  split squat            B+C         1.2        697         1.22       1540       69      992    0.17 m/s
+  split squat            B+C         1.4        697         1.44       1540      138      992    0.19 m/s
+  split squat            B+C         1.6        697         1.49       1540      154      992    0.20 m/s
+  notes: passive ratio < 1 is losses-free bookkeeping of the user model (the user keeps 60 N on the strap); ecc work/con above 1 is true energetic eccentric overload, which a passive flywheel cannot give
+
+3. Let-go (squat, B+D, k 1.4, anchor already learned)
+  at turnaround, passive              : handle reaches the top at  1.5 m/s, flywheel energy there  560 J, motor work    +0 J
+  at turnaround, boost                : handle reaches the top at  1.5 m/s, flywheel energy there  560 J, motor work    +0 J
+  mid-braking (x 0.18 m), passive     : handle reaches the top at  1.1 m/s, flywheel energy there  297 J, motor work    +0 J
+  mid-braking, boost, no let-go brake : handle reaches the top at  1.2 m/s, flywheel energy there  348 J, motor work  +174 J
+  mid-braking, boost + let-go brake   : handle reaches the top at  1.1 m/s, flywheel energy there  252 J, motor work   +78 J
+  -> no boost starts until the user is braking (gate), so a let-go at the turnaround gets none; the energy added is capped at (k-1) x the
+     concentric work; a let-go during the boost is detected (strap force collapses) and the motor brakes the flywheel instead.
+     Whatever is left is what the slip clutch and handle bumper see, as in a passive rep.
