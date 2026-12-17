@@ -1,4 +1,4 @@
-"""Yo-yo (isoinertial) flywheel module, motor-ready. Fabrication release (2026-12-14).
+"""Yo-yo (isoinertial) flywheel module, motor-ready. Fabrication release rev B (2026-12-17: cost-down of the turned parts).
 Single source: every made part is defined ONCE here, as a FLAT part (laser/waterjet profile + holes + post-ops) or a
 TURNED part (axial profile + bores + features). The 3D model, the DXF cut files, the drawings (drawings.py) and the
 BOM (bom.py) are all generated from these definitions.
@@ -27,6 +27,8 @@ CAT = dict(
     PLUNGER=dict(name="GN 617.1-8-AK (indexing plunger, rest position)", d1=8.0, thread="M16x1.5", l3=26.0, l2=7.0),
     BALLPIN=dict(name="GN 113.2-10-45 class ball-lock pin with lanyard", d1=10.0, grip=45.0),
     STRAP=dict(name="Dyneema webbing 20 mm, 1.1 mm, 1280 daN", w=20.0, t=1.1, brk=12.8e3),
+    CIRCLIP=dict(name="DIN 471 25 x 1.2 (A25)", groove_d=23.9, groove_w=1.3, s=1.22, src="kugellager-express A25 page"),
+    BAR=dict(name="42CrMo4+QT bright bar D25 h9 (cold drawn/peeled)", d=25.0, tol="h9 (0/-0.052)"),
 )
 U, KM, BV, BU = CAT["UCF205"], CAT["KM5"], CAT["BELLEVILLE"], CAT["BUSH"]
 
@@ -68,7 +70,7 @@ x_hub0 = XO_out - U["A"] - P["hub_gap"]
 x_hub1 = x_hub0 - P["hub_flange_t"]
 x_sp1 = x_hub1 - P["spigot_len"]
 x_sh_o = x_hub0 - 30.0                                   # shaft end inside the hub (hub seat 30 mm)
-x_pul0 = XI_out + U["A"] + 8.0; x_pul1 = x_pul0 + 40.0   # motor pulley seat (keyed), for a 30 mm belt pulley
+x_pul0 = XI_out + U["A"] + 8.0; x_pul1 = x_pul0 + 40.0   # motor pulley seat (plain: taper-lock pulley), 30 mm belt
 x_sh_i = x_pul1 + 2.0
 x_th0, x_th1 = float(math.floor(x_bs1 - 4.0)), float(math.ceil(x_nut1 + 3.0))                # M25x1.5 thread (nut adjustable +-3)
 
@@ -209,38 +211,48 @@ add("UCF205 flange unit inboard", ucf(XI_out, +1), DARK, "bearing")
 d25 = P["shaft_d"]
 # ---- shaft: datum = outboard end, segments toward +X (inboard)
 L_hub = 30.0
-seg = [(L_hub, d25, "k6", "hub seat, keyway 8 P9 x 4.0 x 25, centre M10 x 22 deep"),
-       (x_sh0 - (x_sh_o + L_hub), d25, "h7", "outboard UC205 seat (set screws, spot-face 2 x 90 deg)"),
-       (P["shoulder_l"], P["shoulder_d"], "-0.1", "shoulder, fixed flange bears on its inboard face"),
-       (x_th0 - x_fix0, d25, "h6", "fixed flange (key 8x7x10), reel bushes (run surface Ra 0.4, 20 HRC min), pressure plate (sliding key 8x7x20)"),
+# rev B: one plain D25 h9 bar, no turned-down diameters. The old D30 shoulder is a DIN 471 circlip; no pulley keyway
+# (the later 72T pulley sits on a taper-lock bush). Machining left: cut, face, 1 thread, 1 groove, 3 keyways, centre tap.
+CC = CAT["CIRCLIP"]
+x_gr1 = x_fix0; x_gr0 = x_gr1 - CC["groove_w"]                    # circlip groove: the fixed flange bears on the ring
+seg = [(L_hub, d25, "h9", "hub seat (hub bored to suit), keyway 8 P9 x 4.0 x 25, centre M10 x 22 deep"),
+       (x_gr0 - (x_sh_o + L_hub), d25, "h9", "outboard UC205 seat (set screws, spot-face 2 x 90 deg)"),
+       (CC["groove_w"], CC["groove_d"], "groove", "DIN 471 groove for A25 circlip, d 23.9 0/-0.21 x 1.3 H13, sharp inner corner R0.1 max"),
+       (x_th0 - x_gr1, d25, "h9", "fixed flange (key 8x7x10), reel bushes, pressure plate (sliding key 8x7x20)"),
        (x_th1 - x_th0, d25, "M25x1.5", "thread for KM 5, MB 5 tab slot 5 wide, M = 23"),
-       (x_pul0 - x_th1, d25, "h7", "inboard UC205 seat (set screws)"),
-       (x_sh_i - x_pul0, d25, "h6", "pulley seat for the later motor stage, keyway 8 P9 x 4.0 x 36")]
+       (x_pul0 - x_th1, d25, "h9", "inboard UC205 seat (set screws)"),
+       (x_sh_i - x_pul0, d25, "h9", "plain pulley seat for the later motor stage (taper-lock bush, no keyway)")]
 kw = [keyway_cut(x_sh_o + 3, x_sh_o + 28, d25, 4.0),
       keyway_cut(x_fix0 + 0.5, x_fix0 + 10.5, d25, 4.0),
       keyway_cut(x_rf_i + 1.0, x_th1, d25, 4.0),                     # pressure plate (sliding) + MB 5 tab slot
-      keyway_cut(x_pul0 + 2, x_pul0 + 38, d25, 4.0),
       cylX(8.5, x_sh_o - 1, x_sh_o + 22, YS, ZS)]                    # M10 tap drill at the end
 turned("shaft", seg, [], [
-    "Material 42CrMo4+QT (1.7225), Rm 900-1100. From D35 bar. Total length %.1f." % (x_sh_i - x_sh_o),
-    "Keyways DIN 6885 8 P9, depth 4.0 (t1). Chamfers 1 x 45 deg on all shoulders and ends, R0.4 undercuts.",
-    "Runout of all seats to A-B (bearing seats) <= 0.02. Ra 0.8 on seats, Ra 0.4 under the bushes.",
+    "Stock: 42CrMo4+QT bright bar D25 h9 (cold drawn or peeled), 28-34 HRC, EN 10204 3.1. Saw to %.1f, face both ends." % (x_sh_i - x_sh_o),
+    "No turned-down diameters: the bar's own h9 surface is every seat. Straightness <= 0.05 over the length.",
+    "Lathe: M25x1.5 thread (single point or die, 6g) and the DIN 471 groove. Mill: 3 keyways DIN 6885 8 P9 x 4.0. Tap M10 x 22 centre.",
     "MB 5 tab: the pressure-plate keyway runs on through the thread (5 mm tab sits in the 8 mm slot).",
+    "Do not substitute C45 or mild steel: the groove and thread are notches in rotating bending (sizing 11).",
 ], "42CrMo4+QT", 1, x_sh_o, +1, extra_cuts=kw)
+add("circlip DIN 471 A25", tube(31.0, CC["groove_d"], (x_gr0 + 0.04, YS, ZS), (x_gr0 + 0.04 + CC["s"], YS, ZS)), BLACK, "slip")
 
 # ---- fixed friction flange (outboard of the reel) and pressure plate (inboard)
-turned("fixed_friction_flange", [(P["fixed_flange_t"], P["fixed_flange_d"], "", "facing bonded to the inboard face")],
-       [(0, P["fixed_flange_t"], d25, "H7")],
-       ["S355J2 or C45. Bore 25 H7 + keyway 8 JS9. Faces parallel 0.02; inboard face flat 0.02, Ra 3.2 for bonding.",
-        "Bond one 3 mm friction annulus D84/D44 to the inboard face (epoxy rated >= 150 deg C), or rivet 6 x M3 countersunk."],
-       "S355J2", 1, x_fix0, +1, group="slip",
-       extra_cuts=[box(x_fix0 - 1, x_fix0 + 11, YS - 4, YS + 4, ZS + d25/2 - 0.1, ZS + d25/2 + 3.3)])
-turned("pressure_plate", [(P["pressure_plate_t"], P["fixed_flange_d"], "", "facing bonded to the outboard face")],
-       [(0, P["pressure_plate_t"], d25, "F7")],
-       ["S355J2 or C45. Bore 25 F7 (slides) + keyway 8 D10 (sliding key). Outboard face flat 0.02, Ra 3.2 for bonding.",
-        "Inboard face: Belleville seat, Ra 1.6, flat 0.05."],
-       "S355J2", 1, x_rf_i + P["facing_t"], +1, group="slip",
-       extra_cuts=[box(x_rf_i + 2, x_pp1 + 1, YS - 4, YS + 4, ZS + d25/2 - 0.1, ZS + d25/2 + 3.3)])
+# rev B: laser-cut plates instead of turned parts. Bore laser-cut undersize and reamed; key notch laser-cut.
+def slip_plate(name, x0, tk, ream, notch_w, face_note, extra_note):
+    holes = []
+    notch = [("keyhole", 0.0, 0.0, 12.0, notch_w, d25/2 + 3.3)]       # ONE contour: D24 bore (reamed to 25 after) + key notch, t2 = 3.3
+    flat(name, ("circle", P["fixed_flange_d"]/2), tk, "S355J2", 1, ((x0, YS, ZS), (0, 1, 0), (0, 0, 1), (1, 0, 0)),
+         holes, cutouts=notch, colour=STEEL, group="slip", make3d=False,
+         notes=f"Laser cut from {tk:.0f} mm S355J2 (cold-levelled sheet); the bore is cut D24.0 with the key notch as one contour. Post-ops: ream the bore to 25 {ream}, "
+               f"break the bore edge 0.3 max (it bears on the circlip/springs). {face_note} {extra_note}")
+    s3 = cylX(P["fixed_flange_d"], x0, x0 + tk, YS, ZS).cut(cylX(d25, x0 - 1, x0 + tk + 1, YS, ZS))
+    s3 = s3.cut(box(x0 - 1, x0 + tk + 1, YS - notch_w/2, YS + notch_w/2, ZS + 11.0, ZS + d25/2 + 3.3))
+    add(name, s3, STEEL, "slip")
+slip_plate("fixed_friction_flange", x_fix0, P["fixed_flange_t"], "H7", 8.0,
+           "Friction face (inboard): flat 0.05; if the cut plate is worse, skim it (one facing pass).",
+           "Key 8x7x10 bonded in with Loctite 638 (the laser notch is looser than JS9). Bond a 3 mm friction annulus D84/D44 to the inboard face.")
+slip_plate("pressure_plate", x_rf_i + P["facing_t"], P["pressure_plate_t"], "F7", 8.2,
+           "Friction face (outboard): flat 0.05, skim if needed. Inboard face is the Belleville seat.",
+           "Notch 8.2 wide so the plate slides on the 8x7x20 key. Bond a 3 mm friction annulus D84/D44 to the outboard face.")
 add("friction facing outboard (3 mm, D84/D44)", tube(P["fixed_flange_d"], P["facing_id"], (x_rf_o - P["facing_t"], YS, ZS), (x_rf_o, YS, ZS)), FRIC, "slip")
 add("friction facing inboard", tube(P["fixed_flange_d"], P["facing_id"], (x_rf_i, YS, ZS), (x_rf_i + P["facing_t"], YS, ZS)), FRIC, "slip")
 
@@ -282,8 +294,9 @@ for k in range(4):
 hub_cuts.append(box(x_hub0 - 25, x_hub0 + 0.1, YS - 4, YS + 4, ZS + d25/2 - 0.1, ZS + d25/2 + 3.3))   # keyway 8 JS9
 turned("disc_hub", [(hb_, P["hub_flange_d"], "", "flange: 2 drive-pin holes, 4 radial lock holes"),
                     (sp, P["spigot_d"], "h8", "disc spigot")],
-       [(0, 30.0, d25, "H7"), (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
-       ["S355J2, D125 bar. Bore 25 H7 x 30 + keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt.",
+       [(0, 30.0, d25, "fit"), (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
+       ["S355J2, D125 bar. Bore 25 x 30 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
+        " Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt.",
         "2 x D10 H7 x 14 deep on PCD 80 for ISO 8734 10 x 50 m6 drive pins (protrude 36).",
         "4 x D8.5 radial x 13 deep in the flange rim, 7 mm from the inner face, at 90 deg (shaft lock).",
         "Ball-lock cross hole D10 H11 through the spigot, 7 mm from its end. Spigot D40 h8, Ra 1.6.",
@@ -427,6 +440,8 @@ def write_dxf(name, d, path):
     for c in d["cutouts"]:
         if c[0] == "rect":
             _, u0, u1, v0, v1 = c; msp.add_lwpolyline([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], close=True)
+        elif c[0] == "keyhole":
+            msp.add_lwpolyline(_ds.keyhole_pts(*c[1:]), close=True)
         else:
             msp.add_circle((c[1], c[2]), c[3])
     for (hu, hv, hd, lab) in d["holes"]:

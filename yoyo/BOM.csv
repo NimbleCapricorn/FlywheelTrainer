@@ -6,7 +6,8 @@ Bought,Slip pack,Locknut,"SKF KM 5 (M25 x 1.5, 38 x 7)",1,,
 Bought,Slip pack,Tab washer,SKF MB 5,2,,single use: 1 + 1 spare
 Bought,Slip pack,Friction lining,"Moulded or woven non-asbestos lining sheet, 3 mm, cut to 2 annuli D84 / D44",2,,mu 0.35-0.45 typical (supplier value); calibrated anyway
 Bought,Slip pack,Adhesive,Structural epoxy rated >= 150 C (or 6 x M3 countersunk rivets per facing),1,,
-Bought,Keys and pins,Parallel key,DIN 6885 A 8 x 7 x 10,1,,fixed flange
+Bought,Slip pack,Circlip,"DIN 471 A25 (25 x 1.2), spring steel",2,,rev B: replaces the shaft shoulder behind the fixed flange; 1 + 1 spare
+Bought,Keys and pins,Parallel key,DIN 6885 A 8 x 7 x 10,1,,"fixed flange, bonded with Loctite 638 (laser-cut notch)"
 Bought,Keys and pins,Parallel key,DIN 6885 A 8 x 7 x 20,1,,"pressure plate, sliding: hand-fit to slide freely"
 Bought,Keys and pins,Parallel key,DIN 6885 A 8 x 7 x 25,1,,disc hub
 Bought,Keys and pins,Dowel pin,ISO 8734 6 x 32 m6 (hardened),1,,strap anchor
@@ -27,13 +28,15 @@ Bought,Strap,Dyneema webbing,"20 mm, 1.1 mm, 1280 daN (extremtextil 20 mm Dyneem
 Bought,Strap,Sewing,"box-X bar-tacks by a rigger/sailmaker: anchor loop (6 mm dowel), handle loop, daisy chain 10 x 50 mm",1,,"proof-load 5.4 kN, see ASSEMBLY"
 Bought,Strap,Carabiner,"steel, screw-lock, EN 362, >= 22 kN",1,,daisy chain to handle
 Bought,Strap,Handle bumper,rubber ball / buffer D60 with 20 mm slot,1,,stops the handle at the roller
-Bought,Chemicals,Threadlocker,"Loctite 243 (screws), Loctite 638 (dowel)",1,,
+Bought,Chemicals,Threadlocker,"Loctite 243 (screws), Loctite 638 (dowel, fixed-flange key)",1,,
 Bought,Tools,Hook spanner,HN 5 (for KM 5),1,,
 Laser/waterjet,,side_plate_outboard,"EN AW-6082-T651, t 12; dxf/side_plate_outboard_t12_6082.dxf; 14 post-op holes",1,1.98,Waterjet/laser. Faces as rolled. Edge holes and tapped face holes are post-ops (drill/tap).
 Laser/waterjet,,side_plate_inboard,"EN AW-6082-T651, t 12; dxf/side_plate_inboard_t12_6082.dxf; 6 post-op holes",1,3.32,Waterjet/laser. Faces as rolled. Edge holes and tapped face holes are post-ops (drill/tap).
 Laser/waterjet,,spine_plate,"EN AW-6082-T651, t 20; dxf/spine_plate_t20_6082.dxf",1,7.85,"Waterjet/laser, all holes through. 20 mm (not 12): it carries the strap's twist to the rack bracket, see sizing 10."
 Laser/waterjet,,bottom_plate,"EN AW-6082-T651, t 12; dxf/bottom_plate_t12_6082.dxf; 8 post-op holes",1,0.53,"Strap slot 32 x 72, edges broken R1 (strap must not touch: check after assembly)."
 Laser/waterjet,,top_tie,"EN AW-6082-T6 bar 20 x 20, t 20; dxf/top_tie_t20_6082.dxf; 2 post-op holes",1,0.10,"Saw-cut bar, both ends faced square, M8 x 18 tapped in each end. Top face carries 2 x M5 (top cover). Drill/tap 2 x M5 x 10 in the top face at 30 % and 70 % of the length."
+Laser/waterjet,,fixed_friction_flange,"S355J2, t 10; dxf/fixed_friction_flange_t10_S355J2.dxf",1,0.39,"Laser cut from 10 mm S355J2 (cold-levelled sheet); the bore is cut D24.0 with the key notch as one contour. Post-ops: ream the bore to 25 H7, break the bore edge 0.3 max (it bears on the circlip/springs). Friction face (inboard): flat 0.05; if the cut plate is worse, skim it (one facing pass). Key 8x7x10 bonded in with Loctite 638 (the laser notch is looser than JS9). Bond a 3 mm friction annulus D84/D44 to the inboard face."
+Laser/waterjet,,pressure_plate,"S355J2, t 8; dxf/pressure_plate_t8_S355J2.dxf",1,0.32,"Laser cut from 8 mm S355J2 (cold-levelled sheet); the bore is cut D24.0 with the key notch as one contour. Post-ops: ream the bore to 25 F7, break the bore edge 0.3 max (it bears on the circlip/springs). Friction face (outboard): flat 0.05, skim if needed. Inboard face is the Belleville seat. Notch 8.2 wide so the plate slides on the 8x7x20 key. Bond a 3 mm friction annulus D84/D44 to the outboard face."
 Laser/waterjet,,disc_D,"S235JR, t 10; dxf/disc_D_t10_S235JR.dxf",1,9.75,"Laser cut, deburr bore and holes. Mark 'D' and mass. Balance: none needed (G6.3 ok)."
 Laser/waterjet,,disc_E,"S235JR, t 10; dxf/disc_E_t10_S235JR.dxf",1,9.75,"Laser cut, deburr bore and holes. Mark 'E' and mass. Balance: none needed (G6.3 ok)."
 Laser/waterjet,,disc_B,"S235JR, t 5; dxf/disc_B_t5_S235JR.dxf",1,2.72,"Laser cut, deburr bore and holes. Mark 'B' and mass. Balance: none needed (G6.3 ok)."
@@ -48,9 +51,7 @@ Laser/waterjet,,guard_drum_strip,"DC01 1.5 mm perforated Rv 5-8 (or plain), t 1.
 Laser/waterjet,,guard_lid,"DC01 2 mm (or 4 mm polycarbonate), t 2; dxf/guard_lid_t2_DC01.dxf",1,2.63,Three captive knobs into rivet nuts on the drum tabs.
 Laser/waterjet,,front_cover,"DC01 1.5 mm, t 1.5; dxf/front_cover_t1.5_DC01.dxf",1,0.42,Closes the reel from the user side.
 Laser/waterjet,,top_cover,"DC01 1.5 mm, t 1.5; dxf/top_cover_t1.5_DC01.dxf",1,0.25,Remove to reach the KM 5 nut with an HN 5 hook spanner.
-CNC turned,,shaft,42CrMo4+QT; parts/shaft.step + drawing,1,0.96,"Material 42CrMo4+QT (1.7225), Rm 900-1100. From D35 bar. Total length 255.5."
-CNC turned,,fixed_friction_flange,S355J2; parts/fixed_friction_flange.step + drawing,1,0.39,"S355J2 or C45. Bore 25 H7 + keyway 8 JS9. Faces parallel 0.02; inboard face flat 0.02, Ra 3.2 for bonding."
-CNC turned,,pressure_plate,S355J2; parts/pressure_plate.step + drawing,1,0.32,"S355J2 or C45. Bore 25 F7 (slides) + keyway 8 D10 (sliding key). Outboard face flat 0.02, Ra 3.2 for bonding."
+CNC turned,,shaft,42CrMo4+QT; parts/shaft.step + drawing,1,0.96,"Stock: 42CrMo4+QT bright bar D25 h9 (cold drawn or peeled), 28-34 HRC, EN 10204 3.1. Saw to 255.5, face both ends."
 CNC turned,,strap_reel,C45; parts/strap_reel.step + drawing,1,0.43,"C45 or 42CrMo4, D90 bar. Bore 28 H7 for 2 x PCM 252815 E pressed flush from each side."
-CNC turned,,disc_hub,S355J2; parts/disc_hub.step + drawing,1,2.86,"S355J2, D125 bar. Bore 25 H7 x 30 + keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt."
+CNC turned,,disc_hub,S355J2; parts/disc_hub.step + drawing,1,2.86,"S355J2, D125 bar. Bore 25 x 30 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052). Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt."
 CNC turned,,strap_roller,EN AW-6082-T6; parts/strap_roller.step + drawing,2,,"6082-T6 or S355, D90 bar. Bore 47 N7 for 2 x 6204-2RS pressed (+ 0.5 mm centre spacer ring, as the sheave)."

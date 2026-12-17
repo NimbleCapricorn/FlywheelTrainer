@@ -103,4 +103,4 @@ A3 = actors_for(items_p)
 shot("05_platform_lowest_stop.png", A3, (XR - 1700, YS - 1900, 900), (XR, YS - 300, 250), zoom=1.15, ghost=("retrofit", "guard", "guard_lid"),
      title=f"Squats / deadlifts: module at its lowest stop (guard 200 mm off the floor), strap to the platform carriage")
 shot("06_retrofit.png", A1, (XR + 900, YS - 1300, 700), (XR + 80, YS, 80), zoom=1.7, hide=("rack",), ghost=("guard", "guard_lid"),
-     title="Motor-ready: keyed pulley seat + 4 x M8 bracket holes now; 22T:72T 8M stage + M8325s bolt on later")
+     title="Motor-ready: plain pulley seat (taper-lock pulley) + 4 x M8 bracket holes now; 22T:72T 8M stage + M8325s bolt on later")
