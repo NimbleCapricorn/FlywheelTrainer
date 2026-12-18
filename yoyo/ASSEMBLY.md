@@ -1,4 +1,4 @@
-# Yo-yo module: ordering, assembly and commissioning (rev A, 2026-12-14)
+# Yo-yo module: ordering, assembly and commissioning (rev B, 2026-12-17)
 
 The quantities are per machine. The part names match `BOM.md`, the DXF files in `dxf/`, the STEP files in `parts/` and the sheets in `drawings/yoyo_drawings.pdf`.
 
@@ -10,12 +10,20 @@ The quantities are per machine. The part names match `BOM.md`, the DXF files in 
 | **MB 5 tab slot** | The shaft keyway also takes the MB 5 tab (5 mm tab in the 8 mm slot; M = 23 is unchecked) | Check against the SKF MB 5 table before the shaft goes out for machining |
 | **GN 617.1-8 pin projection** | The bracket assumes the pin reaches about 11 mm below the bracket. The datasheet's l2 = 7 may be the projection | If the pin is short, shim the bracket down, up to 4 mm (the hub flange clears it by 2 mm) |
 | **Rack bracket** | The module uses the drive's bracket and its 4 × M10 pattern (x ±28, z 10 / −165) | Build the bracket from `trainer-drivetrain` first, or order it with these parts |
+| **Shaft bar (rev B)** | The shaft is plain Ø25 h9 bar: the bearings' set-screw inserts and the circlip seat on it as-is | Order 42CrMo4+QT bright bar with a 3.1 certificate (28–34 HRC). Not C45 or mild steel (sizing 11). Check that your UCF205 maker accepts h9 |
 | **Plate material at the service** | Waterjet cuts 12–20 mm 6082 cleanly. Laser cutting is fine for the steel parts | Order the aluminium plates by waterjet and the steel parts by laser |
 
 ## 1. What to send to whom
 
 - **Waterjet / laser service:** every file in `dxf/` (1:1, mm, datum at the lower-left corner). The material and thickness are in each file name. Ask the service to **tap the face holes marked "M6 tapped"** if they offer it. The edge holes (E-numbers on the sheets) are post-ops; most services don't do them.
-- **CNC turning service:** `parts/shaft.step`, `strap_reel.step`, `fixed_friction_flange.step`, `pressure_plate.step`, `disc_hub.step` and `strap_roller.step` (qty 2), plus the matching sheets of `drawings/yoyo_drawings.pdf`. The tolerances and fits are on the sheets. Everything else is ISO 2768-mK.
+- **Laser service (rev B additions):** `fixed_friction_flange_t10_S355J2.dxf` and `pressure_plate_t8_S355J2.dxf` go with the other steel parts. The bore and key notch are one contour.
+- **Lathe/mill (CNC service or a local turner):** `parts/shaft.step`, `strap_reel.step`, `disc_hub.step` and `strap_roller.step` (qty 2), plus the matching sheets of `drawings/yoyo_drawings.pdf`.
+  - **Shaft:** send the shop the bar, or have it buy 42CrMo4+QT Ø25 h9. It only saws, threads, grooves and mills 3 keyways.
+  - **Hub:** ask for the bore to be **turned to suit your shaft bar** (send the bar or a measured diameter).
+  - **Same shop, two quick extra jobs:**
+    - Ream the two laser-cut plates: fixed flange 25 H7, pressure plate 25 F7.
+    - Skim their friction faces if they aren't flat to 0.05.
+  - Tolerances and fits are on the sheets. Everything else is ISO 2768-mK.
 - **Rigger or sailmaker:** 3 m of 20 mm Dyneema. Have them sew:
   - a 15 mm anchor loop at one end (it must pass the Ø6 dowel inside the 23 mm reel gap)
   - a handle loop at the other end
@@ -34,7 +42,7 @@ The quantities are per machine. The part names match `BOM.md`, the DXF files in 
 
 From the inboard end of the shaft:
 
-1. Fit the 8 × 7 × 10 key, then slide the fixed flange on, **facing toward the inboard end**, up to the Ø30 shoulder.
+1. Snap the **DIN 471 A25 circlip** into its groove from the outboard end (circlip pliers, sharp edge facing the fixed flange). Fit the 8 × 7 × 10 key with **Loctite 638** (the laser-cut notch is looser than a broached keyway). Slide the fixed flange on from the inboard end, **friction face toward the inboard end**, until it sits against the circlip.
 2. Slide the reel on (on its bushes).
 3. Fit the 8 × 7 × 20 sliding key. Slide the pressure plate on, facing the reel. It must slide freely on the key.
 4. Fit 3 disc springs **in series**, alternating the cone direction: )( then ). The first spring's outer edge sits on the pressure plate.

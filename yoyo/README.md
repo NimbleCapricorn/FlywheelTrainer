@@ -1,8 +1,8 @@
-# Yo-yo flywheel module, motor-ready (fabrication release, rev A)
+# Yo-yo flywheel module, motor-ready (fabrication release, rev B)
 
-This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheaply now and fit a motor to later. It runs alongside the motorized drum-direct drive; it doesn't replace it. **Rev A (2026-12-14) is the fabrication release for online waterjet/laser cutting and CNC turning.** Everything you send out is generated from `source/yoyo.py`:
+This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheaply now and fit a motor to later. It runs alongside the motorized drum-direct drive; it doesn't replace it. **Rev A (2026-12-14) was the fabrication release for online waterjet/laser cutting and CNC turning. Rev B (2026-12-17) cuts the turned parts from 5 kinds to 3 (plus the 2 strap rollers), see "Rev B: cheaper turned parts" below.** Everything you send out is generated from `source/yoyo.py`:
 
-- **`dxf/`**: 19 cut files, 1:1 mm, with material and thickness in the file name.
+- **`dxf/`**: 21 cut files, 1:1 mm, with material and thickness in the file name.
 - **`parts/`**: STEP files for every made part.
 - **`drawings/yoyo_drawings.pdf`**: 26 A3 sheets with fits, tolerances and the post-op holes.
 - **`BOM.md` / `BOM.csv`**: bought, laser/waterjet and turned parts, with part numbers.
@@ -24,15 +24,15 @@ The user pulls a strap that is wound on a reel. This spins the shaft and the dis
 |---|---|
 | Frame | Bolted 6082-T651, **no welding**: a 20 mm spine plate to the rack bracket, two 12 mm side plates, a 12 mm bottom plate between them (strap slot and hanger holes), a 20 × 20 top tie, and 1.5 mm steel front and top covers. The plates join with M6 screws into tapped edge holes |
 | Bearings | 2 × **UCF205** 4-bolt flange units (95 mm square, 70 mm bolt square, M10), bolted on the outer faces of the side plates. They are bolt-on, so bearing-block load cells can go in later (as on drum-direct) |
-| Shaft | Ø25 42CrMo4 QT. It has a Ø30 shoulder, an M25 × 1.5 thread for a KM5 nut, keyways, a disc hub at the outboard end and a **keyed pulley seat** at the inboard end |
+| Shaft | **Plain Ø25 h9 42CrMo4+QT bright bar** (rev B): no turned-down diameters. A DIN 471 circlip takes the place of the old Ø30 shoulder. It has an M25 × 1.5 thread for a KM5 nut, 3 keyways, a disc hub at the outboard end and a **plain pulley seat** at the inboard end (the later pulley goes on a taper-lock bush) |
 | Strap | 20 × 1.1 mm Dyneema webbing, 12.8 kN break, €4.90/m ([extremtextil](https://www.extremtextil.de/en/dyneema-webbing-100-dyneema-20mm.html)). The end is a sewn loop around a Ø6 dowel set into the reel core |
 | Strap reel | Ø34 core with Ø84 flanges. It holds 1.3 m of strap, and its outer layer reaches r 27.6 mm. It **rides on 2 × PCM 252815 E bushes**: it is not keyed to the shaft |
-| Slip pack | The reel is clamped between a keyed fixed flange and a keyed pressure plate. There is a 3 mm friction facing on each side. **3 × DIN 2093 50 × 25.4 × 2 springs in series** and a KM 5 nut set the clamp. This is a friction torque limiter, set to **63 N·m** and calibrated with a lever and a 21.4 kg weight |
+| Slip pack | The reel is clamped between a keyed fixed flange and a keyed pressure plate, both **laser-cut plates** in rev B (bore cut undersize and reamed, key notch cut by the laser). The fixed flange bears on the circlip. There is a 3 mm friction facing on each side. **3 × DIN 2093 50 × 25.4 × 2 springs in series** and a KM 5 nut set the clamp. This is a friction torque limiter, set to **63 N·m** and calibrated with a lever and a 21.4 kg weight |
 | Disc hub | A 28 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then a spacer ring and a cap go on, held by a **ball-lock pin** on a lanyard |
 | Discs | Five laser-cut steel discs, 28 kg in total (see the ladder below). DXF files are in `dxf/` |
 | Shaft lock | A GN 617.1-8 plunger in a waterjet-cut bracket over the hub flange. It drops into one of 4 radial holes so the shaft can't turn while you change discs |
 | Guards | A Ø450 guard (2 mm ring on the outboard plate, a rolled 1.5 mm perforated drum, and a lid on 3 knobs) around the discs. The reel is enclosed by the spine, the side plates, and the front and top covers. The strap leaves through a 32 × 72 slot in the bottom plate |
-| Motor-ready | The keyed pulley seat and 4 × Ø9 holes (M8) in the tall inboard side plate for a future motor bracket. The 22T:72T HTD 8M stage, bracket and M8325s are drawn **ghosted** |
+| Motor-ready | The plain pulley seat (taper-lock pulley) and 4 × Ø9 holes (M8) in the tall inboard side plate for a future motor bracket. The 22T:72T HTD 8M stage, bracket and M8325s are drawn **ghosted** |
 
 ![open](renders/02_iso_open.png)
 ![section](renders/03_section.png)
@@ -131,11 +131,109 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 
 ![retrofit](renders/06_retrofit.png)
 
+### 8. Eccentric boost: how the motor knows the phase (`motor_boost_output.txt`, from `source/motor_boost.py`)
+
+The person's choice (2026-12-15) is **one yo-yo plus a motor drive later**, not two yo-yos. This section is the control law for the motor once it is fitted to this module. It is a **model**: it uses the same uncalibrated user model as section 4, an assumed rotor inertia, and an assumed sensor noise.
+
+**The shaft never reverses inside a rep.**
+- At full payout the strap passes its anchor on the core, and the same rotation winds it back the other way. So the strap torque on the shaft flips sign, while the speed doesn't.
+- The next rep pulls the strap off the other way, so the spin direction alternates from rep to rep. It never changes within one rep.
+
+**The controller sees the phase from the motor's own signals, with no extra sensor:**
+
+  τ_user = I · α − τ_motor
+
+Here α comes from the encoder, τ_motor from the measured current, and I from a spin-up test at session start (±5 % is assumed). The user's torque along the spin is positive in the concentric and negative in the eccentric.
+
+| Step | What the controller does | Simulated result (encoder 14 bit, 0.5 A current noise) |
+|---|---|---|
+| First rep after power-up | Detects the turnaround when the estimated user torque flips sign. It learns the **anchor angle** by re-filtering the last 400 ms zero-phase and finding the middle of the torque step | Flip detected 59–63 ms after the true turnaround; anchor learned to **1.1–1.3 mm of strap** (40 noisy runs, none missed) |
+| Every later rep, either spin direction | The anchor is a fixed angle on the shaft (the reel is clamped to it), so the turnaround is **predicted from the encoder count** | Detected within 2 ms. Strap payout and radius r(φ) are now known all through the eccentric |
+| Cross-check | The measured flip must land within 30 mm of strap of the predicted anchor. If it doesn't, the clutch slipped: no boost that rep, and the anchor is re-learned | A 50 mm slip raised the fault; 0 J was added |
+
+**Boost law (energy target):**
+- After the turnaround, and **only once the user is braking the strap with more than 120 N**, the motor pushes the shaft along its spin.
+- It keeps pushing until it has added (k − 1) × the user's measured concentric work. k is the eccentric/concentric energy target set in the app.
+- Limits:
+  - motor torque (21.6 N·m at the shaft)
+  - 1 kW power (under the 1.2 kW PSU burst)
+  - 900 N of added strap force
+  - nothing in the last 25 % of the stroke
+
+| Lift (model) | Discs | k asked | Eccentric work ÷ concentric work | Motor energy | Limited by |
+|---|---|---|---|---|---|
+| Row, F0 800 N | C | 1.2 / 1.4 / 1.6 | 1.22 / 1.43 / 1.64 | 62–181 J | none |
+| Split squat, F0 1,100 N | B+C | 1.2 / 1.4 / 1.6 | 1.22 / 1.44 / 1.49 | 69–154 J | power, at 1.6 |
+| Squat, F0 1,800 N | B+D | 1.2 / 1.4 / 1.6 | 1.22 / 1.31 / 1.31 | 122–172 J | 1 kW power cap and the boost window |
+| Squat, all discs | A–E | 1.2 / 1.4 / 1.6 | 1.21 / 1.28 / 1.28 | 143–183 J | same |
+
+**What this buys, and its limits:**
+- A passive flywheel can only return the energy you put in. Whether users actually reach eccentric overload on one depends on technique: one study of flywheel squats in young soccer players found it mostly wasn't achieved ([Raya-González et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7277616/)). The boost makes eccentric work exceed concentric work by design.
+- With this motor stage and a 1 kW cap, heavy lower-body lifts get about **1.2–1.3×**. Rows and split squats get up to about 1.5–1.6×.
+- In the model the user's braking force hits their assumed eccentric strength cap (1.4 × F0). In heavy squats that is about 2.5 kN of strap force: roughly 88 % of the slip-clutch torque at the top of a 0.5 m stroke (r 22 mm, 55 of 63 N·m). The boost doesn't raise the clutch load directly. The motor acts on the shaft side, and the clutch only carries what the user pulls. It just makes the user pull harder to stop the flywheel.
+
+**Let-go (model, squat B+D, k 1.4):**
+
+| Case | Flywheel energy when the handle reaches the top |
+|---|---|
+| Let go at the turnaround, passive or boosted | 560 J (no boost starts, because the user never braked) |
+| Let go mid-braking, passive | 297 J |
+| Let go mid-braking, boosted, no let-go response | 348 J |
+| Let go mid-braking, boosted, **motor brakes on detection** (strap torque below 60 N for 40 ms) | **252 J**, less than passive |
+
+- The motor kept pushing for about 55 ms after the let-go before the detector fired.
+- Whatever energy is left is what the slip clutch and the handle bumper absorb, as in a passive rep.
+
+**Open:**
+- Calibrate the user model and the current noise on the real machine.
+- Confirm the M8325s rotor inertia.
+- Check that the ODrive keeps its multi-turn count through an idle (on power-up the anchor is re-learned on the first rep anyway).
+- Decide whether the app shows k or a target eccentric force.
+
+![rep 2](plots/motor_boost_rep2.png)
+
+## Rev B: cheaper turned parts (2026-12-17)
+
+The turned parts were 43 % of the cost. Rev B keeps the slip clutch and the yo-yo function as they were, and changes only how 3 parts are made:
+
+| Part | Rev A | Rev B | Likely cost (NL online, my estimate) |
+|---|---|---|---|
+| Shaft | Turned from Ø35 42CrMo4 bar: 5 diameters, a Ø30 shoulder, 4 keyways | **Ø25 h9 42CrMo4+QT bright bar**, sawn to 255.5. Lathe: 1 thread, 1 DIN 471 groove. Mill: 3 keyways. No pulley keyway | €180 → ~€90 |
+| Fixed flange | Turned, broached keyway | **Laser-cut 10 mm S355J2**: Ø24 bore + key notch as one contour, reamed 25 H7, face skimmed only if not flat; key bonded with Loctite 638 | €70 → ~€25 |
+| Pressure plate | Turned, broached keyway | **Laser-cut 8 mm S355J2**: same, reamed 25 F7, notch 8.2 wide so it slides | €80 → ~€25 |
+| Strap reel | Turned | unchanged (precision bush bore, 2 friction faces) | €100 |
+| Disc hub | Turned, bore 25 H7 | unchanged, but the bore is now **turned to suit the measured bar** (0.005–0.020 clearance) | €170 |
+
+**Saving:** about €200 on the turned parts at Dutch online rates, about €120 at Eastern European rates (COST.md). Bought parts gain 2 circlips (about €2).
+
+**What it costs in engineering terms:**
+- **The alloy steel stays.** Replacing the Ø30 shoulder with a circlip groove adds a sharp notch in rotating bending. With 42CrMo4+QT it keeps a fatigue SF of 2.3 at the boosted eccentric load. With C45 it would sit at 1.0 at the slip cap (sizing 11). So the saving comes from not turning the bar, not from cheaper steel.
+- **Looser keys.** A laser notch is less accurate than a broached JS9 keyway. The fixed flange's key is glued in. The pressure plate's key is meant to slide anyway.
+- **Flatness.** Laser-cut plate is only as flat as the sheet. The friction faces need 0.05 mm; skim them if a straightedge shows more. The slip torque is calibrated with the lever either way.
+- **h9 instead of k6/h6 seats.** The bearings' set-screw inserts and the bushes run on commercial bar. The hub is bored to match the bar, so the 28 kg discs don't sit on a loose fit.
+
+### Note: a welded hub instead of the turned hub (not adopted)
+
+A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com/en/hub/p-G1526015709)) plus a 25 mm bush ([€14.57](https://befr.rs-online.com/web/p/taper-lock-bushes/2383535)) could replace the turned hub. A laser-cut flange carrying the drive pins would be welded to it, and the Ø40 spigot would be cut from bright bar and bolted on. That would also drop the hub keyway. My estimate is ~€110 instead of ~€170.
+
+**Why it isn't in rev B:**
+- **It's a welded joint on a spinning part that carries 28 kg of discs.** A first-time weld can look fine and still have lack of fusion or porosity inside, and you can't inspect that at home. Weld shrinkage also pulls the flange out of square, so it needs a facing cut on a lathe after welding. That puts a machining step back in.
+- **The shaft-lock holes need redesigning** for a flat flange, and the taper bush's torque rating needs checking against about 85 N·m (63 slip + 22 motor). I didn't find the rating on the shop page.
+- **The saving is about €60**, smaller than for the shaft or plates.
+
+**If you want to try it later:**
+- Practise on scrap first.
+- Tack in 4 places, then weld short opposite segments and let it cool between them.
+- Have the result faced true on a lathe.
+- Spin it up empty and check runout before you load discs.
+- The safer route for the same saving is to have a local fabricator do the weld (typically a small job). Use your own new equipment on the guard and the platform, where a bad weld isn't dangerous.
+
 ## Checks
 
 | Check | Value |
 |---|---|
 | Shaft Ø25 at the 3.6 kN cap (reel 67.5/79.9 mm from the bearings) | Bending 86 MPa, torsion 21 MPa: fine for 42CrMo4 QT. **Marginal in fatigue for C45**, so don't substitute it |
+| Rev B shaft notches (sizing 11) | The circlip groove, the keyway end and the thread root all see fully reversed bending. 42CrMo4+QT keeps fatigue SF 2.3–3.0 at a 2.5 kN boosted eccentric and 1.6–2.1 at the slip cap. C45 would fall to 1.0 at the groove at the cap. Groove axial capacity is about 15 kN against the 3.5 kN clutch clamp |
 | UC205 insert (C 14 kN, C0 7.85 kN, [NTN](https://bearingfinder.ntnamericas.com/item/four-bolt-flange-unit-square-style/quare-flanged-unit-cast-housing-set-screw-ucf-type/ucf205)) | Static SF **4.0** at the cap. L10 ≈ 1.2 billion reps at 1.2 kN |
 | Disc overhang | Stack centre 57 mm outboard of the bearing: 28 kg gives 16 N·m |
 | Slip pack (sizing 9) | 63 N·m needs 2.2–3.3 kN of clamp for μ 0.45–0.30. The springs give 2.9 kN at 1.1 nut turns past contact and 3.5 kN at 1.4. Facing wear of 0.5 mm costs about 20 %, so re-check monthly |
@@ -159,6 +257,7 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 - **The user force model is uncalibrated** (see section 4). Measuring a few reps with a phone encoder app would pin it down.
 - **Frame:** hand checks pass (sizing 10). The rack bracket's 1.09 kN·m sideways moment is the drive's open FEA item, and it applies to both modules.
 - **M8325s rotor inertia** is still unknown (Q1).
+- **Rev B shaft on h9 bar:** check that the UCF205 maker accepts an h9 shaft for its set-screw insert (most commercial shafting is h9, but confirm), and that the circlip maker's ring rating covers 3.5 kN with margin. The hub bore is turned to suit the measured bar.
 
 ## Files
 
@@ -168,10 +267,11 @@ On a yo-yo, the strap must be fully unwound at the end of the concentric. If it 
 | `yoyo_with_rack_and_later_motor.step` | The above, plus the rack bracket and the later motor stage |
 | `parts/*.step` | Every made part |
 | `dxf/*.dxf` | Waterjet/laser cut files (1:1 mm, datum at the lower-left). Material and thickness are in the file name |
-| `drawings/yoyo_drawings.pdf` (+ PNG per sheet) | Assembly views, 6 turned-part sheets, 19 flat-part sheets |
+| `drawings/yoyo_drawings.pdf` (+ PNG per sheet) | Assembly views, 4 turned-part sheets, 21 flat-part sheets |
 | `BOM.md`, `BOM.csv` | Bill of materials |
 | `ASSEMBLY.md` | Ordering, assembly, calibration, commissioning |
 | `sizing_output.txt`, `sizing_results.json` | All the numbers above |
+| `motor_boost_output.txt`, `motor_boost.json`, `plots/motor_boost_*.png` | Section 8: phase detection, boost and let-go simulation (`source/motor_boost.py`) |
 | `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
 | `renders/` | 6 images |
 | `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 render.py && python3 drawings.py && python3 bom.py` |

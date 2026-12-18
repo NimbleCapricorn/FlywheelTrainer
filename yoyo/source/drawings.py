@@ -12,7 +12,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 
 OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
 os.makedirs(OUT, exist_ok=True)
-REV = "A (2026-12-14)"
+REV = "B (2026-12-17)"
 GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
 
 def sheet(title, material, qty, notes):
@@ -24,8 +24,10 @@ def sheet(title, material, qty, notes):
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {REV}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     y = 0.64
+    import textwrap
     for n in list(notes) + [GEN]:
-        tb.text(0.01, y, "- " + n, fontsize=8, transform=tb.transAxes); y -= 0.052
+        for k, ln in enumerate(textwrap.wrap(n, 210) or [""]):
+            tb.text(0.01, y, ("- " if k == 0 else "  ") + ln, fontsize=8, transform=tb.transAxes); y -= 0.052
     return fig, ax
 
 def hdim(ax, x0, x1, y, txt, off=0):
@@ -89,6 +91,11 @@ def flat_sheet(name, d):
         if c[0] == "rect":
             _, a0, a1, b0, b1 = c; ax.add_patch(Rectangle((a0, b0), a1 - a0, b1 - b0, fill=True, fc="white", ec="k", lw=0.9))
             ax.text((a0 + a1)/2, (b0 + b1)/2, f"slot {a1 - a0:g} x {b1 - b0:g}", ha="center", va="center", fontsize=7)
+        elif c[0] == "keyhole":
+            import drawings_shift as _ds
+            ax.add_patch(Polygon(_ds.keyhole_pts(*c[1:]), closed=True, fill=True, fc="white", ec="k", lw=0.9))
+            ax.text(c[1], c[2], f"Ø{2*c[3]:g} cut,\nream Ø25", ha="center", va="center", fontsize=6.5)
+            ax.text(c[1] + c[4]/2 + 2, c[2] + c[5] - 1, f"notch {c[4]:g} wide,\ntop {c[5]:g} from centre", fontsize=6.5)
         else:
             ax.add_patch(Circle((c[1], c[2]), c[3], fill=True, fc="white", ec="k", lw=0.9))
             ax.text(c[1], c[2], f"Ø{2*c[3]:g}", ha="center", va="center", fontsize=7.5)
@@ -115,7 +122,7 @@ def flat_sheet(name, d):
 x0 = Y.x_sh_o
 Y.TURNED["shaft"]["marks"] = [(3, 28, "key 8P9 x 4.0"), (Y.x_fix0 + 0.5 - x0, Y.x_fix0 + 10.5 - x0, "key 8P9"),
                               (Y.x_rf_i + 1 - x0, Y.x_th1 - x0, "keyway 8 N9 x 4.0 (sliding key + MB tab)"),
-                              (Y.x_pul0 + 2 - x0, Y.x_pul0 + 38 - x0, "key 8P9 x 4.0")]
+                              (Y.x_gr0 - x0, Y.x_gr1 - x0, "DIN 471 groove")]
 Y.TURNED["shaft"]["mark_r"] = 12.5
 
 def assembly_sheet(pdf):

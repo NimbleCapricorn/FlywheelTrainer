@@ -1,4 +1,4 @@
-# Yo-yo module rev A: cost estimate for one machine
+# Yo-yo module: cost estimate for one machine (rev A, updated for rev B)
 
 Estimated 2026-12-14 for one non-motorized yo-yo module, built from the rev A package in this folder (BOM.csv, dxf/, parts/, drawings/). Prices are in EUR and **include VAT**, because shop prices are shown that way. NL VAT is 21 %. Nothing has been quoted or ordered.
 
@@ -9,6 +9,36 @@ Estimated 2026-12-14 for one non-motorized yo-yo module, built from the rev A pa
 | **Module as in BOM.csv** | **€1,090** | **€1,730** | **€2,580** |
 
 The likely figure is about €1.7k. The range is wide because the two biggest lines are my estimates, not instant quotes (see "How sure").
+
+## Rev B update (2026-12-17): cheaper turned parts
+
+Rev B makes three parts more cheaply:
+- **Shaft:** plain 42CrMo4+QT Ø25 h9 bar, with a circlip in place of the shoulder and no pulley keyway.
+- **Fixed flange and pressure plate:** laser-cut plates, reamed, instead of turned parts.
+
+The reel and hub stay turned (README, "Rev B"). The tables further down are rev A, kept for the record. Rev B changes them like this:
+
+| Line | Rev A likely | Rev B low / **likely** / high | Basis |
+|---|---:|---|---|
+| Shaft | 180 | 60 / **90** / 140 | Bar about €30 (42CrMo4 bright Ø25 h9 [€29.82 ex VAT](https://partao.com/kramp-sm2542crmo4k-kramp-bright-steel-42-crmo-4k-o-25h9-sm2542crmo4k.html)) plus about 1 h of saw, thread, groove and keyways. My estimate |
+| Fixed flange + pressure plate | 150 | 30 / **50** / 90 | 2 small laser parts in the steel order, plus reaming, and skimming if needed. My estimate |
+| Reel, hub, 2 rollers | 410 | unchanged | |
+| **Turned parts total** | **740** | **390 / 550 / 720** | |
+| Bought parts | 338 | +2 (2 × DIN 471 A25, [€1.18 each](https://www.kugellager-express.de/Retaining-ring-a25-for-shaft-25-mm-according-to-din471-made-of-spring-steel)) | Shop price |
+
+| Route (all incl. VAT) | Rev A likely | **Rev B low / likely / high** |
+|---|---:|---|
+| A. NL / Western EU online services | 1,730 | **960 / 1,540 / 2,330** |
+| B. Eastern European job shops | 1,240 | **660 / 1,120 / 1,750** |
+| C. All made parts from China | 1,500 | **870 / 1,410 / 2,250** |
+| D. China CNC + Eastern EU cutting | 1,260 | **680 / 1,170 / 1,870** |
+
+How the rev B routes were scaled:
+- In B–D the turned-part line was scaled by the same rev B/rev A ratio as A (about 0.74).
+- In D the two plates move from the China CNC order to the EU laser order.
+- The cheapest routes are still B and D, now about €1.1–1.2k.
+- The optional welded hub (README) would save about €60 more. It isn't included.
+
 
 ## Breakdown
 

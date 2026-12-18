@@ -2586,5 +2586,16 @@
   "Fi": 1643.8785095501514,
   "M_side": 1087.6923076923076,
   "T_twist": 396.66666666666663
+ },
+ "rev_b_shaft": {
+  "DIN 471 groove (d 23.9) | working 1.31 kN": 79.20019713739885,
+  "DIN 471 groove (d 23.9) | boosted eccentric 2.5 kN (sec. 8)": 151.14541438434892,
+  "DIN 471 groove (d 23.9) | slip cap 3.59 kN (rare)": 217.04481505592503,
+  "pressure-plate keyway (end at -285.5) | working 1.31 kN": 59.86578164041762,
+  "pressure-plate keyway (end at -285.5) | boosted eccentric 2.5 kN (sec. 8)": 114.24767488629317,
+  "pressure-plate keyway (end at -285.5) | slip cap 3.59 kN (rare)": 164.05966113671698,
+  "M25x1.5 thread root (d3 23.16), start at -272 | working 1.31 kN": 67.44062710912756,
+  "M25x1.5 thread root (d3 23.16), start at -272 | boosted eccentric 2.5 kN (sec. 8)": 128.7034868494801,
+  "M25x1.5 thread root (d3 23.16), start at -272 | slip cap 3.59 kN (rare)": 184.8182071158534
  }
 }

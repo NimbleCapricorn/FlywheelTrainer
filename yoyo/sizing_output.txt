@@ -122,3 +122,18 @@ calibration lever: slip at 63 N m = 21.4 kg hung at 300 mm (strap tied to an anc
   spine 20 mm as an open plate in torsion (397 N m over ~300 mm): tau 8 MPa, twist 0.27 deg (at 1.31 kN: 0.10 deg)
   sideways moment at the rack bracket (drop line 303 mm from the upright): 1088 N m, same as the drive's own check
 
+=== 11. Rev B shaft (plain D25 h9 bar, DIN 471 groove instead of a D30 shoulder, no pulley keyway) ===
+The strap load is fixed in direction while the shaft turns, so every notch sees fully reversed bending once per revolution.
+  endurance limit estimate: 0.45 Rm x 0.85 (surface) x 0.9 (size); Kf from textbook ranges, not measured
+  DIN 471 groove (d 23.9)                        working 1.31 kN                    M  26.5 N m -> local    79 MPa; SF  4.3 (42CrMo4+QT), SF  2.8 (C45+C bright)
+  DIN 471 groove (d 23.9)                        boosted eccentric 2.5 kN (sec. 8)  M  50.6 N m -> local   151 MPa; SF  2.3 (42CrMo4+QT), SF  1.5 (C45+C bright)
+  DIN 471 groove (d 23.9)                        slip cap 3.59 kN (rare)            M  72.7 N m -> local   217 MPa; SF  1.6 (42CrMo4+QT), SF  1.0 (C45+C bright)
+  pressure-plate keyway (end at -285.5)          working 1.31 kN                    M  37.5 N m -> local    60 MPa; SF  5.8 (42CrMo4+QT), SF  3.7 (C45+C bright)
+  pressure-plate keyway (end at -285.5)          boosted eccentric 2.5 kN (sec. 8)  M  71.5 N m -> local   114 MPa; SF  3.0 (42CrMo4+QT), SF  2.0 (C45+C bright)
+  pressure-plate keyway (end at -285.5)          slip cap 3.59 kN (rare)            M 102.7 N m -> local   164 MPa; SF  2.1 (42CrMo4+QT), SF  1.4 (C45+C bright)
+  M25x1.5 thread root (d3 23.16), start at -272  working 1.31 kN                    M  29.4 N m -> local    67 MPa; SF  5.1 (42CrMo4+QT), SF  3.3 (C45+C bright)
+  M25x1.5 thread root (d3 23.16), start at -272  boosted eccentric 2.5 kN (sec. 8)  M  56.1 N m -> local   129 MPa; SF  2.7 (42CrMo4+QT), SF  1.7 (C45+C bright)
+  M25x1.5 thread root (d3 23.16), start at -272  slip cap 3.59 kN (rare)            M  80.5 N m -> local   185 MPa; SF  1.9 (42CrMo4+QT), SF  1.2 (C45+C bright)
+  groove axial capacity (projected flank 0.55 mm at Re/2, 42CrMo4+QT): ~15 kN vs the 3.5 kN clutch clamp. Ring rating: check the maker's DIN 471 table
+  -> with 42CrMo4+QT every notch keeps SF > 1.5 in fatigue at the boosted eccentric load; C45 falls to SF 1.5 (boost) and 1.0 (cap) at the groove. Keep 42CrMo4+QT.
+

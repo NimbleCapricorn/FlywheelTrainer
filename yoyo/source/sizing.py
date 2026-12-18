@@ -259,5 +259,37 @@ M_side = Fc*0.303
 line(f"  sideways moment at the rack bracket (drop line 303 mm from the upright): {M_side:.0f} N m, same as the drive's own check")
 out["frame"] = dict(Fo=Fo, Fi=Fi, M_side=M_side, T_twist=T_tw)
 line("")
+# ----------------------------------------------------------------- 11. rev B shaft: plain bar, notches in rotating bending
+line("=== 11. Rev B shaft (plain D25 h9 bar, DIN 471 groove instead of a D30 shoulder, no pulley keyway) ===")
+line("The strap load is fixed in direction while the shaft turns, so every notch sees fully reversed bending once per revolution.")
+# stations from parameters_used.json (yoyo.py GEO): bearings at -370.5 / -223.0, reel centre -303.0
+xo, xi, xr = -370.5, -223.0, -303.0
+span = xi - xo
+def M_at(F, x):                                   # simply supported, load at the reel centre
+    Ro, Ri = F*(xi - xr)/span, F*(xr - xo)/span
+    return (Ro*(x - xo) if x <= xr else Ri*(xi - x))/1000.0
+def W(d): return math.pi*(d/1000)**3/32
+b_k, t_k = 8.0, 4.0
+W_key = (math.pi*25**3/32 - b_k*t_k*(25 - t_k)**2/(2*25))*1e-9
+notches = [  # name, x (mm), section modulus, Kf (textbook-level estimate)
+    ("DIN 471 groove (d 23.9)", -333.15, W(23.9), 4.0),
+    ("pressure-plate keyway (end at -285.5)", -285.5, W_key, 2.0),
+    ("M25x1.5 thread root (d3 23.16), start at -272", -272.0, W(23.16), 2.8)]
+mats = [("42CrMo4+QT, Rm ~1000", 1000e6), ("C45+C bright, Rm ~650", 650e6)]
+line("  endurance limit estimate: 0.45 Rm x 0.85 (surface) x 0.9 (size); Kf from textbook ranges, not measured")
+loads = [("working 1.31 kN", 1310.0), ("boosted eccentric 2.5 kN (sec. 8)", 2500.0), ("slip cap 3.59 kN (rare)", 3590.0)]
+res11 = {}
+for nm, x, Wn, Kf in notches:
+    for ln, F in loads:
+        sig = Kf*M_at(F, x)/Wn
+        res11[(nm, ln)] = sig
+        line(f"  {nm:46s} {ln:34s} M {M_at(F, x):5.1f} N m -> local {sig/1e6:5.0f} MPa; " +
+             ", ".join(f"SF {0.45*Rm*0.85*0.9/sig:4.1f} ({mn.split(',')[0]})" for mn, Rm in mats))
+Re = 750e6
+FN = math.pi*23.9e-3*0.55e-3*Re/2
+line(f"  groove axial capacity (projected flank 0.55 mm at Re/2, 42CrMo4+QT): ~{FN/1e3:.0f} kN vs the 3.5 kN clutch clamp. Ring rating: check the maker's DIN 471 table")
+line("  -> with 42CrMo4+QT every notch keeps SF > 1.5 in fatigue at the boosted eccentric load; C45 falls to SF 1.5 (boost) and 1.0 (cap) at the groove. Keep 42CrMo4+QT.")
+out["rev_b_shaft"] = {f"{k[0]} | {k[1]}": v/1e6 for k, v in res11.items()}
+line("")
 with open(os.path.join(OUT, "sizing_results.json"), "w") as f: json.dump(dict(inputs=S, **out), f, indent=1, default=float)
 with open(os.path.join(OUT, "sizing_output.txt"), "w") as f: f.write("\n".join(REPORT) + "\n")
