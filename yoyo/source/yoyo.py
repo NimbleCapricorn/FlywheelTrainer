@@ -349,8 +349,8 @@ def strap_roller(c, w=22.0, d_surf=78.9, lip=1.0, lip_h=3.0):
 turned("strap_roller", [(1.0, 84.9, "", "lip"), (20.0, 78.9, "", "strap face, crowned 0.3 on diameter"), (1.0, 84.9, "", "lip")],
        [(0, 22.0, 47.0, "N7")],
        ["6082-T6 or S355, D90 bar. Bore 47 N7 for 2 x 6204-2RS pressed (+ 0.5 mm centre spacer ring, as the sheave).",
-        "Qty 2: one for the platform carriage, one for the swivel head. Same axle and cheeks as the rope sheave."],
-       "EN AW-6082-T6", 2, 0.0, +1, add3d=False)
+        "Qty 2: one for the platform carriage, one for the swivel head (qty 3 with the 180-degree exit: + the rack pulley attachment). Same axle and cheeks as the rope sheave."],
+       "EN AW-6082-T6", 3 if ARC else 2, 0.0, +1, add3d=False)
 
 # ============================================================ FLAT: discs, spacer, cap, calibration lever, lock bracket
 x = x_hub1
@@ -397,7 +397,7 @@ turned("rack_pin_sleeve", [(5.0, 38.0, "", "head (Ø38 x 5 washer welded on, or 
        ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 93; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
         "Check the 5/8 in magpin slides through; ream 16.2 if the tube is tight. Break both bore edges 0.5.",
         "Qty 2 (one per bracket pin hole). The sleeve carries the load (~7 kN bearing per wall at the slip cap); the magpin only retains it.",
-        "Its screw-on head / magnet goes on the far side and traps the sleeve. If the magpin is a threaded type, match its thread with a nut on the far end."],
+        "The magpin's head goes on one side and its own nut on the far side, trapping the sleeve (the person's magpins come with nuts)."],
        "E355+SR", 2, -_u - _bt - 0.5 - 5.0, +1, group="rack_opt", y=0.0, z=-50.8)
 
 # ============================================================ GUARDS (laser-cut 1.5-2 mm DC01) and covers

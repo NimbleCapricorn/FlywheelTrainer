@@ -46,9 +46,10 @@ The 180-degree exit (README section 9) changes the frame order only. The bought 
 - **+€25–50** waterjet: two 10 mm 6082 front strips and a 10 mm 6082 top cover (1.25 kg) replace the 1.5 mm steel covers.
 - **−€10–20** laser steel and powder coat: the two 1.5 mm covers drop out.
 - **+€3** fasteners.
-- **+€10–30** rack pins with positive retention (clevis pins + cotters, or sleeves for the 5/8" magpins you already own). No rack anchoring: the rack is wall-mounted.
+- **+€20–40** 1" lynch-pin rack pins for the module (or €10–25 for sleeves that take your own 5/8" magpins). No rack anchoring: the rack is wall-mounted.
+- **+€5** for a 4 m strap instead of 3 m.
 
-Net: about **+€30–65**. All of these are my estimates.
+Net: about **+€35–75**. The **rack pulley attachment** (README section 10) comes later: about **€130–250** for the welded bracket, a third strap roller, bearings, axle and 2 more lynch-pin rack pins. All of these are my estimates.
 
 ## Breakdown
 
