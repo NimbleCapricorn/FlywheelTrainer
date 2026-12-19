@@ -235,7 +235,7 @@ Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in 
    - An upward pull **lifts** an 80 kg rack (1,310 N against 785 N).
    - At the 3.6 kN slip cap, even a horizontal pull at 0.3 m tips it.
    
-   **The rack must be bolted to the platform the user stands on, or to the floor, before any 90–180° pull.** Today's downward pulls through the platform carriage close the force loop inside rack + platform. The swivel-head rows already had this problem, so it isn't new, but it now applies to every direct pull. (Rack mass and base are assumptions; put the real numbers into `exit_arc.py`.)
+   **The rack must be bolted to the platform the user stands on, to the floor, or to a wall before any 90–180° pull.** *Your rack is already wall-mounted (2026-12-19), so no anchoring hardware is bought. Check that the wall anchors can take the pull-out: a horizontal pull now levers the rack away from the wall.* Today's downward pulls through the platform carriage close the force loop inside rack + platform. The swivel-head rows already had this problem, so it isn't new, but it now applies to every direct pull. (Rack mass and base are assumptions; put the real numbers into `exit_arc.py`.)
 2. **More of the reel is reachable.** The slot is 26 mm wide and now runs over the front and top. ISO 13857 (table 4, age 14+) asks for **≥ 850 mm** from a 20–30 mm slot to the danger point, or 200 mm if the slot is 65 mm long or less ([summary table](https://www.troax.com/app/uploads/Brochure-Safety-Guide_EN.pdf)). The pack is 79–154 mm behind the mouth, so **the slot does not meet that distance, and rev B's 32 mm bottom slot didn't either**. ISO 13857 is a machinery standard, not a fitness-equipment one. Still, it means fingers can reach the in-running nip where the strap winds onto a pack turning at up to 1,300 rpm. With the exit facing the user at chest or face height, loose clothing, hair or a finger near the mouth during a rep is now more likely. Rules:
    - hands only on the handle
    - tie back long hair
@@ -253,6 +253,11 @@ Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in 
 ### What it doesn't do
 
 - **No sideways exit.** A flat strap cannot bend sideways (in its own width). A sideways pull would make it climb the reel flanges and saw on the slot edges. **Flies and other off-plane pulls still go through the swivel head**, which twists the strap instead of bending it.
+- **Rack pins need positive retention.** The bracket hangs on two pins through the upright's 1" (25.5 mm) holes, and the model shows plain headed pins. With pulls from 0° to 180°, use one of these:
+  - **Option A:** a bought Ø25 clevis pin (ISO 2341 B 25 × 100) with a ring or linch cotter, or 1" lynch-pin style rack pins.
+  - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin only stops it sliding out.
+
+  A bare 5/8" pin in a 1" hole is strong enough (37 MPa shear, `exit_arc_output.txt`), but it has 9.6 mm of play. The bracket would drop and knock, and the hole edge would take the load on a line. A separate 5/8" hole isn't possible without drilling the upright.
 - **The rack bracket sees new load directions.** At 90° the 1.09 kN·m sideways moment becomes torsion about the upright. By hand that is about 7 kN per pin per upright wall at the slip cap, against roughly 25 kN of bearing capacity (3 mm wall assumed). At 180° the module is pulled up the rack; the D25 pins hold in either direction. The open bracket FEA should now cover 0–180°.
 - **Not applied to the motor drive.** Its rope needs a fleet-angle-controlled path (level-wind, or drum-direct's socket ring), so a 180° exit there is a different job.
 

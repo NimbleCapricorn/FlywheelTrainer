@@ -67,6 +67,14 @@ line("  the two upright walls 75 mm apart -> about Mz/0.075/2 per pin per wall."
 tors = 3590*abs(xs)/0.075/2
 line(f"  -> {tors/1000:.1f} kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand; the bracket FEA (open item) must now cover 0-180 deg.")
 R["torsion_pin_wall_kN"] = tors/1000
+line("  Pin options (2026-12-19): load per pin per upright wall up to ~7.3 kN (torsion case) on a 3 mm wall (ASSUMED).")
+for nm, d, hole in (("1 in solid pin / clevis pin Ø25", 25.0, 25.5), ("5/8 in pin bare in the 1 in hole", 15.875, 25.5),
+                    ("5/8 in pin inside a 25 x 4.5 sleeve (sleeve carries it)", 25.0, 25.5)):
+    A_s = math.pi/4*(d**2 - (16.0**2 if "sleeve" in nm else 0)); tau = tors/A_s; brg = tors/(d*3.0)
+    line(f"    {nm:56s}: shear {tau:4.0f} MPa, bearing on the wall {brg:4.0f} MPa, diametral play {hole - d:4.1f} mm")
+line("  All three are strong enough (mild steel shear ~135 MPa, bearing allowance ~600 MPa). The bare 5/8 in pin fails on PLAY:")
+line("  9.6 mm lets the bracket drop and knock as the load swings between pull directions and between sets; the edge of")
+line("  the hole is then loaded on a line and peens. So 5/8 in pins only through a sleeve, where they act as retainers.")
 
 # ------------------------------------------------------------------ 3. rack stability (rack data ASSUMED)
 line("")
@@ -82,7 +90,9 @@ for lab, F in loads:
         line(f"  horizontal pull (90 deg), {lab}, module at {h:.1f} m: tipping moment {Mt:5.0f} N m = {Mt/Mres:4.1f} x restoring  -> {'TIPS' if Mt > Mres else 'stable'}")
     line(f"  upward pull (180 deg), {lab}: uplift {F:.0f} N vs rack weight {m_rack*9.81:.0f} N -> {'LIFTS' if F > m_rack*9.81 else 'ok'}")
 line("  Downward pull standing on a platform that is bolted to the rack closes the force loop inside rack + platform (today's case).")
-line("  For 90 and 180 deg the user's feet push on whatever they stand on: anchor the rack to that (the platform, or the floor).")
+line("  For 90 and 180 deg the user's feet push on whatever they stand on: anchor the rack to that (the platform, the floor or a wall).")
+line("  The person's rack is WALL-MOUNTED (2026-12-19): no extra anchoring bought; check that the wall anchors are rated for")
+line("  the pull-out this creates (horizontal 1.31 kN at module height h, levered over the anchor spacing).")
 
 # ------------------------------------------------------------------ 4. frame joints for the new directions
 line("")

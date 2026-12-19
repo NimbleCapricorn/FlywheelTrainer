@@ -386,6 +386,20 @@ flat("lock_bracket", ("poly", [(px, pz) for px, pz in lb_pts]), 20.0, "EN AW-608
 add("plunger GN 617.1-8-AK (into the hub rim)", fuse(cylZ(8, ZS + 52, ZS + 63, xl, YS), cylZ(16, ZS + 63, ZS + 84, xl, YS), cylZ(19, ZS + 84, ZS + 110, xl, YS),
     cylZ(31, ZS + 110, ZS + 126, xl, YS)), RED, "lock")
 
+# ============================================================ RACK PIN SLEEVE (option B, 2026-12-19): lets the person's 5/8" (15.9 mm)
+# screw-on magpins hold the bracket in the rack's 1" (25.5 mm) holes. The SLEEVE is the load pin (OD 25, through bracket +
+# upright); the 5/8" magpin passes through it and only retains it axially (its head traps the sleeve). Not in any assembly
+# STEP (the drive's plain pins sit there); exported to parts/ and drawn. Option A is a bought clevis pin + ring cotter (BOM).
+_u, _bt = 37.5, 8.0
+turned("rack_pin_sleeve", [(5.0, 38.0, "", "head (Ø38 x 5 washer welded on, or turned in one from Ø40 bar)"),
+                           (2*_u + 2*_bt + 1.0 + 1.0, 25.0, "-0.1", "body: through bracket + upright, protrudes 1 mm for the magpin head to bear on")],
+       [(0, 5.0 + 2*_u + 2*_bt + 2.0, 16.0, "slide fit for a 5/8 in (15.9) pin")],
+       ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 93; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
+        "Check the 5/8 in magpin slides through; ream 16.2 if the tube is tight. Break both bore edges 0.5.",
+        "Qty 2 (one per bracket pin hole). The sleeve carries the load (~7 kN bearing per wall at the slip cap); the magpin only retains it.",
+        "Its screw-on head / magnet goes on the far side and traps the sleeve. If the magpin is a threaded type, match its thread with a nut on the far end."],
+       "E355+SR", 2, -_u - _bt - 0.5 - 5.0, +1, group="rack_opt", y=0.0, z=-50.8)
+
 # ============================================================ GUARDS (laser-cut 1.5-2 mm DC01) and covers
 gd = P["guard_d"]
 gx1 = XO_out                                    # ring sits on the outboard plate face

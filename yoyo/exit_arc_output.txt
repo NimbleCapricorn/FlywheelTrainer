@@ -23,6 +23,13 @@ strap line at X -303, Y -178 (upright centre X = Y = 0); bracket pins D25 at Z -
   At 90 deg the 1.09 kN m sideways moment turns into the same torsion about the upright: carried by the pins bearing on
   the two upright walls 75 mm apart -> about Mz/0.075/2 per pin per wall.
   -> 7.3 kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand; the bracket FEA (open item) must now cover 0-180 deg.
+  Pin options (2026-12-19): load per pin per upright wall up to ~7.3 kN (torsion case) on a 3 mm wall (ASSUMED).
+    1 in solid pin / clevis pin Ø25                         : shear   15 MPa, bearing on the wall   97 MPa, diametral play  0.5 mm
+    5/8 in pin bare in the 1 in hole                        : shear   37 MPa, bearing on the wall  152 MPa, diametral play  9.6 mm
+    5/8 in pin inside a 25 x 4.5 sleeve (sleeve carries it) : shear   25 MPa, bearing on the wall   97 MPa, diametral play  0.5 mm
+  All three are strong enough (mild steel shear ~135 MPa, bearing allowance ~600 MPa). The bare 5/8 in pin fails on PLAY:
+  9.6 mm lets the bracket drop and knock as the load swings between pull directions and between sets; the edge of
+  the hole is then loaded on a line and peens. So 5/8 in pins only through a sleeve, where they act as retainers.
 
 === 3. Rack stability (rack mass and base ASSUMED: 80 kg, front feet 0.60 m in front of the rack's centre of mass) ===
   restoring moment about the front feet 471 N m; rack weight 785 N
@@ -35,7 +42,9 @@ strap line at X -303, Y -178 (upright centre X = Y = 0); bracket pins D25 at Z -
   horizontal pull (90 deg), slip cap 3.59 kN, module at 1.8 m: tipping moment  6462 N m = 13.7 x restoring  -> TIPS
   upward pull (180 deg), slip cap 3.59 kN: uplift 3590 N vs rack weight 785 N -> LIFTS
   Downward pull standing on a platform that is bolted to the rack closes the force loop inside rack + platform (today's case).
-  For 90 and 180 deg the user's feet push on whatever they stand on: anchor the rack to that (the platform, or the floor).
+  For 90 and 180 deg the user's feet push on whatever they stand on: anchor the rack to that (the platform, the floor or a wall).
+  The person's rack is WALL-MOUNTED (2026-12-19): no extra anchoring bought; check that the wall anchors are rated for
+  the pull-out this creates (horizontal 1.31 kN at module height h, levered over the anchor spacing).
 
 === 4. Frame joints at the slip cap ===
   90 deg: side plates pull away from the spine: 6 x M6 edge screws + 2 bottom-plate screws -> 449 N tension each

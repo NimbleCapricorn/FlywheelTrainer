@@ -46,9 +46,9 @@ The 180-degree exit (README section 9) changes the frame order only. The bought 
 - **+€25–50** waterjet: two 10 mm 6082 front strips and a 10 mm 6082 top cover (1.25 kg) replace the 1.5 mm steel covers.
 - **−€10–20** laser steel and powder coat: the two 1.5 mm covers drop out.
 - **+€3** fasteners.
-- **+€15–40** rack anchoring (new line; required for direct pulls).
+- **+€10–30** rack pins with positive retention (clevis pins + cotters, or sleeves for the 5/8" magpins you already own). No rack anchoring: the rack is wall-mounted.
 
-Net: about **+€30–75**. All of these are my estimates.
+Net: about **+€30–65**. All of these are my estimates.
 
 ## Breakdown
 

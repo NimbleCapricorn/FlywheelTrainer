@@ -47,8 +47,10 @@ BOUGHT = [
      "stops the handle at the roller" if not Y.ARC else "stops the handle at the roller or, for direct pulls, on the 26 mm exit slot (must stay wider than 50 mm)"),
 ] + ([
     ("Fasteners", "Cap screw", "ISO 4762 M6 x 20 8.8", 3, "arc180: inboard side plate into the top cover edge"),
-    ("Rack", "Anchoring", "rack bolted to the platform (or floor anchors, e.g. M12 wedge anchors, per the rack maker)", 1,
-     "arc180: REQUIRED before any 90-180 deg pull, see exit_arc_output.txt section 3"),
+    ("Rack", "Rack pin, option A (buy)", "ISO 2341 B 25 x 100 clevis pin (Ø25, grip >= 93 mm, cross hole) + ring/linch cotter to suit", 2,
+     "replaces the plain headed pins: positive retention for 0-180 deg pulls. Lynch-pin style rack pins in 1 in also fit"),
+    ("Rack", "Rack pin, option B (own 5/8 in magpins)", "2 x rack_pin_sleeve (turned/tube, see drawing) + your 2 x 5/8 in screw-on magpins", 2,
+     "the sleeve is the load pin; the magpin through it only retains it. A bare 5/8 in pin in the 1 in hole is NOT allowed (9.6 mm play)"),
 ] if Y.ARC else []) + [
     ("Chemicals", "Threadlocker", "Loctite 243 (screws), Loctite 638 (dowel, fixed-flange key)", 1, ""),
     ("Tools", "Hook spanner", "HN 5 (for KM 5)", 1, ""),
