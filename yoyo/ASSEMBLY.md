@@ -79,7 +79,8 @@ From the inboard end of the shaft:
 
 1. Bolt the spine to the drive's rack bracket (4 × M10).
 2. **Platform work:** swap the platform carriage's rope sheave for a **strap roller** (same axle, same 6204s). Route the strap down through the bottom-plate slot and over the roller.
-3. **Rows, flies and face pulls:** bolt the swivel-head hanger under the bottom plate (same 4 × M10 pattern as the drive) and swap its sheave for the second strap roller. Take the hanger off for platform work: it hangs about 200 mm below the module.
+3. **Rows, flies and face pulls:** bolt the swivel-head hanger under the bottom plate (180-degree exit: the hanger must have the prong pattern X −329 / −270, `parts/hanger_arc180.step`) and swap its sheave for the second strap roller. Take the hanger off for platform work: it hangs about 200 mm below the module.
+4. **Direct pulls with the 180-degree exit (README section 9):** take the hanger off. **The rack must be bolted to the platform or the floor first.** Stand in line with the strap (303 mm outboard of the upright centre). Check that the handle bumper is wider than 50 mm.
 
 ## 8. Commissioning
 

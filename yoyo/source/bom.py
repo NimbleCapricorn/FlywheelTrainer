@@ -35,14 +35,21 @@ BOUGHT = [
     ("Fasteners", "Cap screw", "ISO 4762 M6 x 25 8.8", 2, "lock bracket"),
     ("Fasteners", "Button screw", "ISO 7380 M6 x 10", 4, "guard ring"),
     ("Fasteners", "Cap screw", "ISO 4762 M8 x 30 8.8", 2, "top tie"),
-    ("Fasteners", "Button screw", "ISO 7380 M5 x 10", 10, "front cover 6, top cover 4"),
+    ("Fasteners", "Button screw", "ISO 7380 M5 x 10", 10, "front cover 6, top cover 4") if not Y.ARC else
+    ("Fasteners", "Cap screw", "ISO 4762 M5 x 20 8.8", 10, "arc180: 10 mm front strips 6, 10 mm top cover 4"),
     ("Fasteners", "Blind rivet", "4.0 mm steel, grip 3-5", 16, "guard drum seam and tabs"),
     ("Fasteners", "Rivet nut + knob", "M6 steel rivet nut + M6 star knob (GN 5337.1 class)", 3, "guard lid"),
     ("Fasteners", "Rack bolts", "as the motor drive: 4 x M10 to the rack bracket", 4, "the rack bracket itself is the drive's part"),
     ("Strap", "Dyneema webbing", "20 mm, 1.1 mm, 1280 daN (extremtextil 20 mm Dyneema)", 3, "metres; sewing below"),
     ("Strap", "Sewing", "box-X bar-tacks by a rigger/sailmaker: anchor loop (6 mm dowel), handle loop, daisy chain 10 x 50 mm", 1, "proof-load 5.4 kN, see ASSEMBLY"),
     ("Strap", "Carabiner", "steel, screw-lock, EN 362, >= 22 kN", 1, "daisy chain to handle"),
-    ("Strap", "Handle bumper", "rubber ball / buffer D60 with 20 mm slot", 1, "stops the handle at the roller"),
+    ("Strap", "Handle bumper", "rubber ball / buffer D60 with 20 mm slot", 1,
+     "stops the handle at the roller" if not Y.ARC else "stops the handle at the roller or, for direct pulls, on the 26 mm exit slot (must stay wider than 50 mm)"),
+] + ([
+    ("Fasteners", "Cap screw", "ISO 4762 M6 x 20 8.8", 3, "arc180: inboard side plate into the top cover edge"),
+    ("Rack", "Anchoring", "rack bolted to the platform (or floor anchors, e.g. M12 wedge anchors, per the rack maker)", 1,
+     "arc180: REQUIRED before any 90-180 deg pull, see exit_arc_output.txt section 3"),
+] if Y.ARC else []) + [
     ("Chemicals", "Threadlocker", "Loctite 243 (screws), Loctite 638 (dowel, fixed-flange key)", 1, ""),
     ("Tools", "Hook spanner", "HN 5 (for KM 5)", 1, ""),
 ]

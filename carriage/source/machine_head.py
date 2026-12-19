@@ -29,6 +29,14 @@ P = dict(
     cheek_t=8.0, cheek_gap=1.5, cheek_r=50.0,
     azimuth_deg=-90.0, wrap_deg=100.0, handle_dist=900.0,                           # pose shown: row toward the user
 )
+# HANGER_PATTERN=yoyo_arc (2026-12-19): the yo-yo module's 180-degree strap exit opens its bottom plate into a fork,
+# so the 4 x M10 hanger holes move onto the prong centres (X -329 / -270) and the hanger plates grow to reach them.
+# Default ("drive") is unchanged.
+if os.environ.get("HANGER_PATTERN", "drive") == "yoyo_arc":
+    P.update(plate_x0=-345.0, plate_x1=-255.0)
+    HANGER_BOLT_X = (-329.0, -270.0)
+else:
+    HANGER_BOLT_X = (P["plate_x0"] + 15, P["plate_x1"] - 15)
 XD, YD = A.XH, A.Y_ROPE
 Rp = P["sheave_pitch_d"]/2
 RT = P["ring_top"]; RB = RT - P["ring_h"]
@@ -54,7 +62,7 @@ endp = box(x0, x0 + t, yin_m - t, yin_p + t, RT, P["end_plate_ztop"])
 ring = cylZ(P["ring_od"], RB, RT, XD, YD).cut(cylZ(P["ring_bore"], RB - 1, RT + 1, XD, YD))
 hanger = fuse(side_m, side_p, tab_m, tab_p, endp, ring)
 for (yy) in (yin_m - t - 12.5, yin_p + t + 12.5):
-    for xx in (x0 + 15, x1 - 15):
+    for xx in HANGER_BOLT_X:
         hanger = hanger.cut(cylZ(10.5, -200, -180, xx, yy))           # M10 into the bottom plate
 PZ = (RB + RT)/2
 hanger = hanger.cut(cylX(P["idx_pin_d"] + 0.5, XD - P["ring_od"]/2 - 1, XD - P["ring_bore"]/2 + 1, YD, PZ))

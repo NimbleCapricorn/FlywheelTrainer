@@ -12,7 +12,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 
 OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
 os.makedirs(OUT, exist_ok=True)
-REV = "B (2026-12-17)"
+REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19)" if Y.ARC else "")
 GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
 
 def sheet(title, material, qty, notes):
