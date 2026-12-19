@@ -1,6 +1,36 @@
 # Yo-yo flywheel: staged sourcing plan
 
-_Written 2026-12-14 in the project chat, saved 2026-12-15, updated for rev B 2026-12-17. Prices are estimates (see COST.md on the yo-yo branch), not quotes._
+_Written 2026-12-14 in the project chat, saved 2026-12-15, updated for rev B 2026-12-17, and for the 180-degree strap exit 2026-12-19 (branch claude/project-thread-yhwn44, README section 9). Prices are estimates (see COST.md), not quotes._
+
+## Round one as ordered (December 2026): unchanged by the 180-degree exit
+
+None of these parts touch the frame or the strap exit, so **nothing in round one changes**.
+
+| Item | Supplier | Note |
+|---|---|---|
+| 2 × UCF205 | RS Hungary | SNR 732-833 recommended (rated C 14 kN) over RS PRO 750-8781 (no published rating) |
+| KM 5 locknut + MB 5 tab washers | RS Hungary | |
+| Indexing plunger | Landefeld | norelem 03089-4308 (M16 × 1.5, Ø8, stroke 8, rest slot) as the GN 617.1 substitute; measure the pin projection (~10 mm) |
+| DIN 471 A25 circlips, ball-lock pin | Landefeld | |
+| Disc springs DIN 2093 50 × 25.4 × **2** | K&K (stainless 1.4310) | Landefeld has only 2.5 / 3 mm, which are too stiff; least-bad fallback is 3 × 2.5 in series with lever calibration |
+| Shaft bar 1.7225 (42CrMo4) +QT, Ø25 h8 | Abrams / Premium Staal | |
+| 3 m Dyneema strap, sewn and proof-loaded | as before | **More important now**: with the slot facing the user, a failed termination lets the free tail flail toward them (README section 9, item 4) |
+
+## What the 180-degree exit adds or changes, and when
+
+| Change | Goes into | Cost (my estimate) |
+|---|---|---|
+| Front cover becomes **2 strips of 10 mm 6082**, top cover becomes a **10 mm 6082 fork** (1.25 kg in total) | **Month 2 waterjet aluminium order**, with the other frame plates. Thicker than 8 mm, so waterjet or saw, not laser | +€25–50 |
+| The 1.5 mm DC01 front and top covers drop out | Month 5 steel order (and powder coat) gets smaller | −€10–20 |
+| Bottom plate, side plates, top cover and top tie have new cut files and hole positions | Month 2 order: just send the files on this branch, not the rev B ones | €0 |
+| Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 20 | Month 3–4 small-parts order | +€3 |
+| **Rack anchoring**: bolt the rack to the platform, or 4 × M12 floor anchors per the rack maker | **Month 2**, with the frame. It must be in place before the first pull that isn't straight down | +€15–40 |
+| Swivel-head hanger with the new hole pattern (X −329 / −270, `parts/hanger_arc180.step`) | "Later" step with the strap rollers. Nothing is built yet, so just order this version | €0 |
+| Handle bumper must stay wider than 50 mm (Ø60 is fine) | Month 5, unchanged | €0 |
+
+**Net: roughly +€30–75**, mostly the thicker aluminium and the anchors.
+
+
 
 Monthly chunks work well for this machine. The rule that makes it work: **order by risk, not by assembly order.** Buy the cheap parts that can prove the drawings wrong first, and the expensive turned parts only after those checks pass.
 
@@ -24,6 +54,6 @@ So you'd be training around month 5, at about €1,250–1,400 (rev B). That ass
 - **Don't spin discs without the guard.** If the budget forces you to split month 5, buy the guard with the first discs, not after them.
 - **"Two machines" needs a decision.** Two yo-yos can't share one bar the way the paired motor machines do, because nothing keeps them in sync. One yo-yo with all five discs already covers heavy squats, at about 1,360 kg of felt mass. Its later motor gives only about 0.8–1.2 kN, which makes it a poor pairing partner. So the second machine is probably the drum-direct motor drive, which shares the rack bracket and the carriage. Months 1–2 aren't wasted either way.
 
-## Open question
+## Decided (2026-12-15)
 
-Two yo-yos, or one yo-yo plus a motor drive later?
+One yo-yo plus a motor drive later, not two yo-yos.
