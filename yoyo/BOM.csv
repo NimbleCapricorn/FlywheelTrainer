@@ -29,8 +29,8 @@ Bought,Strap,Sewing,"box-X bar-tacks by a rigger/sailmaker: anchor loop (6 mm do
 Bought,Strap,Carabiner,"steel, screw-lock, EN 362, >= 22 kN",1,,daisy chain to handle
 Bought,Strap,Handle bumper,rubber ball / buffer D60 with 20 mm slot,1,,"stops the handle at the roller or, for direct pulls, on the 26 mm exit slot (must stay wider than 50 mm)"
 Bought,Fasteners,Cap screw,ISO 4762 M6 x 20 8.8,3,,arc180: inboard side plate into the top cover edge
-Bought,Rack,"Rack pin, option A (buy)","ISO 2341 B 25 x 100 clevis pin (Ø25, grip >= 93 mm, cross hole) + ring/linch cotter to suit",2,,replaces the plain headed pins: positive retention for 0-180 deg pulls. Lynch-pin style rack pins in 1 in also fit
-Bought,Rack,"Rack pin, option B (own 5/8 in magpins)","2 x rack_pin_sleeve (turned/tube, see drawing) + your 2 x 5/8 in screw-on magpins",2,,the sleeve is the load pin; the magpin through it only retains it. A bare 5/8 in pin in the 1 in hole is NOT allowed (9.6 mm play)
+Bought,Rack,"Rack pin, option A: 1 in lynch-pin rack pins (magpin style)","Ø25.4 (1 in) rack pin, usable length >= 95 mm, lynch/linch pin retention",2,,replaces the plain headed pins: positive retention for 0-180 deg pulls
+Bought,Rack,"Rack pin, option B (own 5/8 in magpins)","2 x rack_pin_sleeve (turned/tube, see drawing) + your 2 x 5/8 in screw-on magpins with their nuts",2,,the sleeve is the load pin; the magpin through it only retains it. A bare 5/8 in pin in the 1 in hole is NOT allowed (9.6 mm play)
 Bought,Chemicals,Threadlocker,"Loctite 243 (screws), Loctite 638 (dowel, fixed-flange key)",1,,
 Bought,Tools,Hook spanner,HN 5 (for KM 5),1,,
 Laser/waterjet,,side_plate_outboard,"EN AW-6082-T651, t 12; dxf/side_plate_outboard_t12_6082.dxf; 14 post-op holes",1,1.98,Waterjet/laser. Faces as rolled. Edge holes and tapped face holes are post-ops (drill/tap).

@@ -254,8 +254,8 @@ Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in 
 
 - **No sideways exit.** A flat strap cannot bend sideways (in its own width). A sideways pull would make it climb the reel flanges and saw on the slot edges. **Flies and other off-plane pulls still go through the swivel head**, which twists the strap instead of bending it.
 - **Rack pins need positive retention.** The bracket hangs on two pins through the upright's 1" (25.5 mm) holes, and the model shows plain headed pins. With pulls from 0° to 180°, use one of these:
-  - **Option A:** a bought Ø25 clevis pin (ISO 2341 B 25 × 100) with a ring or linch cotter, or 1" lynch-pin style rack pins.
-  - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin only stops it sliding out.
+  - **Option A:** 1" lynch-pin style rack pins (in the BOM; you don't have these yet).
+  - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin and its own nut only stop it sliding out.
 
   A bare 5/8" pin in a 1" hole is strong enough (37 MPa shear, `exit_arc_output.txt`), but it has 9.6 mm of play. The bracket would drop and knock, and the hole edge would take the load on a line. A separate 5/8" hole isn't possible without drilling the upright.
 - **The rack bracket sees new load directions.** At 90° the 1.09 kN·m sideways moment becomes torsion about the upright. By hand that is about 7 kN per pin per upright wall at the slip cap, against roughly 25 kN of bearing capacity (3 mm wall assumed). At 180° the module is pulled up the rack; the D25 pins hold in either direction. The open bracket FEA should now cover 0–180°.

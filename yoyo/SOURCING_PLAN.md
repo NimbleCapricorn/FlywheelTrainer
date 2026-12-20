@@ -25,7 +25,7 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 | Bottom plate, side plates, top cover and top tie have new cut files and hole positions | Month 2 order: just send the files on this branch, not the rev B ones | €0 |
 | Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 20 | Month 3–4 small-parts order | +€3 |
 | ~~Rack anchoring~~ | Not needed: your rack is wall-mounted. Check that the wall anchors take a horizontal pull | €0 |
-| **Rack pins with positive retention**: either option A, 2 × Ø25 clevis pins (ISO 2341 B 25 × 100) + ring cotters, or 1" lynch-pin rack pins; or option B, 2 × `rack_pin_sleeve` for your 5/8" screw-on magpins (25 × 4.5 tube, Ø38 head) | **Month 2**, with the rack bracket | A: €15–30; B: €10–25 (tube + washer, or turned) |
+| **Rack pins with positive retention**: either option A, 2 × 1" lynch-pin rack pins (magpin style); or option B, 2 × `rack_pin_sleeve` for your 5/8" screw-on magpins (they already have nuts) (25 × 4.5 tube, Ø38 head) | **Month 2**, with the rack bracket | A: €15–30; B: €10–25 (tube + washer, or turned) |
 | Swivel-head hanger with the new hole pattern (X −329 / −270, `parts/hanger_arc180.step`) | "Later" step with the strap rollers. Nothing is built yet, so just order this version | €0 |
 | Handle bumper must stay wider than 50 mm (Ø60 is fine) | Month 5, unchanged | €0 |
 
