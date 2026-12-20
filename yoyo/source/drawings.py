@@ -82,7 +82,7 @@ def turned_sheet(name, d):
         ax.text(0, ylo - 4, "Keyways (DIN 6885, all on the same side, in line; positions from the datum = outboard end face):",
                 fontsize=8, weight="bold", va="top")
         for k, (tag, z0, z1, w, depth, fit, use) in enumerate(kws):
-            ax.text(0, ylo - 11 - k*6.5, f"{tag}:  {w:g} {fit} wide x {depth:g} deep (t1) in the shaft,  from {z0:g} to {z1:g} ({z1 - z0:g} long).  {use}",
+            ax.text(0, ylo - 11 - k*6.5, f"{tag}:  {w:g} {fit} wide x {depth:g} deep (t1), round ends R{w/2:g} (end-milled),  from {z0:g} to {z1:g} ({z1 - z0:g} long).  {use}",
                     fontsize=7.5, color="r", va="top")
         ylo = ylo - 11 - len(kws)*6.5
     ax.set_xlim(-15, Ltot + 15); ax.set_ylim(min(-dmax/2 - 50, ylo - 6), dmax/2 + 30)

@@ -146,9 +146,13 @@ def turned(name, segments, bores, features, material, qty, axis_x0, direction=+1
     return s
 
 def keyway_cut(x0, x1, d_shaft, depth, w=8.0, up=+1):
-    """shaft keyway (cut from the shaft top), length along X"""
+    """shaft keyway (cut from the shaft top), length along X, ROUND ENDS (R = w/2) as an end mill cuts it
+    (DIN 6885 form A key seat). x0..x1 is the overall slot length."""
     zt = ZS + up*d_shaft/2
-    return box(x0, x1, YS - w/2, YS + w/2, zt - up*depth if up > 0 else zt, zt + 5 if up > 0 else zt + depth)
+    za, zb = (zt - up*depth, zt + 5) if up > 0 else (zt, zt + depth)
+    r = w/2
+    k = box(x0 + r, x1 - r, YS - w/2, YS + w/2, za, zb)
+    return k.fuse(cylZ(w, za, zb, x0 + r, YS)).fuse(cylZ(w, za, zb, x1 - r, YS))
 
 # ============================================================ RACK + BRACKET (from the drive model, unchanged)
 for n_, s, c, g in A.parts:
@@ -252,7 +256,7 @@ turned("shaft", seg, [], [
     "Stock: 42CrMo4+QT (1.7225+QT) bright bar D25 h9, cold drawn or peeled; AISI 4140 pre-hardened (4140 HT / PH) is acceptable. Hardness 28-34 HRC, EN 10204 3.1 certificate. Overall length %.1f, face both ends, chamfer 0.5 x 45 deg." % (x_sh_i - x_sh_o),
     "No turned-down diameters: the bar's own D25 h9 surface is every seat (h9 = 25.000 / 24.948). Straightness <= 0.05 over the length.",
     "Circlip groove DIN 471 for A25: d 23.9 0/-0.21, width 1.3 H13 (1.30 / 1.44), from %.1f to %.1f, sharp inner corner R0.1 max. Thread M25x1.5-6g from %.1f to %.1f (16 long) for the KM 5 nut. Centre tap M10 x 22 deep at the datum end." % (x_gr0 - x_sh_o, x_gr1 - x_sh_o, x_th0 - x_sh_o, x_th1 - x_sh_o),
-    "Keyways K1-K3: DIN 6885, 8 P9 wide x 4.0 deep, all in line on one side (table on the drawing). Do not substitute C45 or mild steel: the groove and thread are notches in rotating bending (sizing 11).",
+    "Keyways K1-K3: DIN 6885, 8 P9 wide x 4.0 deep, round ends R4 (end mill, form A keys), all in line on one side (table on the drawing). Do not substitute C45 or mild steel: the groove and thread are notches in rotating bending (sizing 11).",
 ], "42CrMo4+QT (or AISI 4140 pre-hard), 28-34 HRC", 1, x_sh_o, +1, extra_cuts=kw)
 add("circlip DIN 471 A25", tube(31.0, CC["groove_d"], (x_gr0 + 0.04, YS, ZS), (x_gr0 + 0.04 + CC["s"], YS, ZS)), BLACK, "slip")
 
