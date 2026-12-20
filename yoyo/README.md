@@ -4,7 +4,7 @@ This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheap
 
 - **`dxf/`**: 21 cut files, 1:1 mm, with material and thickness in the file name.
 - **`parts/`**: STEP files for every made part.
-- **`drawings/yoyo_drawings.pdf`**: 26 A3 sheets with fits, tolerances and the post-op holes.
+- **`drawings/yoyo_drawings.pdf`**: all A3 sheets in one file (assembly views, turned parts, flat parts) with fits, tolerances and the post-op holes. **`drawings/pdf/`** has the same sheets as one PDF per part (T_ = turned, F_ = flat), to send a single part to a shop.
 - **`BOM.md` / `BOM.csv`**: bought, laser/waterjet and turned parts, with part numbers.
 - **`ASSEMBLY.md`**: the pre-order checks, who gets which files, the assembly order, slip-pack calibration and commissioning.
 
@@ -337,7 +337,7 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 | `yoyo_with_rack_and_later_motor.step` | The above, plus the rack bracket and the later motor stage |
 | `parts/*.step` | Every made part |
 | `dxf/*.dxf` | Waterjet/laser cut files (1:1 mm, datum at the lower-left). Material and thickness are in the file name |
-| `drawings/yoyo_drawings.pdf` (+ PNG per sheet) | Assembly views, 4 turned-part sheets, 21 flat-part sheets |
+| `drawings/yoyo_drawings.pdf` (+ PNG per sheet, + `drawings/pdf/` one PDF per part) | Assembly views, turned-part sheets (T_), flat-part sheets (F_) |
 | `BOM.md`, `BOM.csv` | Bill of materials |
 | `ASSEMBLY.md` | Ordering, assembly, calibration, commissioning |
 | `sizing_output.txt`, `sizing_results.json` | All the numbers above |

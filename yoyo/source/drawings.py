@@ -163,11 +163,17 @@ def assembly_sheet(pdf):
              "BOM and assembly sequence: BOM.md / ASSEMBLY.md.", fontsize=8, wrap=True)
     pdf.savefig(fig); plt.close(fig)
 
+def save_one(f, stem):
+    """one sheet -> PNG preview + its own PDF (drawings/pdf/), so a single part can be sent to a shop on its own"""
+    f.savefig(os.path.join(OUT, f"{stem}.png"), dpi=70)
+    f.savefig(os.path.join(OUT, "pdf", f"{stem}.pdf"), metadata={"CreationDate": None, "ModDate": None})
+
 if __name__ == "__main__":
+    os.makedirs(os.path.join(OUT, "pdf"), exist_ok=True)
     with PdfPages(os.path.join(OUT, "yoyo_drawings.pdf")) as pdf:
         assembly_sheet(pdf)
         for nm, d in Y.TURNED.items():
-            f = turned_sheet(nm, d); pdf.savefig(f); f.savefig(os.path.join(OUT, f"T_{nm}.png"), dpi=70); plt.close(f)
+            f = turned_sheet(nm, d); pdf.savefig(f); save_one(f, f"T_{nm}"); plt.close(f)
         for nm, d in Y.FLAT.items():
-            f = flat_sheet(nm, d); pdf.savefig(f); f.savefig(os.path.join(OUT, f"F_{nm}.png"), dpi=70); plt.close(f)
-    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 1, "sheets")
+            f = flat_sheet(nm, d); pdf.savefig(f); save_one(f, f"F_{nm}"); plt.close(f)
+    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 1, "sheets, plus one PDF per part in drawings/pdf/")
