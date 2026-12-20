@@ -40,6 +40,16 @@ How the rev B routes were scaled:
 - The optional welded hub (README) would save about €60 more. It isn't included.
 
 
+## 180-degree strap exit (2026-12-19)
+
+The 180-degree exit (README section 9) changes the frame order only. The bought parts and turned parts are unchanged, so the Breakdown table below still holds, with these adjustments:
+- **+€25–50** waterjet: two 10 mm 6082 front strips and a 10 mm 6082 top cover (1.25 kg) replace the 1.5 mm steel covers.
+- **−€10–20** laser steel and powder coat: the two 1.5 mm covers drop out.
+- **+€3** fasteners.
+- **+€10–30** rack pins with positive retention (clevis pins + cotters, or sleeves for the 5/8" magpins you already own). No rack anchoring: the rack is wall-mounted.
+
+Net: about **+€30–65**. All of these are my estimates.
+
 ## Breakdown
 
 | Category | Low | Likely | High | Share | Basis |

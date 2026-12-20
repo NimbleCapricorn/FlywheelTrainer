@@ -8,6 +8,8 @@ This is a physical yo-yo (isoinertial) flywheel trainer that you can build cheap
 - **`BOM.md` / `BOM.csv`**: bought, laser/waterjet and turned parts, with part numbers.
 - **`ASSEMBLY.md`**: the pre-order checks, who gets which files, the assembly order, slip-pack calibration and commissioning.
 
+**This branch adds a 180-degree strap exit (2026-12-19, section 9):** the strap can now leave anywhere from straight down, through straight out toward the user, to straight up. The front and top of the reel housing are open along a 26 mm slot. Rev B as released is still one switch away: `YOYO_EXIT=down python3 yoyo.py`.
+
 **Read section 0 of `ASSEMBLY.md` before ordering.** A few catalogue dimensions need checking against the exact parts you buy.
 
 The module hangs on the **same rack bracket** (the drive's 4 × M10 spine pattern). Its strap drops on the **same line** as the motorized drive's rope (X −303, Y −178). Its bottom plate carries the **same hanger bolt pattern**. So the platform receiver, the platform carriage and the swivel head all work with either module. The only change to them is a strap roller in place of the rope sheave (same axle, same bearings).
@@ -31,7 +33,7 @@ The user pulls a strap that is wound on a reel. This spins the shaft and the dis
 | Disc hub | A 28 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then a spacer ring and a cap go on, held by a **ball-lock pin** on a lanyard |
 | Discs | Five laser-cut steel discs, 28 kg in total (see the ladder below). DXF files are in `dxf/` |
 | Shaft lock | A GN 617.1-8 plunger in a waterjet-cut bracket over the hub flange. It drops into one of 4 radial holes so the shaft can't turn while you change discs |
-| Guards | A Ø450 guard (2 mm ring on the outboard plate, a rolled 1.5 mm perforated drum, and a lid on 3 knobs) around the discs. The reel is enclosed by the spine, the side plates, and the front and top covers. The strap leaves through a 32 × 72 slot in the bottom plate |
+| Guards | A Ø450 guard (2 mm ring on the outboard plate, a rolled 1.5 mm perforated drum, and a lid on 3 knobs) around the discs. The reel is enclosed by the spine, the side plates, the bottom plate, and the front and top covers, except for the **26 mm strap slot that runs from under the reel, over the front, to the top** (section 9). Rev B had a 32 × 72 slot in the bottom plate only |
 | Motor-ready | The plain pulley seat (taper-lock pulley) and 4 × Ø9 holes (M8) in the tall inboard side plate for a future motor bracket. The 22T:72T HTD 8M stage, bracket and M8325s are drawn **ghosted** |
 
 ![open](renders/02_iso_open.png)
@@ -192,6 +194,73 @@ Here α comes from the encoder, τ_motor from the measured current, and I from a
 
 ![rep 2](plots/motor_boost_rep2.png)
 
+## 9. 180-degree strap exit (2026-12-19, `exit_arc_output.txt`, from `source/exit_arc.py`)
+
+**What "180 degrees" means here.** The strap can leave the machine anywhere in a half-circle: from straight down (0°), through straight out toward the user (90°), to straight up (180°). That half-circle lies in the reel's own plane (X −303, the plane the strap already runs in). Sideways pulls, along the shaft, are not part of it (see "What it doesn't do" below).
+
+![fan](renders/07_exit_fan_side.png)
+![open](renders/08_exit_open_iso.png)
+
+### Why the reel needs no new moving parts
+
+- A strap wound on itself just leaves the pack at a tangent. Changing the exit direction only changes where on the pack it leaves. **Nothing has to follow the strap**: no level-wind, no fairlead, no swivel.
+- This is different from the motor drive's rope drum. There the rope must reach the drum at a small fleet angle to lay in its grooves, so its exit direction is tied to the level-wind or the drum position (see `drum-direct/`).
+- CAD sweep: 0–180° in 10° steps, both winding directions, empty and full reel. **The strap touches nothing**: frame, covers, guard, shaft lock, hub, discs, or the later motor stage.
+
+### What changed in the frame (all generated from `source/yoyo.py`, `P["strap_exit"] = "arc180"`)
+
+| Part | Rev B | 180-degree exit |
+|---|---|---|
+| Bottom plate | 32 × 72 slot | **Fork**: a 26 mm slot from behind the reel (Y −142) out through the front edge. Slot edges R3 |
+| Front cover | one 1.5 mm DC01 sheet | **Two 10 mm 6082 strips** with the 26 mm slot between them. They are now the handle stop after a let-go (below) |
+| Top cover | 1.5 mm DC01 sheet | **10 mm 6082 fork**, the slot continues over the top. 3 × M6 from the tall inboard plate into its edge, because the handle can land on it |
+| Top tie | in front of the reel, Y −252..−272 | **Moved behind the reel**, Y −120..−140: the upward strap passes 10 mm in front of it |
+| Hanger holes (swivel head) | X −325 / −290 | **X −329 / −270**, on the centres of the fork's two prongs. The old front pair would sit in the new slot. The swivel-head hanger is rebuilt with `HANGER_PATTERN=yoyo_arc` (wider plates, `parts/hanger_arc180.step`); the drive's default hanger is unchanged |
+
+Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in a straight pull. The reel's 23 mm gap lets the strap float only ±1.5 mm, so the slot edges also keep the strap between the reel flanges.
+
+### Does it need additional components?
+
+- **Yes, a few, all static:**
+  - the re-cut parts in the table above
+  - 3 × M6 screws for the top cover
+  - **rack anchoring** (below)
+- **The handle bumper becomes structural.** For direct pulls, after a let-go the bumper stops on the slot mouth, not on a carriage roller. The slip clutch then holds it there with up to 3.6 kN. That is why the front strips and the top cover are now 10 mm aluminium: 1.5 mm steel would fold (about 2,400–2,800 MPa by hand calculation, against 55–63 MPa for 10 mm 6082). The bumper must stay wider than the slot; Ø60 leaves 17 mm of bearing each side.
+- **The swivel head is still needed for flies** (below). Its hanger must be re-drilled or rebuilt to the new hole pattern.
+
+### Is it a safety hazard? What changes
+
+1. **The rack can tip or lift. This is the big one.** A horizontal pull at height h tips the rack about its front feet with F × h. An upward pull lifts it with F. With an assumed 80 kg rack and 0.6 m from the front feet to its centre of mass:
+   - At the working 1.31 kN, a horizontal pull at 1 m is **2.8 ×** the rack's restoring moment.
+   - An upward pull **lifts** an 80 kg rack (1,310 N against 785 N).
+   - At the 3.6 kN slip cap, even a horizontal pull at 0.3 m tips it.
+   
+   **The rack must be bolted to the platform the user stands on, to the floor, or to a wall before any 90–180° pull.** *Your rack is already wall-mounted (2026-12-19), so no anchoring hardware is bought. Check that the wall anchors can take the pull-out: a horizontal pull now levers the rack away from the wall.* Today's downward pulls through the platform carriage close the force loop inside rack + platform. The swivel-head rows already had this problem, so it isn't new, but it now applies to every direct pull. (Rack mass and base are assumptions; put the real numbers into `exit_arc.py`.)
+2. **More of the reel is reachable.** The slot is 26 mm wide and now runs over the front and top. ISO 13857 (table 4, age 14+) asks for **≥ 850 mm** from a 20–30 mm slot to the danger point, or 200 mm if the slot is 65 mm long or less ([summary table](https://www.troax.com/app/uploads/Brochure-Safety-Guide_EN.pdf)). The pack is 79–154 mm behind the mouth, so **the slot does not meet that distance, and rev B's 32 mm bottom slot didn't either**. ISO 13857 is a machinery standard, not a fitness-equipment one. Still, it means fingers can reach the in-running nip where the strap winds onto a pack turning at up to 1,300 rpm. With the exit facing the user at chest or face height, loose clothing, hair or a finger near the mouth during a rep is now more likely. Rules:
+   - hands only on the handle
+   - tie back long hair
+   - shaft lock in before touching the strap near the machine
+   
+   A narrower slot isn't possible with a 20 mm strap.
+3. **Let-go.** The handle now flies straight back at the machine, horizontally or downward, instead of into a carriage near the floor. Nobody should stand between the user and the module. The flywheel energy left at that point (about 250–560 J, section 8) is dissipated by the slip clutch, as before.
+4. **Strap break.** Dyneema stores little elastic energy: about 2 J per metre at 1.31 kN, and 15 J at the 3.6 kN cap (assuming ~3 % strain at break). So snap-back of the strap itself is mild. The real hazards are:
+   - the user falling backward when the load vanishes in a row or face pull (the same as any cable machine)
+   - the free strap tail flailing on the spinning reel, now with the slot facing the user
+   
+   The proof-load test of every sewn termination (5.4 kN, ASSEMBLY) becomes more important, not less.
+5. **Off-plane pulls rub.** A pull more than about **2–3° out of the strap plane** presses the strap on a slot edge. At 1.31 kN, 10° off-plane is about 230 N on the edge, roughly 140 W of friction heat at 2 m/s. UHMWPE should not run hot: the advice is to avoid long use above ~90 °C, and it starts to melt at ~130–150 °C ([UHMWPE](https://en.wikipedia.org/wiki/Ultra-high-molecular-weight_polyethylene)). Edges are R3 (ISO 20957-1 asks r ≥ 2.5 mm on accessible edges, [draft clause 5.3.2](https://cdn.standards.iteh.ai/samples/81908/b8b56fece3e2476fa099c53f6a12e7dc/ISO-FDIS-20957-1.pdf)). But **direct pulls must be made standing in line with the strap**: 303 mm outboard of the upright centre.
+
+### What it doesn't do
+
+- **No sideways exit.** A flat strap cannot bend sideways (in its own width). A sideways pull would make it climb the reel flanges and saw on the slot edges. **Flies and other off-plane pulls still go through the swivel head**, which twists the strap instead of bending it.
+- **Rack pins need positive retention.** The bracket hangs on two pins through the upright's 1" (25.5 mm) holes, and the model shows plain headed pins. With pulls from 0° to 180°, use one of these:
+  - **Option A:** 1" lynch-pin style rack pins (in the BOM; you don't have these yet).
+  - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin and its own nut only stop it sliding out.
+
+  A bare 5/8" pin in a 1" hole is strong enough (37 MPa shear, `exit_arc_output.txt`), but it has 9.6 mm of play. The bracket would drop and knock, and the hole edge would take the load on a line. A separate 5/8" hole isn't possible without drilling the upright.
+- **The rack bracket sees new load directions.** At 90° the 1.09 kN·m sideways moment becomes torsion about the upright. By hand that is about 7 kN per pin per upright wall at the slip cap, against roughly 25 kN of bearing capacity (3 mm wall assumed). At 180° the module is pulled up the rack; the D25 pins hold in either direction. The open bracket FEA should now cover 0–180°.
+- **Not applied to the motor drive.** Its rope needs a fleet-angle-controlled path (level-wind, or drum-direct's socket ring), so a 180° exit there is a different job.
+
 ## Rev B: cheaper turned parts (2026-12-17)
 
 The turned parts were 43 % of the cost. Rev B keeps the slip clutch and the yo-yo function as they were, and changes only how 3 parts are made:
@@ -245,9 +314,10 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 
 1. **Nothing retracts the strap.** The first rep is a spin-up pull. Teach "start with 2–3 sub-maximal reps."
 2. **Reversal:** a heavy flywheel pulls you back in at the bottom with the energy you gave it. Footing on the platform matters, and harness and belt choice matter for squats (see the review's spine-loading notes).
-3. **Letting go:** the handle flies back to the carriage roller. Fit a Ø60 rubber bumper on the handle end, so it stops against the cheeks rather than being drawn in. The slip pack then caps the stop force.
+3. **Letting go:** the handle flies back to the carriage roller (or, for direct pulls with the 180-degree exit, to the slot mouth, see section 9). Fit a Ø60 rubber bumper on the handle end, so it stops against the cheeks rather than being drawn in. The slip pack then caps the stop force.
 4. **Disc changes:** only with the shaft locked (plunger in) and the strap slack. The ball-lock pin is on a lanyard.
-5. **Spin-down:** at 600 J, the flywheel coasts for a long time between sets. A bicycle disc-brake caliper on the hub flange is a cheap optional addition. It isn't modelled.
+5. **Rack anchoring (180-degree exit):** bolt the rack to the platform or floor before any pull from 90° to 180°. Section 9, item 1.
+6. **Spin-down:** at 600 J, the flywheel coasts for a long time between sets. A bicycle disc-brake caliper on the hub flange is a cheap optional addition. It isn't modelled.
 
 ## Open items (not verified)
 
@@ -273,8 +343,9 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 | `sizing_output.txt`, `sizing_results.json` | All the numbers above |
 | `motor_boost_output.txt`, `motor_boost.json`, `plots/motor_boost_*.png` | Section 8: phase detection, boost and let-go simulation (`source/motor_boost.py`) |
 | `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
-| `renders/` | 6 images |
-| `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 render.py && python3 drawings.py && python3 bom.py` |
+| `renders/` | 8 images (07–08: the 180-degree exit) |
+| `exit_arc_output.txt`, `exit_arc_results.json`, `parts/hanger_arc180.step` | Section 9: clearance sweep, bracket loads vs angle, rack stability, let-go stop, strap rubbing (`source/exit_arc.py`); the re-drilled swivel-head hanger |
+| `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 exit_arc.py && python3 render.py && python3 drawings.py && python3 bom.py` (`YOYO_EXIT=down` for rev B's bottom-only exit) |
 
 ## Sources
 

@@ -7,6 +7,8 @@ import vtk
 import cadquery as cq
 from cadquery import Vector as V
 import yoyo as Y
+if Y.ARC:
+    os.environ["HANGER_PATTERN"] = "yoyo_arc"      # hanger holes on the bottom plate's prongs (180-degree exit)
 import machine_head as MH
 import carriage as CR
 from parts import box
@@ -85,7 +87,7 @@ items_h = [p for p in mod if p[3] not in ("strap",)] + head_items + [("strap", s
            ("handle", cq.Solid.makeTorus(30, 6, V(XR, e[0], e[1]), V(0, 0, 1)), Y.BLACK, "strap")]
 A2 = actors_for(items_h)
 shot("04_machine_head_row.png", A2, (XR - 1500, YS - 1300, 100), (XR, YS - 250, -380), zoom=1.2, ghost=("retrofit", "guard", "guard_lid"),
-     title="Rows / flies / face pulls: the existing swivel head bolts under the yo-yo frame (same hanger pattern); strap roller instead of the sheave")
+     title="Rows / flies / face pulls: the existing swivel head bolts under the yo-yo frame (hanger re-drilled to the prong pattern); strap roller instead of the sheave" if Y.ARC else "(same hanger pattern); strap roller instead of the sheave")
 
 # ---------- platform scene (carriage frame: Z = 0 platform top), module at its lowest stop
 dz = -CR.plat_t + CR.P["drive_min_above_floor"] - Y.GEO["guard_lowest_z"]
@@ -104,3 +106,16 @@ shot("05_platform_lowest_stop.png", A3, (XR - 1700, YS - 1900, 900), (XR, YS - 3
      title=f"Squats / deadlifts: module at its lowest stop (guard 200 mm off the floor), strap to the platform carriage")
 shot("06_retrofit.png", A1, (XR + 900, YS - 1300, 700), (XR + 80, YS, 80), zoom=1.7, hide=("rack",), ghost=("guard", "guard_lid"),
      title="Motor-ready: plain pulley seat (taper-lock pulley) + 4 x M8 bracket holes now; 22T:72T 8M stage + M8325s bolt on later")
+
+# ---------- 180-degree exit (2026-12-19)
+if Y.ARC:
+    poses = [(0, +1), (45, -1), (90, -1), (135, +1), (180, +1)]
+    fan = [(n, s, c, g) for (n, s, c, g) in mod if g != "strap"]
+    for th, sd in poses:
+        fan.append((f"strap {th}", Y.strap_leg(th, length=650.0, side=sd), Y.STRAP, "strap"))
+    A4 = actors_for(fan)
+    shot("07_exit_fan_side.png", A4, (XR + 1800, YS - 150, 0), (XR, YS - 230, 0), zoom=1.3, up=(0, 0, 1),
+         hide=("rack", "guard", "guard_lid", "retrofit", "discs", "hub"), clip=((XR + 11, 0, 0), (-1, 0, 0)),
+         title="Section on the strap plane: the strap may leave anywhere from straight down to straight up (5 poses shown)")
+    shot("08_exit_open_iso.png", A4, (XR + 1000, YS - 1500, 800), (XR, YS - 120, 20), zoom=1.7, hide=("rack",), ghost=("retrofit", "guard", "guard_lid"),
+         title="Front and top opened: 26 mm slot (10 mm front strips, top cover, forked bottom plate)")

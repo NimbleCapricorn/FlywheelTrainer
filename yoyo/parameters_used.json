@@ -68,7 +68,16 @@
   "belt_L": 800.0,
   "motor_angle_deg": 90.0,
   "payout_shown": 0.5,
-  "strap_stub": 420.0
+  "strap_stub": 420.0,
+  "strap_exit": "arc180",
+  "exit_slot_w": 26.0,
+  "exit_pose_deg": 90.0,
+  "tie_y_back": -120.0,
+  "hanger_x_arc": [
+   -329.0,
+   -270.0
+  ],
+  "mouth_t": 10.0
  },
  "catalogue": {
   "UCF205": {
@@ -180,6 +189,17 @@
   ],
   "shaft_length": 255.5,
   "belleville_stack_working": 8.100000000000001,
-  "side_plate_inner_gap": 91.5
+  "side_plate_inner_gap": 91.5,
+  "strap_exit": "arc180",
+  "exit_slot": [
+   -316.0,
+   -290.0,
+   -142.0
+  ],
+  "strap_fan_rear_y": -150.4,
+  "top_tie_y": [
+   -140.0,
+   -120.0
+  ]
  }
 }

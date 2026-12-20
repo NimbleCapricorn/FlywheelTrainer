@@ -1,0 +1,72 @@
+=== 1. Strap clearance over the 180-degree fan (CAD sweep) ===
+exit mode: arc180, slot 26 mm wide (strap 20), strap plane X = -303.0
+  0..180 deg in 10 deg steps, both wrap directions, empty and full reel: no contact with frame, covers, guard, lock, hub, discs or the later motor stage
+  side clearance strap edge -> slot edge: 3.0 mm each side (in-plane pull)
+  off-plane pull touches the slot edge beyond about 3.2 deg (front face (90 deg), pack -> mouth 79 mm)
+  off-plane pull touches the slot edge beyond about 1.7 deg (bottom face (0 deg), pack -> mouth 154 mm)
+  off-plane pull touches the slot edge beyond about 2.3 deg (top face (180 deg), pack -> mouth 112 mm)
+
+=== 2. Load on the rack bracket vs exit angle ===
+strap line at X -303, Y -178 (upright centre X = Y = 0); bracket pins D25 at Z -254 / -51
+  theta | F | Fy (out) | Fz (down -) | M about X at pin centroid | M about Y (sideways) | torsion about the upright | pin shear max
+    0 |  1310 |     -0 |  -1310 |    233 N m |   -397 N m |      0 N m |  1321 N
+   45 |  1310 |   -926 |   -926 |    306 N m |   -281 N m |    281 N m |  1642 N
+   90 |  1310 |  -1310 |     -0 |    200 N m |     -0 N m |    397 N m |  1181 N
+  135 |  1310 |   -926 |    926 |    -24 N m |    281 N m |    281 N m |   665 N
+  180 |  1310 |     -0 |   1310 |   -233 N m |    397 N m |      0 N m |  1321 N
+    0 |  3590 |     -0 |  -3590 |    639 N m |  -1088 N m |      0 N m |  3621 N
+   45 |  3590 |  -2539 |  -2539 |    839 N m |   -769 N m |    769 N m |  4501 N
+   90 |  3590 |  -3590 |     -0 |    547 N m |     -0 N m |   1088 N m |  3236 N
+  135 |  3590 |  -2539 |   2539 |    -65 N m |    769 N m |    769 N m |  1823 N
+  180 |  3590 |     -0 |   3590 |   -639 N m |   1088 N m |      0 N m |  3621 N
+  Pins: D25 steel in double shear ~ 2 x 491 mm2 -> > 100 kN; upright wall bearing 25 x 3 mm per wall ~ 25-30 kN (S235, ASSUMED 3 mm wall).
+  At 90 deg the 1.09 kN m sideways moment turns into the same torsion about the upright: carried by the pins bearing on
+  the two upright walls 75 mm apart -> about Mz/0.075/2 per pin per wall.
+  -> 7.3 kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand; the bracket FEA (open item) must now cover 0-180 deg.
+  Pin options (2026-12-19): load per pin per upright wall up to ~7.3 kN (torsion case) on a 3 mm wall (ASSUMED).
+    1 in solid pin / clevis pin Ø25                         : shear   15 MPa, bearing on the wall   97 MPa, diametral play  0.5 mm
+    5/8 in pin bare in the 1 in hole                        : shear   37 MPa, bearing on the wall  152 MPa, diametral play  9.6 mm
+    5/8 in pin inside a 25 x 4.5 sleeve (sleeve carries it) : shear   25 MPa, bearing on the wall   97 MPa, diametral play  0.5 mm
+  All three are strong enough (mild steel shear ~135 MPa, bearing allowance ~600 MPa). The bare 5/8 in pin fails on PLAY:
+  9.6 mm lets the bracket drop and knock as the load swings between pull directions and between sets; the edge of
+  the hole is then loaded on a line and peens. So 5/8 in pins only through a sleeve, where they act as retainers.
+
+=== 3. Rack stability (rack mass and base ASSUMED: 80 kg, front feet 0.60 m in front of the rack's centre of mass) ===
+  restoring moment about the front feet 471 N m; rack weight 785 N
+  horizontal pull (90 deg), working 1.31 kN, module at 0.3 m: tipping moment   393 N m =  0.8 x restoring  -> stable
+  horizontal pull (90 deg), working 1.31 kN, module at 1.0 m: tipping moment  1310 N m =  2.8 x restoring  -> TIPS
+  horizontal pull (90 deg), working 1.31 kN, module at 1.8 m: tipping moment  2358 N m =  5.0 x restoring  -> TIPS
+  upward pull (180 deg), working 1.31 kN: uplift 1310 N vs rack weight 785 N -> LIFTS
+  horizontal pull (90 deg), slip cap 3.59 kN, module at 0.3 m: tipping moment  1077 N m =  2.3 x restoring  -> TIPS
+  horizontal pull (90 deg), slip cap 3.59 kN, module at 1.0 m: tipping moment  3590 N m =  7.6 x restoring  -> TIPS
+  horizontal pull (90 deg), slip cap 3.59 kN, module at 1.8 m: tipping moment  6462 N m = 13.7 x restoring  -> TIPS
+  upward pull (180 deg), slip cap 3.59 kN: uplift 3590 N vs rack weight 785 N -> LIFTS
+  Downward pull standing on a platform that is bolted to the rack closes the force loop inside rack + platform (today's case).
+  For 90 and 180 deg the user's feet push on whatever they stand on: anchor the rack to that (the platform, the floor or a wall).
+  The person's rack is WALL-MOUNTED (2026-12-19): no extra anchoring bought; check that the wall anchors are rated for
+  the pull-out this creates (horizontal 1.31 kN at module height h, levered over the anchor spacing).
+
+=== 4. Frame joints at the slip cap ===
+  90 deg: side plates pull away from the spine: 6 x M6 edge screws + 2 bottom-plate screws -> 449 N tension each
+          (sizing 10 had 0.6 kN tension at 0 deg). M6 8.8 into 6082 with 18 mm engagement: stripping ~ 8-10 kN -> OK.
+  180 deg: the module is pulled UP the rack: the D25 pins carry it in shear (they hold either direction); the clamp
+          bar is anti-rattle only. Same pin numbers as table 2. UCF205: load direction changes, magnitude doesn't (static SF 4.0).
+
+=== 5. Let-go: the handle bumper stops on the exit mouth ===
+  1.5 mm DC01 (rev B cover), outboard strip: 1795 N at 35 mm from the side plate ->   2792 MPa (6082-T6 yield ~250, DC01 ~210)
+  1.5 mm DC01 (rev B cover), inboard strip: 1795 N at 30 mm from the side plate ->   2433 MPa (6082-T6 yield ~250, DC01 ~210)
+  10 mm 6082 (arc180), outboard strip: 1795 N at 35 mm from the side plate ->     63 MPa (6082-T6 yield ~250, DC01 ~210)
+  10 mm 6082 (arc180), inboard strip: 1795 N at 30 mm from the side plate ->     55 MPa (6082-T6 yield ~250, DC01 ~210)
+  So the 1.5 mm steel covers would fold: the arc180 front strips and top cover are 10 mm 6082 (waterjet), slot edges R3.
+  The bumper must be wider than the slot in every direction: D60 rubber over a 26 mm slot leaves 17 mm bearing each side.
+
+=== 6. Strap break and off-plane rubbing ===
+  elastic energy in 1 m of strap at working 1.31 kN: 2.0 J (snap-back is small; a steel cable or a band stores far more)
+  elastic energy in 1 m of strap at slip cap 3.59 kN: 15.1 J (snap-back is small; a steel cable or a band stores far more)
+  The real break hazard is the user falling backward when the load vanishes (rows, face pulls at 90-180 deg),
+  and the free strap tail flailing on the spinning reel, now with the slot facing the user.
+  off-plane  5 deg at 1.31 kN: strap presses on the slot edge with  114 N; at 2.0 m/s, mu 0.3:   69 W of friction heat on a ~20 mm patch
+  off-plane 10 deg at 1.31 kN: strap presses on the slot edge with  228 N; at 2.0 m/s, mu 0.3:  137 W of friction heat on a ~20 mm patch
+  off-plane 20 deg at 1.31 kN: strap presses on the slot edge with  455 N; at 2.0 m/s, mu 0.3:  273 W of friction heat on a ~20 mm patch
+  UHMWPE: avoid long use above ~90 C, melting starts ~130-150 C (Wikipedia, DSM data). So: flies and other off-plane pulls
+  still go through the swivel head; direct pulls stay in the strap plane (stand in line with it, X = -303 from the upright).

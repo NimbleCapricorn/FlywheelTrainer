@@ -44,7 +44,19 @@ P = dict(
     guard_d=450.0, guard_ring_hole=170.0, cover_t=1.5,
     belt_L=800.0, motor_angle_deg=90.0,
     payout_shown=0.5, strap_stub=420.0,
+    # 2026-12-19: 180-degree strap exit. "arc180" = the strap may leave anywhere from straight down, through straight
+    # out toward the user, to straight up (in the reel's plane): front and top opened, bottom slot runs out to the front
+    # edge, top tie moved behind the strap fan, hanger holes moved onto the bottom plate's prongs.
+    # "down" = rev B as released (bottom slot only). Override with YOYO_EXIT=down.
+    strap_exit=os.environ.get("YOYO_EXIT", "arc180"),
+    exit_slot_w=26.0,              # strap 20 + 3 per side; the reel gap is 23, so the slot edges keep the strap inside the flanges
+    exit_pose_deg=float(os.environ.get("YOYO_EXIT_POSE", "90")),   # strap drawn in the model: 0 down, 90 toward the user, 180 up
+    tie_y_back=-120.0,             # arc180: top tie occupies Y -120..-140, behind the strap fan (fan is at Y <= -150.4)
+    hanger_x_arc=(-329.0, -270.0), # arc180: hanger M10 holes on the centres of the two bottom-plate prongs
+    mouth_t=10.0,                  # arc180: front strips and top cover become 10 mm 6082: the handle bumper stops against them
+                                   # with up to the slip cap (3.6 kN) after a let-go, which 1.5 mm steel can't take (exit_arc.py)
 )
+ARC = P["strap_exit"] == "arc180"
 XR, YS, ZS = A.XH, A.Y_ROPE, 0.0      # reel centre on the drive's drop line
 pt = P["plate_t"]
 parts = []
@@ -152,9 +164,11 @@ def side_plate(name, x_face, ztop, extra_holes=(), extra_edge=()):
     h = U["J"]/2
     holes = [(YS, ZS, 60.0, "D60 clearance for the UC insert ring")]
     holes += [(YS + dy, ZS + dz, 11.0, "D11 for M10 (UCF205)") for dy in (-h, h) for dz in (-h, h)]
-    holes += [(-262.0, 120.0, 9.0, "D9 for M8 (top tie)") ] if ztop > 125 else []
+    holes += [((P["tie_y_back"] - 10.0) if ARC else -262.0, 120.0, 9.0, "D9 for M8 (top tie)")] if ztop > 125 else []
     holes += [(yy, zb - pt/2, 6.6, "D6.6 for M6 (into the bottom plate end)") for yy in bot_y]
     holes += list(extra_holes)
+    if ARC and ztop > 200:     # inboard plate rises above the top cover: 3 x M6 into the 10 mm top cover's edge
+        holes += [(yy, P["z_top_o"] + 5.0, 6.6, "D6.6 for M6 (into the top cover edge, arc180)") for yy in (-260.0, -205.0, -150.0)]
     edges = [(yb, zz, 1, 0, 5.0, 18.0, lab) for zz, lab in side_edge_back]
     edges += [(yf, zz, -1, 0, 4.2, 12.0, lab) for zz, lab in side_edge_front]
     edges += list(extra_edge)
@@ -178,17 +192,25 @@ flat("spine_plate", ("rect", XO_out, 40.0, P["spine_z0"], P["spine_z1"]), P["spi
      notes="Waterjet/laser, all holes through. 20 mm (not 12): it carries the strap's twist to the rack bracket, see sizing 10.")
 
 bp_holes = []
-bp_holes += [(xx, YS + dy, 11.0, "D11 for M10 (swivel-head hanger, same pattern as the drive)") for xx in (-325.0, -290.0) for dy in (-79.5, 79.5)]
-flat("bottom_plate", ("rect", XO_in, XI_in, yf, yb), pt, "EN AW-6082-T651", 1,
+sw2 = P["exit_slot_w"]/2; y_slot_rear = YS + 36.0
+if ARC:
+    bp_holes += [(xx, YS + dy, 11.0, "D11 for M10 (swivel-head hanger, arc180 pattern X -329/-270)") for xx in P["hanger_x_arc"] for dy in (-79.5, 79.5)]
+    bp_outline = ("poly", [(XO_in, yf), (XR - sw2, yf), (XR - sw2, y_slot_rear), (XR + sw2, y_slot_rear), (XR + sw2, yf), (XI_in, yf), (XI_in, yb), (XO_in, yb)])
+    bp_cut, bp_note = [], (f"Fork: strap slot {P['exit_slot_w']:.0f} wide, open to the front edge (180-degree exit). Round all slot edges R3 "
+                           "on both faces (the strap may bear on them in an off-plane pull). Prongs carry the hanger holes.")
+else:
+    bp_holes += [(xx, YS + dy, 11.0, "D11 for M10 (swivel-head hanger, same pattern as the drive)") for xx in (-325.0, -290.0) for dy in (-79.5, 79.5)]
+    bp_outline = ("rect", XO_in, XI_in, yf, yb)
+    bp_cut, bp_note = [("rect", XR - 16, XR + 16, YS - 36, YS + 36)], "Strap slot 32 x 72, edges broken R1 (strap must not touch: check after assembly)."
+flat("bottom_plate", bp_outline, pt, "EN AW-6082-T651", 1,
      ((0, 0, zb - pt), (1, 0, 0), (0, 1, 0), (0, 0, 1)), bp_holes,
      edge_holes=[(XR + dx, yb, 0, 1, 5.0, 18.0, "M6 x 18 deep (spine)") for dx in (-25.0, 30.0)]
                 + [(XO_in, yy, -1, 0, 5.0, 18.0, "M6 x 18 deep (outboard side plate)") for yy in bot_y]
                 + [(XI_in, yy, 1, 0, 5.0, 18.0, "M6 x 18 deep (inboard side plate)") for yy in bot_y],
-     cutouts=[("rect", XR - 16, XR + 16, YS - 36, YS + 36)],
-     notes="Strap slot 32 x 72, edges broken R1 (strap must not touch: check after assembly).")
+     cutouts=bp_cut, notes=bp_note)
 tie_len = XI_in - XO_in
 flat("top_tie", ("rect", 0.0, tie_len, 0.0, 20.0), 20.0, "EN AW-6082-T6 bar 20 x 20", 1,
-     ((XO_in, -252.0, 110.0), (1, 0, 0), (0, 0, 1), (0, -1, 0)),
+     ((XO_in, P["tie_y_back"] if ARC else -252.0, 110.0), (1, 0, 0), (0, 0, 1), (0, -1, 0)),
      edge_holes=[(0.0, 10.0, -1, 0, 6.8, 18.0, "M8 x 18 deep"), (tie_len, 10.0, 1, 0, 6.8, 18.0, "M8 x 18 deep")],
      notes="Saw-cut bar, both ends faced square, M8 x 18 tapped in each end. Top face carries 2 x M5 (top cover).")
 
@@ -282,7 +304,18 @@ phi = (-b_ + math.sqrt(b_*b_ + 4*a_*L))/(2*a_)
 r_out = rc0 + t*phi/(2*math.pi)
 add(f"strap wound ({L} m stored)", tube(2*r_out, P["core_d"] + 0.2, (XR - 10, YS, ZS), (XR + 10, YS, ZS)), STRAP, "strap")
 zt = zb - pt - P["strap_stub"]
-add("strap 20 x 1.1 Dyneema leaving the reel", box(XR - 10, XR + 10, YS - r_out - t/2, YS - r_out + t/2, zt, ZS), STRAP, "strap")
+def strap_leg(theta_deg, r=None, length=None, side=+1):
+    """Straight strap leaving the pack at angle theta (0 = down, 90 = toward the user, 180 = up), tangent on `side`."""
+    r = r_out if r is None else r; length = (P["strap_stub"] + 182.0) if length is None else length
+    th = math.radians(theta_deg); d = (-math.sin(th), -math.cos(th)); nrm = (d[1], -d[0])
+    p0 = (YS + side*r*nrm[0], ZS + side*r*nrm[1]); p1 = (p0[0] + d[0]*length, p0[1] + d[1]*length)
+    h = (nrm[0]*t/2, nrm[1]*t/2)
+    quad = [(p0[0] - h[0], p0[1] - h[1]), (p1[0] - h[0], p1[1] - h[1]), (p1[0] + h[0], p1[1] + h[1]), (p0[0] + h[0], p0[1] + h[1])]
+    return cq.Workplane("YZ", origin=(XR - 10, 0, 0)).polyline(quad).close().extrude(20.0).val()
+if ARC:
+    add(f"strap 20 x 1.1 Dyneema leaving the reel ({P['exit_pose_deg']:.0f} deg)", strap_leg(P["exit_pose_deg"]), STRAP, "strap")
+else:
+    add("strap 20 x 1.1 Dyneema leaving the reel", box(XR - 10, XR + 10, YS - r_out - t/2, YS - r_out + t/2, zt, ZS), STRAP, "strap")
 
 # ---- disc hub: datum = inner face (toward the bearing), axis toward -X
 hb_ = P["hub_flange_t"]; sp = P["spigot_len"]
@@ -353,6 +386,20 @@ flat("lock_bracket", ("poly", [(px, pz) for px, pz in lb_pts]), 20.0, "EN AW-608
 add("plunger GN 617.1-8-AK (into the hub rim)", fuse(cylZ(8, ZS + 52, ZS + 63, xl, YS), cylZ(16, ZS + 63, ZS + 84, xl, YS), cylZ(19, ZS + 84, ZS + 110, xl, YS),
     cylZ(31, ZS + 110, ZS + 126, xl, YS)), RED, "lock")
 
+# ============================================================ RACK PIN SLEEVE (option B, 2026-12-19): lets the person's 5/8" (15.9 mm)
+# screw-on magpins hold the bracket in the rack's 1" (25.5 mm) holes. The SLEEVE is the load pin (OD 25, through bracket +
+# upright); the 5/8" magpin passes through it and only retains it axially (its head traps the sleeve). Not in any assembly
+# STEP (the drive's plain pins sit there); exported to parts/ and drawn. Option A is a bought clevis pin + ring cotter (BOM).
+_u, _bt = 37.5, 8.0
+turned("rack_pin_sleeve", [(5.0, 38.0, "", "head (Ø38 x 5 washer welded on, or turned in one from Ø40 bar)"),
+                           (2*_u + 2*_bt + 1.0 + 1.0, 25.0, "-0.1", "body: through bracket + upright, protrudes 1 mm for the magpin head to bear on")],
+       [(0, 5.0 + 2*_u + 2*_bt + 2.0, 16.0, "slide fit for a 5/8 in (15.9) pin")],
+       ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 93; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
+        "Check the 5/8 in magpin slides through; ream 16.2 if the tube is tight. Break both bore edges 0.5.",
+        "Qty 2 (one per bracket pin hole). The sleeve carries the load (~7 kN bearing per wall at the slip cap); the magpin only retains it.",
+        "The magpin's head goes on one side and its own nut on the far side, trapping the sleeve (the person's magpins come with nuts)."],
+       "E355+SR", 2, -_u - _bt - 0.5 - 5.0, +1, group="rack_opt", y=0.0, z=-50.8)
+
 # ============================================================ GUARDS (laser-cut 1.5-2 mm DC01) and covers
 gd = P["guard_d"]
 gx1 = XO_out                                    # ring sits on the outboard plate face
@@ -377,16 +424,37 @@ flat("guard_lid", ("circle", gd/2 + 6.0), 2.0, "DC01 2 mm (or 4 mm polycarbonate
      ((gx0 - 2.0, YS, ZS), (0, 1, 0), (0, 0, 1), (1, 0, 0)),
      [(0.95*gd/2*math.cos(math.radians(a)), 0.95*gd/2*math.sin(math.radians(a)), 6.6, "D6.6 for M6 knob (GN 5337.1 class)") for a in (0, 120, 240)],
      colour=GUARD, group="guard_lid", notes="Three captive knobs into rivet nuts on the drum tabs.")
-flat("front_cover", ("rect", XO_out, XI_out, zb - pt, P["z_top_o"]), P["cover_t"], "DC01 1.5 mm", 1,
-     ((0, yf, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)),
-     [(xc, zz, 5.5, "D5.5 for M5") for xc in (XO_out + pt/2, XI_in + pt/2) for zz, _ in side_edge_front],
-     colour=(0.70, 0.85, 0.95), group="guard", notes="Closes the reel from the user side.")
-flat("top_cover", ("rect", XO_out, XI_in, yf, yb), P["cover_t"], "DC01 1.5 mm", 1,
-     ((0, 0, P["z_top_o"]), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
-     [(XO_out + pt/2, yy, 5.5, "D5.5 for M5 (outboard plate top edge)") for yy in (-230.0, -110.0)]
-     + [(XO_in + tie_len*f, -262.0, 5.5, "D5.5 for M5 (top tie)") for f in (0.3, 0.7)],
-     colour=(0.70, 0.85, 0.95), group="guard", notes="Remove to reach the KM 5 nut with an HN 5 hook spanner.")
-FLAT["top_tie"]["notes"] += " Drill/tap 2 x M5 x 10 in the top face at 30 % and 70 % of the length."
+TRIM = (" Round both slot edges R3 on both faces and polish (strap bears on them in an off-plane pull; ISO 20957-1 asks r >= 2.5 on accessible edges)."
+        " The handle bumper stops against this part after a let-go: up to 3.6 kN at the slip cap.")
+mt = P["mouth_t"]
+if ARC:
+    tie_hx = (P["hanger_x_arc"][0], P["hanger_x_arc"][1])                    # top tie M5 holes on the prong centres too
+    for nm_, xa, xb, xc in (("front_cover_outboard", XO_out, XR - sw2, XO_out + pt/2), ("front_cover_inboard", XR + sw2, XI_out, XI_in + pt/2)):
+        flat(nm_, ("rect", xa, xb, zb - pt, P["z_top_o"] + mt), mt, "EN AW-6082-T651", 1,
+             ((0, yf, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)), [(xc, zz, 5.5, "D5.5 for M5") for zz, _ in side_edge_front],
+             colour=(0.70, 0.85, 0.95), group="guard",
+             notes=f"One of two front strips: the {P['exit_slot_w']:.0f} mm gap between them is the strap's exit slot (180-degree exit)." + TRIM)
+    flat("top_cover", ("poly", [(XO_out, yf), (XR - sw2, yf), (XR - sw2, y_slot_rear), (XR + sw2, y_slot_rear), (XR + sw2, yf),
+                                (XI_in, yf), (XI_in, yb), (XO_out, yb)]), mt, "EN AW-6082-T651", 1,
+         ((0, 0, P["z_top_o"]), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
+         [(XO_out + pt/2, yy, 5.5, "D5.5 for M5 (outboard plate top edge)") for yy in (-230.0, -110.0)]
+         + [(xx, P["tie_y_back"] - 10.0, 5.5, "D5.5 for M5 (top tie)") for xx in tie_hx],
+         edge_holes=[(XI_in, yy, 1, 0, 5.0, 15.0, "M6 x 15 deep (from the inboard side plate)") for yy in (-260.0, -205.0, -150.0)],
+         colour=(0.70, 0.85, 0.95), group="guard",
+         notes="Fork: the slot continues the front gap over the top (strap can leave straight up). Remove to reach the KM 5 nut." + TRIM)
+    FLAT["top_tie"]["notes"] += (f" Drill/tap 2 x M5 x 10 in the top face at {tie_hx[0] - XO_in:.0f} and {tie_hx[1] - XO_in:.0f} mm from the outboard end. "
+                                 "arc180: the tie sits BEHIND the reel (Y -120..-140) so the upward strap passes in front of it.")
+else:
+    flat("front_cover", ("rect", XO_out, XI_out, zb - pt, P["z_top_o"]), P["cover_t"], "DC01 1.5 mm", 1,
+         ((0, yf, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)),
+         [(xc, zz, 5.5, "D5.5 for M5") for xc in (XO_out + pt/2, XI_in + pt/2) for zz, _ in side_edge_front],
+         colour=(0.70, 0.85, 0.95), group="guard", notes="Closes the reel from the user side.")
+    flat("top_cover", ("rect", XO_out, XI_in, yf, yb), P["cover_t"], "DC01 1.5 mm", 1,
+         ((0, 0, P["z_top_o"]), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
+         [(XO_out + pt/2, yy, 5.5, "D5.5 for M5 (outboard plate top edge)") for yy in (-230.0, -110.0)]
+         + [(XO_in + tie_len*f, -262.0, 5.5, "D5.5 for M5 (top tie)") for f in (0.3, 0.7)],
+         colour=(0.70, 0.85, 0.95), group="guard", notes="Remove to reach the KM 5 nut with an HN 5 hook spanner.")
+    FLAT["top_tie"]["notes"] += " Drill/tap 2 x M5 x 10 in the top face at 30 % and 70 % of the length."
 
 # ============================================================ MOTOR-READY (ghosted, not in this release)
 pd = lambda T: T*8/math.pi
@@ -412,7 +480,9 @@ GEO = dict(reel_centre_x=XR, shaft_y=YS, bearing_centres_x=(XB_o, XB_i), bearing
            reel_from_bearings=(XR - XB_o, XB_i - XR), reel_x=(x_rf_o, x_rf_i), disc_stack_x=(x_stack_end, x_hub1),
            hub_overhang_from_bearing=XB_o - (x_stack_end + x_hub1)/2, guard_lowest_z=ZS - gd/2, frame_lowest_z=P["spine_z0"],
            belt_centre_distance=C2, motor_centre=(MY, MZ), strap_radius_shown=r_out, shaft_x=(x_sh_o, x_sh_i),
-           shaft_length=x_sh_i - x_sh_o, belleville_stack_working=bv_len, side_plate_inner_gap=XI_in - XO_in)
+           shaft_length=x_sh_i - x_sh_o, belleville_stack_working=bv_len, side_plate_inner_gap=XI_in - XO_in,
+           strap_exit=P["strap_exit"], exit_slot=(XR - sw2, XR + sw2, y_slot_rear), strap_fan_rear_y=YS + 27.6,
+           top_tie_y=(P["tie_y_back"] - 20.0, P["tie_y_back"]) if ARC else (-272.0, -252.0))
 
 GROUPS_MODULE = {"frame", "bearing", "shaft", "slip", "strap", "hub", "discs", "guard", "guard_lid", "lock"}
 def build(groups, name="yoyo"):
@@ -466,5 +536,13 @@ if __name__ == "__main__":
         write_dxf(nm, d, f"{OUT}/dxf/{tag}.dxf")
         if nm in by_name:
             cq.exporters.export(cq.Workplane().add(by_name[nm]), f"{OUT}/parts/{nm}.step")
+    if ARC:      # the swivel-head hanger with the arc180 bolt pattern (machine_head.py, HANGER_PATTERN=yoyo_arc)
+        os.environ["HANGER_PATTERN"] = "yoyo_arc"
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "carriage", "source"))
+        import io as _io, contextlib as _cl
+        with _cl.redirect_stdout(_io.StringIO()):
+            import machine_head as MH
+        hg = [s for n, s, c, g in MH.parts if n.startswith("hanger")][0]
+        cq.exporters.export(cq.Workplane().add(hg), f"{OUT}/parts/hanger_arc180.step")
     json.dump(dict(params=P, catalogue=CAT, derived=GEO), open(f"{OUT}/parameters_used.json", "w"), indent=1, default=float)
     print(json.dumps(GEO, indent=1, default=float))
