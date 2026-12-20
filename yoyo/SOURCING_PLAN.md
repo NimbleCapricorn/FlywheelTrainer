@@ -24,14 +24,12 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 | The 1.5 mm DC01 front and top covers drop out | Month 5 steel order (and powder coat) gets smaller | −€10–20 |
 | Bottom plate, side plates, top cover and top tie have new cut files and hole positions | Month 2 order: just send the files on this branch, not the rev B ones | €0 |
 | Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 20 | Month 3–4 small-parts order | +€3 |
-| ~~Rack anchoring~~ | Not needed: your rack is wall-mounted. To keep the wall anchors out of face pulls and rows, stand on a platform bolted to the rack's feet (README section 10) | €0 |
-| **1" lynch-pin rack pins (magpin style)** for the module bracket: 2 (or option B, 2 × `rack_pin_sleeve` for your own 5/8" magpins, which already have nuts) | **Month 2**, with the rack bracket | €20–40 (B: €10–25) |
-| **Rack pulley attachment** (README section 10): fabricator-welded bracket, a third strap roller, 2 × 6204-2RS, axle, and **2 more 1" lynch-pin rack pins** | **After month 5**, with the other strap rollers; you need it only for face pulls and rows | €130–250 |
-| Dyneema webbing: 4 m instead of 3 (the strap has to reach the pulley) | Month 1 strap order, if not yet bought; otherwise a 4 m strap later | +€5 |
+| ~~Rack anchoring~~ | Not needed: your rack is wall-mounted. Check that the wall anchors take a horizontal pull | €0 |
+| **Rack pins with positive retention**: either option A, 2 × Ø25 clevis pins (ISO 2341 B 25 × 100) + ring cotters, or 1" lynch-pin rack pins; or option B, 2 × `rack_pin_sleeve` for your 5/8" screw-on magpins (25 × 4.5 tube, Ø38 head) | **Month 2**, with the rack bracket | A: €15–30; B: €10–25 (tube + washer, or turned) |
 | Swivel-head hanger with the new hole pattern (X −329 / −270, `parts/hanger_arc180.step`) | "Later" step with the strap rollers. Nothing is built yet, so just order this version | €0 |
 | Handle bumper must stay wider than 50 mm (Ø60 is fine) | Month 5, unchanged | €0 |
 
-**Net: roughly +€35–75 before the pulley attachment**, mostly the thicker aluminium and the rack pins. The pulley attachment adds about €130–250 later.
+**Net: roughly +€30–65**, mostly the thicker aluminium and the rack pins.
 
 
 

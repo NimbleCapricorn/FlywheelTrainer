@@ -254,45 +254,12 @@ Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in 
 
 - **No sideways exit.** A flat strap cannot bend sideways (in its own width). A sideways pull would make it climb the reel flanges and saw on the slot edges. **Flies and other off-plane pulls still go through the swivel head**, which twists the strap instead of bending it.
 - **Rack pins need positive retention.** The bracket hangs on two pins through the upright's 1" (25.5 mm) holes, and the model shows plain headed pins. With pulls from 0° to 180°, use one of these:
-  - **Option A:** 1" lynch-pin style rack pins (in the BOM; you don't have these yet).
-  - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin and its own nut only stop it sliding out.
+  - **Option A:** a bought Ø25 clevis pin (ISO 2341 B 25 × 100) with a ring or linch cotter, or 1" lynch-pin style rack pins.
+  - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin only stops it sliding out.
 
   A bare 5/8" pin in a 1" hole is strong enough (37 MPa shear, `exit_arc_output.txt`), but it has 9.6 mm of play. The bracket would drop and knock, and the hole edge would take the load on a line. A separate 5/8" hole isn't possible without drilling the upright.
 - **The rack bracket sees new load directions.** At 90° the 1.09 kN·m sideways moment becomes torsion about the upright. By hand that is about 7 kN per pin per upright wall at the slip cap, against roughly 25 kN of bearing capacity (3 mm wall assumed). At 180° the module is pulled up the rack; the D25 pins hold in either direction. The open bracket FEA should now cover 0–180°.
 - **Not applied to the motor drive.** Its rope needs a fleet-angle-controlled path (level-wind, or drum-direct's socket ring), so a 180° exit there is a different job.
-
-## 10. Rack pulley attachment (2026-12-19, `pulley/`, from `source/pulley_attachment.py`)
-
-**What it's for.** Your plan: the yo-yo sits low on the rack with its exit pointing **up**. The strap runs up to a roller pinned higher on the same upright and leaves toward you, for face pulls, rows and high pulls. Your rack is wall-mounted.
-
-![pulley](pulley/pulley_iso.png)
-
-**What it is:**
-- An 8 mm S355 U-bracket like the module's, held by **2 × 1" lynch-pin rack pins**, 4 holes apart.
-- An SHS 80 × 80 × 5 arm reaching out to the strap plane (X −303).
-- 2 × 10 mm cheeks carrying a third `strap_roller` on 2 × 6204-2RS bearings and a Ø20 axle.
-
-The roller's rear tangent sits on the strap line coming up from the module, so the strap meets it square. Move the bracket up or down the holes to set the pull height.
-
-### Free body: the pulley does not unload the rack
-
-Take rack + module + pulley as one body. The strap between the module and the roller is internal: it pulls the module **up** and the roller **down** with the same F, and those cancel. What's left is your pull: **F toward you at the roller height h**. That is the same overturning load as a direct horizontal exit at that height (1.31 kN × 1.6 m = 2.1 kN·m working, 5.7 kN·m at the slip cap).
-
-Which parts carry it depends on where your feet push:
-- **Feet on the floor**, or on a platform not tied to the rack: the floor friction under the rack and the **wall anchors** carry it. If the rack's feet act as the pivot, the anchor pull-out is about F × h / H. With h 1.6 m and anchors at H 2.0 m, that is about 1.05 kN at working load and 2.9 kN at the slip cap.
-- **Feet on a platform bolted to the rack's feet** (or a foot bar bolted to the rack base): your feet push the platform toward the rack with F. That cancels the strap's pull inside rack + platform. **The wall anchors then see almost nothing**, and the couple goes through the rack-to-platform bolts. **This is what protects your anchors, not the pulley.** The platform is still to be built, so tie it to the rack's feet.
-
-### Sizing at the slip cap (3.59 kN, `pulley/pulley_output.txt`)
-
-| Item | Result |
-|---|---|
-| Roller resultant (90° wrap) | 5.1 kN, 45° down and toward you |
-| Rack pins, 1" | 4.1 kN per pin → ~4 MPa shear; ~9.9 kN bearing per upright wall → 132 MPa (3 mm wall assumed) |
-| Arm root, SHS 80 × 80 × 5 | 52 MPa bending + 8 MPa torsion → SF 6.5 to yield; 19 MPa stress range at working load (weld fatigue fine) |
-| Axle Ø20 | 57 MPa; 2 × 6204-2RS static SF 2.6 |
-| Strap | the module-to-roller leg (~1.3 m) is dead length, so buy **4 m** of webbing, not 3 |
-
-The weld carries load: have a fabricator do it (same advice as for the hub).
 
 ## Rev B: cheaper turned parts (2026-12-17)
 
@@ -377,7 +344,6 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 | `motor_boost_output.txt`, `motor_boost.json`, `plots/motor_boost_*.png` | Section 8: phase detection, boost and let-go simulation (`source/motor_boost.py`) |
 | `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
 | `renders/` | 8 images (07–08: the 180-degree exit) |
-| `pulley/` | Section 10: rack pulley attachment (STEP, weldment, renders, `pulley_output.txt`) |
 | `exit_arc_output.txt`, `exit_arc_results.json`, `parts/hanger_arc180.step` | Section 9: clearance sweep, bracket loads vs angle, rack stability, let-go stop, strap rubbing (`source/exit_arc.py`); the re-drilled swivel-head hanger |
 | `source/yoyo.py` (single source), `sizing.py`, `render.py`, `interfere.py`, `drawings.py`, `drawings_shift.py`, `bom.py` | CadQuery 2.x; renders need libosmesa6. Run from `source/`: `python3 sizing.py && python3 yoyo.py && python3 interfere.py && python3 exit_arc.py && python3 render.py && python3 drawings.py && python3 bom.py` (`YOYO_EXIT=down` for rev B's bottom-only exit) |
 
