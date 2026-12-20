@@ -241,7 +241,7 @@ seg = [(L_hub, d25, "h9", "hub seat (hub bored to suit), keyway 8 P9 x 4.0 x 25,
        (x_gr0 - (x_sh_o + L_hub), d25, "h9", "outboard UC205 seat (set screws, spot-face 2 x 90 deg)"),
        (CC["groove_w"], CC["groove_d"], "groove", "DIN 471 groove for A25 circlip, d 23.9 0/-0.21 x 1.3 H13, sharp inner corner R0.1 max"),
        (x_th0 - x_gr1, d25, "h9", "fixed flange (key 8x7x10), reel bushes, pressure plate (sliding key 8x7x20)"),
-       (x_th1 - x_th0, d25, "M25x1.5", "thread for KM 5, MB 5 tab slot 5 wide, M = 23"),
+       (x_th1 - x_th0, d25, "M25x1.5", "M25x1.5-6g thread for the KM 5 nut; keyway K3 runs on through it for the MB 5 washer tab"),
        (x_pul0 - x_th1, d25, "h9", "inboard UC205 seat (set screws)"),
        (x_sh_i - x_pul0, d25, "h9", "plain pulley seat for the later motor stage (taper-lock bush, no keyway)")]
 kw = [keyway_cut(x_sh_o + 3, x_sh_o + 28, d25, 4.0),
@@ -249,12 +249,11 @@ kw = [keyway_cut(x_sh_o + 3, x_sh_o + 28, d25, 4.0),
       keyway_cut(x_rf_i + 1.0, x_th1, d25, 4.0),                     # pressure plate (sliding) + MB 5 tab slot
       cylX(8.5, x_sh_o - 1, x_sh_o + 22, YS, ZS)]                    # M10 tap drill at the end
 turned("shaft", seg, [], [
-    "Stock: 42CrMo4+QT bright bar D25 h9 (cold drawn or peeled), 28-34 HRC, EN 10204 3.1. Saw to %.1f, face both ends." % (x_sh_i - x_sh_o),
-    "No turned-down diameters: the bar's own h9 surface is every seat. Straightness <= 0.05 over the length.",
-    "Lathe: M25x1.5 thread (single point or die, 6g) and the DIN 471 groove. Mill: 3 keyways DIN 6885 8 P9 x 4.0. Tap M10 x 22 centre.",
-    "MB 5 tab: the pressure-plate keyway runs on through the thread (5 mm tab sits in the 8 mm slot).",
-    "Do not substitute C45 or mild steel: the groove and thread are notches in rotating bending (sizing 11).",
-], "42CrMo4+QT", 1, x_sh_o, +1, extra_cuts=kw)
+    "Stock: 42CrMo4+QT (1.7225+QT) bright bar D25 h9, cold drawn or peeled; AISI 4140 pre-hardened (4140 HT / PH) is acceptable. Hardness 28-34 HRC, EN 10204 3.1 certificate. Overall length %.1f, face both ends, chamfer 0.5 x 45 deg." % (x_sh_i - x_sh_o),
+    "No turned-down diameters: the bar's own D25 h9 surface is every seat (h9 = 25.000 / 24.948). Straightness <= 0.05 over the length.",
+    "Circlip groove DIN 471 for A25: d 23.9 0/-0.21, width 1.3 H13 (1.30 / 1.44), from %.1f to %.1f, sharp inner corner R0.1 max. Thread M25x1.5-6g from %.1f to %.1f (16 long) for the KM 5 nut. Centre tap M10 x 22 deep at the datum end." % (x_gr0 - x_sh_o, x_gr1 - x_sh_o, x_th0 - x_sh_o, x_th1 - x_sh_o),
+    "Keyways K1-K3: DIN 6885, 8 P9 wide x 4.0 deep, all in line on one side (table on the drawing). Do not substitute C45 or mild steel: the groove and thread are notches in rotating bending (sizing 11).",
+], "42CrMo4+QT (or AISI 4140 pre-hard), 28-34 HRC", 1, x_sh_o, +1, extra_cuts=kw)
 add("circlip DIN 471 A25", tube(31.0, CC["groove_d"], (x_gr0 + 0.04, YS, ZS), (x_gr0 + 0.04 + CC["s"], YS, ZS)), BLACK, "slip")
 
 # ---- fixed friction flange (outboard of the reel) and pressure plate (inboard)

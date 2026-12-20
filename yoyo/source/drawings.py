@@ -23,11 +23,11 @@ def sheet(title, material, qty, notes):
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {REV}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
-    y = 0.64
     import textwrap
-    for n in list(notes) + [GEN]:
-        for k, ln in enumerate(textwrap.wrap(n, 210) or [""]):
-            tb.text(0.01, y, ("- " if k == 0 else "  ") + ln, fontsize=8, transform=tb.transAxes); y -= 0.052
+    lines = [(k, ln) for n in list(notes) + [GEN] for k, ln in enumerate(textwrap.wrap(n, 210) or [""])]
+    y, step = 0.64, min(0.052, 0.61/max(len(lines), 1))       # shrink the line pitch so long note lists stay inside the box
+    for k, ln in lines:
+        tb.text(0.01, y, ("- " if k == 0 else "  ") + ln, fontsize=8 if step >= 0.04 else 7.2, transform=tb.transAxes); y -= step
     return fig, ax
 
 def hdim(ax, x0, x1, y, txt, off=0):
@@ -49,10 +49,12 @@ def turned_sheet(name, d):
     for (z0, L, dia, tol) in bores:
         ax.add_patch(Rectangle((z0, -dia/2), L, dia, fill=True, fc="white", ec="k", lw=0.8, ls="--"))
         ax.text(z0 + L/2, 0, f"bore Ø{dia:g} {tol}", ha="center", va="center", fontsize=7.5, color="b")
-    for (z0, z1, lab) in d.get("marks", []):
-        rad = max(s[1] for s in segs)/2
-        ax.add_patch(Rectangle((z0, d.get("mark_r", rad) - 4.0), z1 - z0, 4.0, fill=False, ec="r", lw=0.9))
-        ax.text((z0 + z1)/2, d.get("mark_r", rad) + 2, lab, ha="center", va="bottom", fontsize=7, color="r")
+    z = 0.0
+    for (L, dia, tol, note) in segs:                                # threads: thin dashed minor-diameter lines
+        if tol.startswith("M"):
+            rm = dia/2 - 0.92
+            for sg in (1, -1): ax.plot([z, z + L], [sg*rm, sg*rm], "k--", lw=0.5)
+        z += L
     # chain dimensions underneath, diameters above
     z = 0.0; ybase = -dmax/2 - 14
     for i, (L, dia, tol, note) in enumerate(segs):
@@ -60,9 +62,30 @@ def turned_sheet(name, d):
         ax.text(z + L/2, dia/2 + 3 + (i % 2)*9, f"({i + 1}) Ø{dia:g} {tol}".strip(), ha="center", va="bottom", fontsize=8, weight="bold")
         z += L
     hdim(ax, 0, Ltot, ybase - 26, f"overall {Ltot:g}")
-    for i, (L, dia, tol, note) in enumerate(segs):
-        pass
-    ax.set_xlim(-15, Ltot + 15); ax.set_ylim(-dmax/2 - 50, dmax/2 + 30)
+    # keyways: red outline in the profile with a short tag INSIDE the shaft (no text above the profile, where the
+    # section labels are), then their own red dimension rows from the datum below the overall length, and a table.
+    kws = d.get("keyways", [])
+    ylo = ybase - 26
+    for k, (tag, z0, z1, w, depth, fit, use) in enumerate(kws):
+        r = dmax/2
+        ax.add_patch(Rectangle((z0, r - depth), z1 - z0, depth, fill=True, fc="white", ec="r", lw=0.9))
+        ax.text((z0 + z1)/2, r - depth - 1.0, tag, ha="center", va="top", fontsize=7.5, color="r", weight="bold")
+        yk = ylo - 11 - k*9
+        ax.plot([z0, z0], [-r, yk - 1], "r:", lw=0.5); ax.plot([z1, z1], [-r, yk - 1], "r:", lw=0.5)
+        ax.annotate("", (0, yk), (z0, yk), arrowprops=dict(arrowstyle="<->", lw=0.6, color="r"))
+        if z0 >= 12: ax.text(z0/2, yk + 0.5, f"{z0:g}", ha="center", va="bottom", fontsize=7, color="r")
+        else: ax.text(-2, yk, f"{z0:g}", ha="right", va="center", fontsize=7, color="r")
+        ax.annotate("", (z0, yk), (z1, yk), arrowprops=dict(arrowstyle="<->", lw=0.6, color="r"))
+        ax.text(z1 + 2, yk - 1.2, f"{tag}: {z1 - z0:g} long", ha="left", va="bottom", fontsize=7, color="r")
+    if kws:
+        ylo = ylo - 11 - len(kws)*9
+        ax.text(0, ylo - 4, "Keyways (DIN 6885, all on the same side, in line; positions from the datum = outboard end face):",
+                fontsize=8, weight="bold", va="top")
+        for k, (tag, z0, z1, w, depth, fit, use) in enumerate(kws):
+            ax.text(0, ylo - 11 - k*6.5, f"{tag}:  {w:g} {fit} wide x {depth:g} deep (t1) in the shaft,  from {z0:g} to {z1:g} ({z1 - z0:g} long).  {use}",
+                    fontsize=7.5, color="r", va="top")
+        ylo = ylo - 11 - len(kws)*6.5
+    ax.set_xlim(-15, Ltot + 15); ax.set_ylim(min(-dmax/2 - 50, ylo - 6), dmax/2 + 30)
     return fig
 
 from drawings_shift import shifted
@@ -120,10 +143,12 @@ def flat_sheet(name, d):
 
 # ------------------------------------------------------------------ marks (keyways etc.) for the turned drawings
 x0 = Y.x_sh_o
-Y.TURNED["shaft"]["marks"] = [(3, 28, "key 8P9 x 4.0"), (Y.x_fix0 + 0.5 - x0, Y.x_fix0 + 10.5 - x0, "key 8P9"),
-                              (Y.x_rf_i + 1 - x0, Y.x_th1 - x0, "keyway 8 N9 x 4.0 (sliding key + MB tab)"),
-                              (Y.x_gr0 - x0, Y.x_gr1 - x0, "DIN 471 groove")]
-Y.TURNED["shaft"]["mark_r"] = 12.5
+Y.TURNED["shaft"]["keyways"] = [
+    ("K1", 3.0, 28.0, 8, 4.0, "P9", "Hub seat: hub keyway JS9, key 8x7x25."),
+    ("K2", round(Y.x_fix0 + 0.5 - x0, 2), round(Y.x_fix0 + 10.5 - x0, 2), 8, 4.0, "P9", "Fixed friction flange: key 8x7x10, bonded in the flange notch."),
+    ("K3", round(Y.x_rf_i + 1 - x0, 2), round(Y.x_th1 - x0, 2), 8, 4.0, "P9",
+     "Pressure plate: key 8x7x20 (plate slides on it, notch 8.2); the slot runs on through the M25x1.5 thread for the MB 5 tab."),
+]
 
 def assembly_sheet(pdf):
     fig = plt.figure(figsize=(16.54, 11.69))
@@ -138,11 +163,17 @@ def assembly_sheet(pdf):
              "BOM and assembly sequence: BOM.md / ASSEMBLY.md.", fontsize=8, wrap=True)
     pdf.savefig(fig); plt.close(fig)
 
+def save_one(f, stem):
+    """one sheet -> PNG preview + its own PDF (drawings/pdf/), so a single part can be sent to a shop on its own"""
+    f.savefig(os.path.join(OUT, f"{stem}.png"), dpi=70)
+    f.savefig(os.path.join(OUT, "pdf", f"{stem}.pdf"), metadata={"CreationDate": None, "ModDate": None})
+
 if __name__ == "__main__":
+    os.makedirs(os.path.join(OUT, "pdf"), exist_ok=True)
     with PdfPages(os.path.join(OUT, "yoyo_drawings.pdf")) as pdf:
         assembly_sheet(pdf)
         for nm, d in Y.TURNED.items():
-            f = turned_sheet(nm, d); pdf.savefig(f); f.savefig(os.path.join(OUT, f"T_{nm}.png"), dpi=70); plt.close(f)
+            f = turned_sheet(nm, d); pdf.savefig(f); save_one(f, f"T_{nm}"); plt.close(f)
         for nm, d in Y.FLAT.items():
-            f = flat_sheet(nm, d); pdf.savefig(f); f.savefig(os.path.join(OUT, f"F_{nm}.png"), dpi=70); plt.close(f)
-    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 1, "sheets")
+            f = flat_sheet(nm, d); pdf.savefig(f); save_one(f, f"F_{nm}"); plt.close(f)
+    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 1, "sheets, plus one PDF per part in drawings/pdf/")
