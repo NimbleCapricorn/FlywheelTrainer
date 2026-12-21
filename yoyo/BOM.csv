@@ -1,9 +1,9 @@
 route,category,item,spec / file,qty per machine,mass kg,note
-Bought,Bearings,Flange bearing unit,"UCF205 (NTN, FYH, SKF FY 25 TF class), 25 mm, set-screw insert UC205",2,,"C 14 kN, C0 7.85 kN. Check L 95 / J 70 / A 27 on the unit you buy"
+Bought,Bearings,Flange bearing unit,"UCF205 (NTN, FYH, SKF FY 25 TF class; norelem 24210-25205 at Landefeld), 25 mm, set-screw insert UC205",2,,"C 14 kN, C0 7.85 kN. Grey cast iron housing only (not the plastic 24264-01). Dimensions checked 2026-12-21: A2 16, A0 35.8"
 Bought,Slip pack,Plain bush,"SKF PCM 252815 E (25 x 28 x 15, PTFE composite) or GGB 2515DU",2,,pressed into the reel bore 28 H7
 Bought,Slip pack,Disc spring,"DIN 2093 / EN 16983 group 2 series B, 50 x 25.4 x 2.0 (h0 1.4)",4,,3 used in series + 1 spare
-Bought,Slip pack,Locknut,"SKF KM 5 (M25 x 1.5, 38 x 7)",1,,
-Bought,Slip pack,Tab washer,SKF MB 5,2,,single use: 1 + 1 spare
+Bought,Slip pack,Locknut,"DIN 981 KM 5 (M25 x 1.5, 38 x 7)",1,,Any DIN 981 / ISO 2982-2 KM 5. DIN 70852 and DIN 1804 nuts do NOT fit: no M25 x 1.5 size
+Bought,Slip pack,Tab washer,DIN 5406 MB 5,2,,single use: 1 + 1 spare. Not DIN 70952 / DIN 462 (they go with the wrong nuts)
 Bought,Slip pack,Friction lining,"Moulded or woven non-asbestos lining sheet, 3 mm, cut to 2 annuli D84 / D44",2,,mu 0.35-0.45 typical (supplier value); calibrated anyway
 Bought,Slip pack,Adhesive,Structural epoxy rated >= 150 C (or 6 x M3 countersunk rivets per facing),1,,
 Bought,Slip pack,Circlip,"DIN 471 A25 (25 x 1.2), spring steel",2,,rev B: replaces the shaft shoulder behind the fixed flange; 1 + 1 spare
@@ -57,6 +57,6 @@ Laser/waterjet,,front_cover_inboard,"EN AW-6082-T651, t 10; dxf/front_cover_inbo
 Laser/waterjet,,top_cover,"EN AW-6082-T651, t 10; dxf/top_cover_t10_6082.dxf; 3 post-op holes",1,0.48,Fork: the slot continues the front gap over the top (strap can leave straight up). Remove to reach the KM 5 nut. Round both slot edges R3 on both faces and polish (strap bears on them in an off-plane pull; ISO 20957-1 asks r >= 2.5 on accessible edges). The handle bumper stops against this part after a let-go: up to 3.6 kN at the slip cap.
 CNC turned,,shaft,"42CrMo4+QT (or AISI 4140 pre-hard), 28-34 HRC; parts/shaft.step + drawing",1,0.96,"Stock: 42CrMo4+QT (1.7225+QT) bright bar D25 h9, cold drawn or peeled; AISI 4140 pre-hardened (4140 HT / PH) is acceptable. Hardness 28-34 HRC, EN 10204 3.1 certificate. Overall length 255.5, face both ends, chamfer 0.5 x 45 deg."
 CNC turned,,strap_reel,C45; parts/strap_reel.step + drawing,1,0.43,"C45 or 42CrMo4, D90 bar. Bore 28 H7 for 2 x PCM 252815 E pressed flush from each side."
-CNC turned,,disc_hub,S355J2; parts/disc_hub.step + drawing,1,2.86,"S355J2, D125 bar. Bore 25 x 30 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052). Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt."
+CNC turned,,disc_hub,S355J2; parts/disc_hub.step + drawing,1,2.83,"S355J2, D125 bar. Bore 25 x 25 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052). Relief D40 x 5 deep in the inner face: the UC205 inner ring stands 2.8 mm into the hub's plane (A0 35.8 vs 27 + 6 gap). Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt."
 CNC turned,,strap_roller,EN AW-6082-T6; parts/strap_roller.step + drawing,2,,"6082-T6 or S355, D90 bar. Bore 47 N7 for 2 x 6204-2RS pressed (+ 0.5 mm centre spacer ring, as the sheave)."
 CNC turned,,rack_pin_sleeve,E355+SR; parts/rack_pin_sleeve.step + drawing,2,0.25,"E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 93; or 42CrMo4/S355 Ø40 bar turned in one with the head."

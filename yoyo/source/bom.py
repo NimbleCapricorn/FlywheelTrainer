@@ -14,11 +14,11 @@ vol = {n: s.Volume() for n, s, c, g in Y.parts}
 
 # (category, item, spec / part number, qty, note)
 BOUGHT = [
-    ("Bearings", "Flange bearing unit", "UCF205 (NTN, FYH, SKF FY 25 TF class), 25 mm, set-screw insert UC205", 2, "C 14 kN, C0 7.85 kN. Check L 95 / J 70 / A 27 on the unit you buy"),
+    ("Bearings", "Flange bearing unit", "UCF205 (NTN, FYH, SKF FY 25 TF class; norelem 24210-25205 at Landefeld), 25 mm, set-screw insert UC205", 2, "C 14 kN, C0 7.85 kN. Grey cast iron housing only (not the plastic 24264-01). Dimensions checked 2026-12-21: A2 16, A0 35.8"),
     ("Slip pack", "Plain bush", "SKF PCM 252815 E (25 x 28 x 15, PTFE composite) or GGB 2515DU", 2, "pressed into the reel bore 28 H7"),
     ("Slip pack", "Disc spring", "DIN 2093 / EN 16983 group 2 series B, 50 x 25.4 x 2.0 (h0 1.4)", 4, "3 used in series + 1 spare"),
-    ("Slip pack", "Locknut", "SKF KM 5 (M25 x 1.5, 38 x 7)", 1, ""),
-    ("Slip pack", "Tab washer", "SKF MB 5", 2, "single use: 1 + 1 spare"),
+    ("Slip pack", "Locknut", "DIN 981 KM 5 (M25 x 1.5, 38 x 7)", 1, "Any DIN 981 / ISO 2982-2 KM 5. DIN 70852 and DIN 1804 nuts do NOT fit: no M25 x 1.5 size"),
+    ("Slip pack", "Tab washer", "DIN 5406 MB 5", 2, "single use: 1 + 1 spare. Not DIN 70952 / DIN 462 (they go with the wrong nuts)"),
     ("Slip pack", "Friction lining", "Moulded or woven non-asbestos lining sheet, 3 mm, cut to 2 annuli D84 / D44", 2, "mu 0.35-0.45 typical (supplier value); calibrated anyway"),
     ("Slip pack", "Adhesive", "Structural epoxy rated >= 150 C (or 6 x M3 countersunk rivets per facing)", 1, ""),
     ("Slip pack", "Circlip", "DIN 471 A25 (25 x 1.2), spring steel", 2, "rev B: replaces the shaft shoulder behind the fixed flange; 1 + 1 spare"),

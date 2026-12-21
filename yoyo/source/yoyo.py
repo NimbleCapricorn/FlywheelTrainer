@@ -19,9 +19,15 @@ OUT = os.environ.get("YOYO_OUT", os.path.join(HERE, ".."))
 # ============================================================ CATALOGUE PARTS (checked 2026-12-14, sources in README)
 CAT = dict(
     UCF205=dict(d=25.0, L=95.0, J=70.0, A=27.0, A0=35.8, A1=13.0, A2=16.0, N=12.0, B=34.1, S=14.3, Cr=14.0e3, C0r=7.85e3,
-                src="NTN UCF205 bearing finder"),       # A2 read as mounting face -> bearing centre (CHECK on the unit bought)
+                d1_ir=33.8, G=5.0,
+                src="NTN UCF205 bearing finder; norelem 24210-25205 (Landefeld) has the same A2 16 / L 35.8 / L2 27 / B 95 / E 70, "
+                    "flange L3 14 (NTN A1 13)"),
+    # A2 = mounting face -> raceway centre, checked 2026-12-21: A0 = A2 + (B - S) = 16 + 19.8 = 35.8 holds for NTN, FYH and
+    # norelem (16 + 34 - 14.3 = 35.7), so A0 is measured from the same face. The set-screw end of the inner ring (d1_ir 33.8,
+    # set screws G = 5 from that end) therefore stands A0 - A = 8.8 mm proud of the housing boss, toward the hub / pulley.
     KM5=dict(thread="M25x1.5", d2=38.0, B=7.0, src="SKF KM 5 (25 x 38 x 7)"),
-    MB5=dict(t=1.25, tab_w=5.0, M=23.0, src="SKF MB 5: tab 5 mm, M = 23 (CHECK)"),
+    MB5=dict(t=1.25, tab_w=5.0, M=23.0, d2=42.0, src="DIN 5406 MB 5: s 1.25, inner tab b1 5, f (M) 23, OD 42 (checked 2026-12-21): "
+             "the tab reaches 2.0 below the D25 surface into the 8 x 4.0 keyway (2.0 floor clearance, 3 mm side play)"),
     BELLEVILLE=dict(De=50.0, Di=25.4, t=2.0, l0=3.4, h0=1.4, n_series=3, src="DIN 2093 series B 50 x 25.4 x 2"),
     BUSH=dict(name="SKF PCM 252815 E (PTFE composite)", d=25.0, D=28.0, L=15.0, n=2),
     PLUNGER=dict(name="GN 617.1-8-AK (indexing plunger, rest position)", d1=8.0, thread="M16x1.5", l3=26.0, l2=7.0),
@@ -39,6 +45,7 @@ P = dict(
     slip_T=63.0, shaft_d=25.0,
     plate_t=12.0, spine_t=20.0, y_back=-67.5, y_front=-275.0, z_bot=-170.0, z_top_o=130.0, z_top_i=330.0, spine_z0=-195.0, spine_z1=175.0,
     hub_flange_d=120.0, hub_flange_t=28.0, spigot_d=40.0, spigot_len=68.0, pin_pcd=80.0, pin_d=10.0, hub_gap=6.0,
+    hub_relief_d=40.0, hub_relief_l=5.0,   # 2026-12-21: clears the UC205 inner ring end (D33.8, 35.8 from the face; hub face at 33)
     discs=[("A", 250.0, 3.0, "S235JR"), ("B", 300.0, 5.0, "S235JR"), ("C", 400.0, 5.0, "S235JR"),
            ("D", 400.0, 10.0, "S235JR"), ("E", 400.0, 10.0, "S235JR")],
     guard_d=450.0, guard_ring_hole=170.0, cover_t=1.5,
@@ -83,6 +90,7 @@ x_hub1 = x_hub0 - P["hub_flange_t"]
 x_sp1 = x_hub1 - P["spigot_len"]
 x_sh_o = x_hub0 - 30.0                                   # shaft end inside the hub (hub seat 30 mm)
 x_pul0 = XI_out + U["A"] + 8.0; x_pul1 = x_pul0 + 40.0   # motor pulley seat (plain: taper-lock pulley), 30 mm belt
+# NB the inner ring ends at XI_out + A0 (35.8), 0.8 mm into this seat: set the taper-lock pulley >= 2 mm clear of the ring
 x_sh_i = x_pul1 + 2.0
 x_th0, x_th1 = float(math.floor(x_bs1 - 4.0)), float(math.ceil(x_nut1 + 3.0))                # M25x1.5 thread (nut adjustable +-3)
 
@@ -224,7 +232,8 @@ def ucf(xface, direction):
     x0, x1 = sorted((xface, xface + direction*U["A1"]))
     body = box(x0, x1, YS - L_/2, YS + L_/2, ZS - L_/2, ZS + L_/2)
     xb0, xb1 = sorted((xface, xface + direction*h))
-    u = fuse(body, cylX(62, xb0, xb1, YS, ZS)).cut(cylX(P["shaft_d"] + 0.5, xb0 - 1, xb1 + 1, YS, ZS))
+    xr0, xr1 = sorted((xface, xface + direction*U["A0"]))                 # inner ring's set-screw end, proud of the boss
+    u = fuse(body, cylX(62, xb0, xb1, YS, ZS), cylX(U["d1_ir"], xr0, xr1, YS, ZS)).cut(cylX(P["shaft_d"] + 0.5, xr0 - 1, xr1 + 1, YS, ZS))
     hb = U["J"]/2
     for dy in (-hb, hb):
         for dz in (-hb, hb):
@@ -297,7 +306,7 @@ reel = turned("strap_reel",
 add("strap_anchor_dowel ISO 8734 6x32", anchor, BLACK, "slip")
 add("bushes 2 x PCM 252815 E", tube(BU["D"], BU["d"], (x_rf_o, YS, ZS), (x_rf_i, YS, ZS)), BRASS, "slip")
 add("Belleville 3 x DIN 2093 B 50x25.4x2 in series (working)", tube(BV["De"], BV["Di"], (x_pp1, YS, ZS), (x_bs1, YS, ZS)), DARK, "slip")
-add("MB 5 tab washer", tube(44, d25, (x_bs1, YS, ZS), (x_mb1, YS, ZS)), BLACK, "slip")
+add("MB 5 tab washer", tube(CAT["MB5"]["d2"], d25, (x_bs1, YS, ZS), (x_mb1, YS, ZS)), BLACK, "slip")
 add("KM 5 locknut (M25x1.5, 38 x 7)", tube(KM["d2"], d25, (x_mb1, YS, ZS), (x_nut1, YS, ZS)), BLACK, "slip")
 
 # strap wound (cosmetic) and leaving downward on the user side (-Y)
@@ -330,8 +339,10 @@ for k in range(4):
 hub_cuts.append(box(x_hub0 - 25, x_hub0 + 0.1, YS - 4, YS + 4, ZS + d25/2 - 0.1, ZS + d25/2 + 3.3))   # keyway 8 JS9
 turned("disc_hub", [(hb_, P["hub_flange_d"], "", "flange: 2 drive-pin holes, 4 radial lock holes"),
                     (sp, P["spigot_d"], "h8", "disc spigot")],
-       [(0, 30.0, d25, "fit"), (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
-       ["S355J2, D125 bar. Bore 25 x 30 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
+       [(0, P["hub_relief_l"], P["hub_relief_d"], "relief"), (P["hub_relief_l"], 30.0 - P["hub_relief_l"], d25, "fit"),
+        (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
+       ["S355J2, D125 bar. Bore 25 x 25 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
+        " Relief D%.0f x %.0f deep in the inner face: the UC205 inner ring stands 2.8 mm into the hub's plane (A0 35.8 vs 27 + 6 gap)." % (P["hub_relief_d"], P["hub_relief_l"]) +
         " Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt.",
         "2 x D10 H7 x 14 deep on PCD 80 for ISO 8734 10 x 50 m6 drive pins (protrude 36).",
         "4 x D8.5 radial x 13 deep in the flange rim, 7 mm from the inner face, at 90 deg (shaft lock).",

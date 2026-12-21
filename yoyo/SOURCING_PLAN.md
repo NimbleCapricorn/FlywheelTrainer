@@ -8,8 +8,8 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 
 | Item | Supplier | Note |
 |---|---|---|
-| 2 × UCF205 | RS Hungary | SNR 732-833 recommended (rated C 14 kN) over RS PRO 750-8781 (no published rating) |
-| KM 5 locknut + MB 5 tab washers | RS Hungary | |
+| 2 × UCF205 | ~~RS Hungary~~ Landefeld | RS cancelled (trade only). Order norelem **24210-25205** (cast iron, UC 205 insert); its dimensions match the model. Not 24264-01-25205 (plastic housing) |
+| KM 5 locknut + MB 5 tab washers | ~~RS Hungary~~ eBay.de / any DIN 981 + DIN 5406 seller | RS cancelled. Landefeld's DIN 70852 / 70952 and DIN 1804 / 462 have no M25 × 1.5 size, so they can't replace these |
 | Indexing plunger | Landefeld | norelem 03089-4308 (M16 × 1.5, Ø8, stroke 8, rest slot) as the GN 617.1 substitute; measure the pin projection (~10 mm) |
 | DIN 471 A25 circlips, ball-lock pin | Landefeld | |
 | Disc springs DIN 2093 50 × 25.4 × **2** | K&K (stainless 1.4310) | Landefeld has only 2.5 / 3 mm, which are too stiff; least-bad fallback is 3 × 2.5 in series with lever calibration |

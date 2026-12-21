@@ -321,7 +321,7 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 
 ## Open items (not verified)
 
-- **Before ordering:** the UCF205 brand's dimensions (A2 bearing-centre reading), the MB 5 tab slot, and the GN 617.1 pin projection. See ASSEMBLY section 0.
+- **Before ordering:** the GN 617.1 pin projection. See ASSEMBLY section 0. The UCF205 dimensions (A2) and the MB 5 tab slot were checked on 2026-12-21. That check found that the UC205 inner ring stands 2.8 mm into the hub, so the hub now has a Ø40 × 5 relief. KM 5 / MB 5 must be DIN 981 / DIN 5406: DIN 70852 + 70952 and DIN 1804 + 462 have no M25 × 1.5 size.
 - **Facing μ** is unknown until it is calibrated. The lever test sets it on the built unit.
 - **Strap terminations:** 60 % efficiency is assumed. Proof-load a sewn sample to 5.4 kN.
 - **The user force model is uncalibrated** (see section 4). Measuring a few reps with a phone encoder app would pin it down.
