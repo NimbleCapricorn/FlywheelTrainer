@@ -12,7 +12,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 
 OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
 os.makedirs(OUT, exist_ok=True)
-REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19)" if Y.ARC else "")
+REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19), frame holes 2026-12-21" if Y.ARC else "")
 GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
 
 def sheet(title, material, qty, notes):
@@ -144,7 +144,7 @@ def flat_sheet(name, d):
 # ------------------------------------------------------------------ marks (keyways etc.) for the turned drawings
 x0 = Y.x_sh_o
 Y.TURNED["shaft"]["keyways"] = [
-    ("K1", 3.0, 28.0, 8, 4.0, "P9", "Hub seat: hub keyway JS9, key 8x7x25."),
+    ("K1", 3.0, 28.0, 8, 4.0, "P9", "Hub seat: hub keyway JS9, key 8x7x22 at the shaft-end side (a 25 would touch the bearing ring)."),
     ("K2", round(Y.x_fix0 + 0.5 - x0, 2), round(Y.x_fix0 + 10.5 - x0, 2), 8, 4.0, "P9", "Fixed friction flange: key 8x7x10, bonded in the flange notch."),
     ("K3", round(Y.x_rf_i + 1 - x0, 2), round(Y.x_th1 - x0, 2), 8, 4.0, "P9",
      "Pressure plate: key 8x7x20 (plate slides on it, notch 8.2); the slot runs on through the M25x1.5 thread for the MB 5 tab."),

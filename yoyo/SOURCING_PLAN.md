@@ -16,6 +16,16 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 | Shaft bar 1.7225 (42CrMo4) +QT, Ø25 h8 | Abrams / Premium Staal | |
 | 3 m Dyneema strap, sewn and proof-loaded | as before | **More important now**: with the slot facing the user, a failed termination lets the free tail flail toward them (README section 9, item 4) |
 
+**Round one closed 2026-12-21:** everything is ordered, the finished shaft from PCBWay included (no separate bar).
+
+## Round two = the frame (month 2), status 2026-12-21
+
+Order the 9 aluminium plates, the frame screws and 2 rack pins. **The rack bracket can't be ordered yet:** it needs rack measurements and a drawing.
+
+- **Use the cut files from this revision only.** `source/fastener_checks.py` found holes that ran into each other in the bottom plate and the top tie, screws that bottomed out, and a hub key that touched the bearing. All fixed 2026-12-21; the side plates, spine, bottom plate, top cover and top tie changed.
+- **Rack pins:** 25 mm tractor top-link pins (category 2) with a spring or lynch clip do the job of 1" magpins for a few euros each. They need at least 95 mm from head to clip hole.
+- **Material:** keep 6082-T651. Online laser shops mostly offer 5754 instead, which has roughly a third of the yield strength.
+
 ## What the 180-degree exit adds or changes, and when
 
 | Change | Goes into | Cost (my estimate) |
@@ -23,7 +33,7 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 | Front cover becomes **2 strips of 10 mm 6082**, top cover becomes a **10 mm 6082 fork** (1.25 kg in total) | **Month 2 waterjet aluminium order**, with the other frame plates. Thicker than 8 mm, so waterjet or saw, not laser | +€25–50 |
 | The 1.5 mm DC01 front and top covers drop out | Month 5 steel order (and powder coat) gets smaller | −€10–20 |
 | Bottom plate, side plates, top cover and top tie have new cut files and hole positions | Month 2 order: just send the files on this branch, not the rev B ones | €0 |
-| Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 20 | Month 3–4 small-parts order | +€3 |
+| Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 25 | **With the frame** (month 2): the frame can't be assembled without its screws | +€3 |
 | ~~Rack anchoring~~ | Not needed: your rack is wall-mounted. Check that the wall anchors take a horizontal pull | €0 |
 | **Rack pins with positive retention**: either option A, 2 × 1" lynch-pin rack pins (magpin style); or option B, 2 × `rack_pin_sleeve` for your 5/8" screw-on magpins (they already have nuts) (25 × 4.5 tube, Ø38 head) | **Month 2**, with the rack bracket | A: €15–30; B: €10–25 (tube + washer, or turned) |
 | Swivel-head hanger with the new hole pattern (X −329 / −270, `parts/hanger_arc180.step`) | "Later" step with the strap rollers. Nothing is built yet, so just order this version | €0 |

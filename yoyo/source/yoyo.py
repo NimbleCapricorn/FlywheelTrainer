@@ -66,6 +66,10 @@ P = dict(
 ARC = P["strap_exit"] == "arc180"
 XR, YS, ZS = A.XH, A.Y_ROPE, 0.0      # reel centre on the drive's drop line
 pt = P["plate_t"]
+# Frame screw lengths and hole positions, checked by fastener_checks.py (2026-12-21) and used by bom.py.
+SCREWS = dict(spine_side=30, side_bottom=25, cover=20, tie=25, side_cover=25, bracket=30, bearing=40, hub_key=22)
+spine_bot_dx = (-15.0, 30.0)       # was -25: that hole ran into the outboard side plate's M6 hole in the bottom plate
+tie_m5_dx, tie_m5_depth = 14.0, 14.0   # top cover -> top tie, about the reel centre. Was on the prong centres: ran into the tie's M8 end holes
 parts = []
 def add(n, s, c, g): parts.append((n, s, c, g))
 ALU, STEEL, DARK, BLACK, RED, STRAP, FRIC, GUARD, BRASS = ((0.75, 0.77, 0.80), (0.55, 0.57, 0.60), (0.25, 0.26, 0.28),
@@ -170,7 +174,7 @@ for n_, s, c, g in A.parts:
 # ============================================================ FRAME: bolted 12 mm 6082-T6, no welding
 yb, yf, zb = P["y_back"], P["y_front"], P["z_bot"]
 side_edge_back = [(zz, "M6 x 18 deep, tap drill 5.0 (to spine)") for zz in (-140.0, -20.0, 100.0)]
-bot_y = (-255.0, -167.0, -80.0)            # bottom plate sits BETWEEN the side plates, screwed through them into its ends
+bot_y = (-238.0, -167.0, -80.0)            # bottom plate sits BETWEEN the side plates, screwed through them into its ends (-238, was -255: hit the hanger holes)
 side_edge_front = [(zz, "M5 x 12 deep, tap drill 4.2 (front cover)") for zz in (-120.0, 0.0, 100.0)]
 def side_plate(name, x_face, ztop, extra_holes=(), extra_edge=()):
     h = U["J"]/2
@@ -198,7 +202,7 @@ side_plate("side_plate_inboard", XI_in, P["z_top_i"],
 spine_holes = [(x, z, 10.5, "D10.5 for M10 (rack bracket, as the drive)") for x in (-28.0, 28.0) for z in (10.0, -165.0)]
 for xc in (XO_out + pt/2, XI_in + pt/2):
     spine_holes += [(xc, zz, 6.6, "D6.6 for M6 (side plate)") for zz, _ in side_edge_back]
-spine_holes += [(XR + dx, zb - 6.0, 6.6, "D6.6 for M6 (bottom plate)") for dx in (-25.0, 30.0)]
+spine_holes += [(XR + dx, zb - 6.0, 6.6, "D6.6 for M6 (bottom plate)") for dx in spine_bot_dx]
 flat("spine_plate", ("rect", XO_out, 40.0, P["spine_z0"], P["spine_z1"]), P["spine_t"], "EN AW-6082-T651", 1,
      ((0, yb + P["spine_t"], 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)), spine_holes,
      notes="Waterjet/laser, all holes through. 20 mm (not 12): it carries the strap's twist to the rack bracket, see sizing 10.")
@@ -216,7 +220,7 @@ else:
     bp_cut, bp_note = [("rect", XR - 16, XR + 16, YS - 36, YS + 36)], "Strap slot 32 x 72, edges broken R1 (strap must not touch: check after assembly)."
 flat("bottom_plate", bp_outline, pt, "EN AW-6082-T651", 1,
      ((0, 0, zb - pt), (1, 0, 0), (0, 1, 0), (0, 0, 1)), bp_holes,
-     edge_holes=[(XR + dx, yb, 0, 1, 5.0, 18.0, "M6 x 18 deep (spine)") for dx in (-25.0, 30.0)]
+     edge_holes=[(XR + dx, yb, 0, 1, 5.0, 18.0, "M6 x 18 deep (spine)") for dx in spine_bot_dx]
                 + [(XO_in, yy, -1, 0, 5.0, 18.0, "M6 x 18 deep (outboard side plate)") for yy in bot_y]
                 + [(XI_in, yy, 1, 0, 5.0, 18.0, "M6 x 18 deep (inboard side plate)") for yy in bot_y],
      cutouts=bp_cut, notes=bp_note)
@@ -442,7 +446,7 @@ TRIM = (" Round both slot edges R3 on both faces and polish (strap bears on them
         " The handle bumper stops against this part after a let-go: up to 3.6 kN at the slip cap.")
 mt = P["mouth_t"]
 if ARC:
-    tie_hx = (P["hanger_x_arc"][0], P["hanger_x_arc"][1])                    # top tie M5 holes on the prong centres too
+    tie_hx = (XR - tie_m5_dx, XR + tie_m5_dx)                               # clear of the M8 holes in the tie ends
     for nm_, xa, xb, xc in (("front_cover_outboard", XO_out, XR - sw2, XO_out + pt/2), ("front_cover_inboard", XR + sw2, XI_out, XI_in + pt/2)):
         flat(nm_, ("rect", xa, xb, zb - pt, P["z_top_o"] + mt), mt, "EN AW-6082-T651", 1,
              ((0, yf, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)), [(xc, zz, 5.5, "D5.5 for M5") for zz, _ in side_edge_front],
@@ -456,7 +460,7 @@ if ARC:
          edge_holes=[(XI_in, yy, 1, 0, 5.0, 15.0, "M6 x 15 deep (from the inboard side plate)") for yy in (-260.0, -205.0, -150.0)],
          colour=(0.70, 0.85, 0.95), group="guard",
          notes="Fork: the slot continues the front gap over the top (strap can leave straight up). Remove to reach the KM 5 nut." + TRIM)
-    FLAT["top_tie"]["notes"] += (f" Drill/tap 2 x M5 x 10 in the top face at {tie_hx[0] - XO_in:.0f} and {tie_hx[1] - XO_in:.0f} mm from the outboard end. "
+    FLAT["top_tie"]["notes"] += (f" Drill/tap 2 x M5 x {tie_m5_depth:.0f} in the top face at {tie_hx[0] - XO_in:.0f} and {tie_hx[1] - XO_in:.0f} mm from the outboard end. "
                                  "arc180: the tie sits BEHIND the reel (Y -120..-140) so the upward strap passes in front of it.")
 else:
     flat("front_cover", ("rect", XO_out, XI_out, zb - pt, P["z_top_o"]), P["cover_t"], "DC01 1.5 mm", 1,
