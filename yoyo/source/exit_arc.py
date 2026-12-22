@@ -46,7 +46,7 @@ for k, D in mouth.items():
 line("")
 line("=== 2. Load on the rack bracket vs exit angle ===")
 loads = [("working 1.31 kN", 1310.0), ("slip cap 3.59 kN", 3590.0)]
-pin_z = [-5*50.8, -1*50.8]; zc = sum(pin_z)/2; arm = pin_z[1] - pin_z[0]
+pin_z = list(Y.RB.PIN_Z); zc = sum(pin_z)/2; arm = pin_z[1] - pin_z[0]
 xs, ys = Y.XR/1000, Y.YS/1000
 line(f"strap line at X {Y.XR:.0f}, Y {Y.YS:.0f} (upright centre X = Y = 0); bracket pins D25 at Z {pin_z[0]:.0f} / {pin_z[1]:.0f}")
 line("  theta | F | Fy (out) | Fz (down -) | M about X at pin centroid | M about Y (sideways) | torsion about the upright | pin shear max")
@@ -57,7 +57,7 @@ for lab, F in loads:
         Mx = Fz*ys - Fy*(0 - zc/1000)           # about X through the pin centroid (r x F, r = (xs, ys, -zc))
         My = -Fz*xs                             # sideways bending (the 1.09 kN m open item at 0 deg)
         Mz = Fy*xs                              # torsion about the upright's vertical axis
-        # pins: share the force, couple for Mx over the 203 mm arm (conservative: bracket face bearing ignored)
+        # pins: share the force, couple for Mx over the 200 mm arm (conservative: bracket face bearing ignored)
         pin = math.hypot(F/2, abs(Mx)/(arm/1000))
         R["bracket"].append(dict(load=lab, theta=th, Fy=Fy, Fz=Fz, Mx=Mx, My=My, Mz=Mz, pin=pin))
         line(f"  {th:3d} | {F:5.0f} | {Fy:6.0f} | {Fz:6.0f} | {Mx:6.0f} N m | {My:6.0f} N m | {Mz:6.0f} N m | {pin:5.0f} N")
@@ -65,7 +65,7 @@ line("  Pins: D25 steel in double shear ~ 2 x 491 mm2 -> > 100 kN; upright wall 
 line("  At 90 deg the 1.09 kN m sideways moment turns into the same torsion about the upright: carried by the pins bearing on")
 line("  the two upright walls 75 mm apart -> about Mz/0.075/2 per pin per wall.")
 tors = 3590*abs(xs)/0.075/2
-line(f"  -> {tors/1000:.1f} kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand; the bracket FEA (open item) must now cover 0-180 deg.")
+line(f"  -> {tors/1000:.1f} kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand. bracket_check.py covers 0-180 deg and finds up to 14 kN on the most loaded wall.")
 R["torsion_pin_wall_kN"] = tors/1000
 line("  Pin options (2026-12-19): load per pin per upright wall up to ~7.3 kN (torsion case) on a 3 mm wall (ASSUMED).")
 for nm, d, hole in (("1 in solid pin / clevis pin Ø25", 25.0, 25.5), ("5/8 in pin bare in the 1 in hole", 15.875, 25.5),

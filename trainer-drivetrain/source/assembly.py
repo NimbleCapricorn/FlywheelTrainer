@@ -12,7 +12,7 @@ OUT = os.environ.get("OUT", "/mnt/project-files/cad/trainer-drivetrain")
 # ============================================================ PARAMETERS
 P = dict(
     # rack (Q3 open: hole pitch and wall thickness ASSUMED)
-    upright=75.0, upright_wall=3.0, hole_d=25.5, hole_pitch=50.8,
+    upright=75.0, upright_wall=3.0, hole_d=25.5, hole_pitch=50.0,
     # frame plates (6082-T6 aluminium assumed)
     plate_t=12.0, plate_gap=112.0,
     # drum (requirements doc M4: 51 mm root, single-layer helical groove, 5 mm pitch)
@@ -65,28 +65,15 @@ for k in range(-11, 12):
     rack = rack.cut(cylX(P["hole_d"], -50, 50, 0, z))
 add("rack_upright_75x75 (reference)", rack, RACK, "rack")
 
-PIN_Z = (-5*P["hole_pitch"], -1*P["hole_pitch"])   # 4 hole pitches apart (203 mm)
-bt = 8.0
-br_front = box(-u - bt - 0.5, u + bt + 0.5, -u - 10, -u, -300, 30)
-br_sides = fuse(box(-u - bt - 0.5, -u - 0.5, -u - 10, u + 20, -300, 30),
-                box(u + 0.5, u + bt + 0.5, -u - 10, u + 20, -300, 30))
-bracket = fuse(br_front, br_sides)
-for z in PIN_Z:
-    bracket = bracket.cut(cylX(25.6, -60, 60, 0, z))
-for z in (-150, -100):
-    bracket = bracket.cut(cylX(10.5, -60, 60, u + 10, z - 5))   # clamp-bar bolts
-for (x, z) in [(-28, 10), (28, 10), (-28, -165), (28, -165)]:
-    bracket = bracket.cut(cylY(10.5, -60, -30, x, z))           # M10 to spine plate
-add("rack_bracket (S355 8 mm, welded)", bracket, DARK, "rack")
+import rack_bracket as RB                          # shared with the yo-yo: measured rack, 50 mm pitch (2026-12-22)
+assert RB.PITCH == P["hole_pitch"] and RB.UPRIGHT == P["upright"]
+PIN_Z, bt = RB.PIN_Z, RB.T_SIDE                    # pins 4 hole pitches apart (200 mm)
+add("rack_bracket (S355, welded)", RB.weldment(), DARK, "rack")
 for z in PIN_Z:
     add(f"rack_pin_D25_z{int(z)}", fuse(cylX(25, -u - bt - 6, u + bt + 6, 0, z),
                                         cylX(38, -u - bt - 12, -u - bt - 1, 0, z)), STEEL, "rack")
-clamp = box(-u - 0.5, u + 0.5, u + 3, u + 15, -170, -85)
-for z in (-155, -105):
-    clamp = clamp.cut(cylX(10.5, -60, 60, u + 10, z))
-clamp = clamp.cut(cylY(12.5, u, u + 20, 0, -128))
-add("clamp_bar (anti-rattle, R2)", clamp, DARK, "rack")
-add("clamp_screw_M12", cylY(12, u - 0.0, u + 30, 0, -128), STEEL, "rack")
+add("rack_bracket_rear_bar (anti-rattle, R2)", RB.rear_bar(), DARK, "rack")
+add("rack_bracket_push_screw_M12", RB.push_screw(), STEEL, "rack")
 
 # ============================================================ FRAME PLATES
 Y_BACK, Y_FRONT = -59.5, -260.0
