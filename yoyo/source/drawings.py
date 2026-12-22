@@ -21,7 +21,7 @@ def sheet(title, material, qty, notes):
     tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
     tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
-    rev = "A (2026-12-22)" if title.startswith("rack bracket") else REV
+    rev = "B (2026-12-22, rear bar 25 mm lower)" if title.startswith("rack bracket") else REV
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
@@ -178,7 +178,7 @@ def bracket_sheet():
         ax.add_patch(Circle((px, z - R.Z0), R.PIN_BORE/2, fc="white", ec="k", lw=0.9)); ax.text(px + 16, z - R.Z0 - 14, "Ø26", fontsize=7.5)
         ax.text(x1 - 4, z - R.Z0, f"{z - R.Z0:g}", ha="right", va="center", fontsize=7.5)
     for dz in (-R.BAR_BOLT_DZ, R.BAR_BOLT_DZ): ax.add_patch(Circle((x1 + R.T_FRONT + R.BAR_Y0 + R.BAR_T/2 - R.Y_FRONT, R.BAR_Z + dz - R.Z0), 4.5, fc="white", ec="k", lw=0.8))
-    ax.text(x1 + R.T_FRONT + dy + 5, R.BAR_Z - R.Z0, "2 x Ø9 at\nz 132 / 168", fontsize=7.5, va="center")
+    ax.text(x1 + R.T_FRONT + dy + 5, R.BAR_Z - R.Z0, f"2 x Ø9 at\nz {R.BAR_Z - R.BAR_BOLT_DZ - R.Z0:g} / {R.BAR_Z + R.BAR_BOLT_DZ - R.Z0:g}", fontsize=7.5, va="center")
     ax.annotate("", (px, R.PIN_Z[0] - R.Z0), (px, R.PIN_Z[1] - R.Z0), arrowprops=dict(arrowstyle="<->", lw=0.8)); ax.text(px + 3, 175, "200.0 ±0.2", fontsize=8.5, weight="bold", rotation=90, va="center")
     hdim(ax, x1, px, h + 8, f"{px - x1:g}"); hdim(ax, x1, x1 + R.T_FRONT + dy, -16, f"{R.T_FRONT + dy:g}"); ax.text(x1 + 55, -36, "SIDE", ha="center", fontsize=9, weight="bold")
     ax.annotate("", (x1 + R.T_FRONT + dy + 45, 0), (x1 + R.T_FRONT + dy + 45, h), arrowprops=dict(arrowstyle="<->", lw=0.7)); ax.text(x1 + R.T_FRONT + dy + 48, h/2, f"{h:g}", rotation=90, va="center", fontsize=7.5)

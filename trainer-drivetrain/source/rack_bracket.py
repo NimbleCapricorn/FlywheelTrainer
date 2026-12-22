@@ -2,6 +2,7 @@
 files, the drawings and the strength check (yoyo/source/bracket_check.py) all use it.
 
 Rack, as measured by the person 2026-12-22: upright 75 mm over the paint, 200 mm over 4 hole pitches (50 mm pitch).
+Holes on all four faces, so the push screw sits midway between two rear holes.
 Frame: upright centre X = Y = 0, -Y toward the user, pins along X.
 
 Shape: 10 mm front plate + two 8 mm side plates, welded from OUTSIDE only. An inside fillet would foul the upright's
@@ -18,9 +19,11 @@ PIN_BORE = 26.0                                # 25 or 25.4 mm pins; the push sc
 BOLTS = [(-28.0, 10.0), (28.0, 10.0), (-28.0, -165.0), (28.0, -165.0)]    # M10 to the spine (drive and yo-yo share it)
 FRONT_W = UPRIGHT + 2*CLR + 2*T_SIDE + 20.0    # 112
 Y_FRONT, Y_REAR = -UPRIGHT/2, 64.0             # side plates run from the front plate's back face to here
-BAR_Y0, BAR_T, BAR_Z, BAR_H = 40.0, 20.0, -150.0, 60.0    # rear bar 75 x 20 x 60 between the side plates
+BAR_Y0, BAR_T, BAR_Z, BAR_H = 40.0, 20.0, -3.5*PITCH, 60.0    # rear bar 75 x 20 x 60 between the side plates
 BAR_L = UPRIGHT
 BAR_BOLT_DZ = 18.0
+# The upright has holes on all four faces (person, 2026-12-22), so the push screw must land midway between two rear holes.
+assert abs((BAR_Z/PITCH) % 1 - 0.5) < 1e-9, "push screw would land in a rear hole"
 
 u = UPRIGHT/2
 XI = u + CLR                                   # inner face of a side plate

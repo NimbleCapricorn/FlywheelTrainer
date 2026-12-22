@@ -89,7 +89,7 @@ for th in (0, 45, 90, 135, 180):
     line(f"  {th:3d}° | {bt/1000:6.1f} kN | {bs/1000:6.1f} kN | {pin/1000:6.1f} kN | {pl:4.0f} MPa | {wl:4.0f} MPa | {vme.max():4.0f} MPa | {um:.2f} mm")
 w = np.max(list(worst.values()), axis=0)
 line("  *  element von Mises, more than 5-6 mm from a hole edge and 2.5 mm from the sharp model corners.  ** within 10 mm of the weld")
-line("  The local peak sits on the rim of the upper M10 holes. It barely moves with the mesh (12/9/7 mm: 307/316/315 MPa).")
+line("  The local peak sits on the rim of the upper M10 holes. It barely moves with the mesh (12/9/7 mm: 307/316/315 MPa, with the rear bar 25 mm higher).")
 line()
 line(f"Yield safety: plates {FY/w[3]:.1f}, weld strip {FY/w[4]:.1f}, highest single element (hole edges, sharp corners) {FY/w[5]:.1f}")
 As, Leng = 58.0, 8.0
