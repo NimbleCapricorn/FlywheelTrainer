@@ -20,7 +20,7 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 
 ## Round two = the frame (month 2), status 2026-12-22
 
-Order the 9 aluminium plates, the frame screws and 2 rack pins. **The rack bracket now has a drawing (2026-12-22)** for a 75 mm upright with a 50 mm hole pitch. Order it once the last rack checks in ASSEMBLY section 0 are done.
+Order the 9 aluminium plates, the frame screws and 2 rack pins. **The rack bracket now has a drawing (2026-12-22)** for a 75 mm upright with a 50 mm hole pitch. The rack checks it depends on are done (2026-12-23), so it can be ordered.
 
 - **Rack bracket:** ask for it as one welded part (`drawings/pdf/W_rack_bracket_weldment.pdf`, `parts/rack_bracket_weldment.step`, and the two cut files), plus the rear bar. If the shop doesn't weld, buy the laser-cut plates and take them with the drawing to a local certified welder. It carries your whole load, so it isn't a first welding project.
 - **Use the cut files from this revision only.** `source/fastener_checks.py` found holes that ran into each other in the bottom plate and the top tie, screws that bottomed out, and a hub key that touched the bearing. All fixed 2026-12-21; the side plates, spine, bottom plate, top cover and top tie changed.
