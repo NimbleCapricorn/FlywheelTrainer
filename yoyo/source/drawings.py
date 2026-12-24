@@ -21,7 +21,7 @@ def sheet(title, material, qty, notes):
     tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
     tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
-    rev = "B (2026-12-22, rear bar 25 mm lower)" if title.startswith("rack bracket") else REV
+    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else REV
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
@@ -157,9 +157,10 @@ def bracket_sheet():
     fig, ax = sheet("rack bracket weldment", "S355J2 (front plate 10, side plates 8)", 1, [
         "Weld both long joints full length (330) FROM OUTSIDE: single-bevel full-penetration weld (HV 8, 45 deg bevel on the side plate) plus an a3 fillet on top. EN ISO 5817 level C or better.",
         "NO weld or root bead standing more than 0.5 inside the U: the upright sits in that corner. Grind the root if needed.",
-        "Inside width 76.0 +0.5/0 AFTER welding, over the full height. Clamp the plates on a 76 mm spacer and hold the 26 mm holes in line with two 25 mm bars while tacking and welding.",
+        "Inside width 77.0 +0.5/0 AFTER welding, over the full height (bare or painted). Clamp the plates on a 77 mm spacer and hold the 26 mm holes in line with two 25 mm bars while tacking and welding.",
         "Check: two 25 mm bars must slide through both side plates together. Pin holes 200.0 +-0.2 apart. Front face flat within 0.5. Then tap the 4 x M10.",
         "Cut parts: dxf/rack_bracket_front and rack_bracket_side (2 x). Rear bar is separate, bolted with 4 x M8 x 25. Paint or zinc after tapping; mask the M10 threads.",
+        "Chamfer the INNER rear edges of both side plates 2 x 45 deg, full height, no burrs. The bracket slides onto a painted upright with these edges first. The customer fits a 0.5 mm liner to the inner side faces.",
         "Fits an upright of 75 x 75 over the paint with 25.5 holes on 50 mm pitch in its SIDE faces."])
     # front view (seen from the user), side view, top section
     x0 = 0.0
@@ -190,8 +191,11 @@ def bracket_sheet():
     for sx in (-1, 1):
         a, b = sorted((sx*R.XI, sx*R.XO)); rect(a, b, R.Y_FRONT, R.Y_REAR, fc="#e8edf2", ec="k", lw=1.1)
         o = sx*R.XO; ax.add_patch(Polygon([P_(sx*R.XI, R.Y_FRONT), P_(o + sx*4.2, R.Y_FRONT), P_(o, R.Y_FRONT + 10)], closed=True, fc="#c0392b", ec="#c0392b"))
-    rect(-R.BAR_L/2, R.BAR_L/2, R.BAR_Y0, R.BAR_Y0 + R.BAR_T, fc="#dfe6d8", ec="k", lw=0.9); ax.text(*P_(0, R.BAR_Y0 + R.BAR_T/2), "rear bar (bolted), M12 push screw", ha="center", va="center", fontsize=7.5)
-    hdim(ax, P_(-R.XI, 0)[0], P_(R.XI, 0)[0], P_(0, R.Y_REAR)[1] + 8, "76.0 +0.5/0 after welding")
+    rect(-R.BAR_L/2, R.BAR_L/2, R.BAR_Y0, R.BAR_Y0 + R.BAR_T, fc="#dfe6d8", ec="k", lw=0.9); ax.text(*P_(0, R.BAR_Y0 + R.BAR_T/2), "rear bar (bolted)", ha="center", va="center", fontsize=7.5)
+    for ya, yb, w2 in ((37.5, 40.5, 10.5), (40.5, 47.5, 6.4), (50.9, R.BAR_Y0, 6.0), (R.Y_REAR - 4, 37.5 + R.SCREW_L, 6.0)): rect(-w2, w2, ya, yb, fc="#444", ec="k", lw=0.6)
+    ax.annotate("M12 screw with\nswivel pad Ø21\n(not supplied)", P_(10.5, 39), P_(R.XO + 22, 34), fontsize=7.5, arrowprops=dict(arrowstyle="->", lw=0.7))
+    ax.annotate("inner edges\n2 x 45°", P_(R.XI + 1, R.Y_REAR - 1), P_(R.XO + 22, R.Y_REAR - 6), fontsize=8, color="#c0392b", arrowprops=dict(arrowstyle="->", color="#c0392b"))
+    hdim(ax, P_(-R.XI, 0)[0], P_(R.XI, 0)[0], P_(0, R.Y_REAR)[1] + 50, "77.0 +0.5/0 after welding")
     ax.annotate("HV 8 full penetration + a3,\nfrom outside, 330 long, both sides", P_(R.XO + 3, R.Y_FRONT + 3), P_(R.XO + 22, R.Y_FRONT + 26), fontsize=8, color="#c0392b", arrowprops=dict(arrowstyle="->", color="#c0392b"))
     ax.text(*P_(0, R.Y_FRONT - R.T_FRONT - 12), "SECTION FROM ABOVE (1.8 x)", ha="center", fontsize=9, weight="bold")
     ax.set_xlim(-40, cx + 260); ax.set_ylim(-50, h + 30)

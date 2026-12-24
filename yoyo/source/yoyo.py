@@ -408,15 +408,15 @@ add("plunger GN 617.1-8-AK (into the hub rim)", fuse(cylZ(8, ZS + 52, ZS + 63, x
 # screw-on magpins hold the bracket in the rack's 1" (25.5 mm) holes. The SLEEVE is the load pin (OD 25, through bracket +
 # upright); the 5/8" magpin passes through it and only retains it axially (its head traps the sleeve). Not in any assembly
 # STEP (the drive's plain pins sit there); exported to parts/ and drawn. Option A is a bought clevis pin + ring cotter (BOM).
-_u, _bt = 37.5, 8.0
+_bo = A.RB.XO                                    # outer face of a bracket side plate (46.5 in rev C)
 turned("rack_pin_sleeve", [(5.0, 38.0, "", "head (Ø38 x 5 washer welded on, or turned in one from Ø40 bar)"),
-                           (2*_u + 2*_bt + 1.0 + 1.0, 25.0, "-0.1", "body: through bracket + upright, protrudes 1 mm for the magpin head to bear on")],
-       [(0, 5.0 + 2*_u + 2*_bt + 2.0, 16.0, "slide fit for a 5/8 in (15.9) pin")],
-       ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 93; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
+                           (2*_bo + 1.5, 25.0, "-0.1", "body: through bracket + upright, protrudes 1 to 1.5 mm for the magpin head to bear on")],
+       [(0, 5.0 + 2*_bo + 1.5, 16.0, "slide fit for a 5/8 in (15.9) pin")],
+       ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 94.5; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
         "Check the 5/8 in magpin slides through; ream 16.2 if the tube is tight. Break both bore edges 0.5.",
         "Qty 2 (one per bracket pin hole). The sleeve carries the load (up to ~14 kN per wall, bracket_check_output.txt); the magpin only retains it.",
         "The magpin's head goes on one side and its own nut on the far side, trapping the sleeve (the person's magpins come with nuts)."],
-       "E355+SR", 2, -_u - _bt - 0.5 - 5.0, +1, group="rack_opt", y=0.0, z=A.RB.PIN_Z[1])
+       "E355+SR", 2, -_bo - 5.0, +1, group="rack_opt", y=0.0, z=A.RB.PIN_Z[1])
 
 # ============================================================ RACK BRACKET (2026-12-22, measured rack: 75 mm upright, 50 mm pitch)
 # Geometry lives in trainer-drivetrain/source/rack_bracket.py (shared with the motor drive); these are its cut parts.
@@ -428,11 +428,11 @@ flat("rack_bracket_front", ("rect", 0.0, RB.FRONT_W, 0.0, RB.Z1 - RB.Z0), RB.T_F
 flat("rack_bracket_side", ("rect", 0.0, RB.Y_REAR - RB.Y_FRONT, 0.0, RB.Z1 - RB.Z0), RB.T_SIDE, "S355J2", 2, ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
      [(0.0 - RB.Y_FRONT, _z(z), RB.PIN_BORE, "D26 rack pin (25 mm pin)") for z in RB.PIN_Z]
      + [(RB.BAR_Y0 + RB.BAR_T/2 - RB.Y_FRONT, _z(RB.BAR_Z + dz), 9.0, "D9 for M8 (rear bar)") for dz in (-RB.BAR_BOLT_DZ, RB.BAR_BOLT_DZ)], make3d=False,
-     notes="Two identical plates. The two D26 holes must be 200.0 +-0.2 apart. The long edge at x = 0 is welded to the front plate: bevel it 45 deg from the OUTER face (one left, one right).")
+     notes="Two identical plates. The two D26 holes must be 200.0 +-0.2 apart. The long edge at x = 0 is welded to the front plate: bevel it 45 deg from the OUTER face (one left, one right). Chamfer the INNER edge at the far side (x = 115.5) 2 x 45 deg and leave no burr: it slides over the rack paint.")
 flat("rack_bracket_rear_bar", ("rect", 0.0, RB.BAR_L, 0.0, RB.BAR_H), RB.BAR_T, "S235JR flat bar 60 x 20", 1, ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
      [(RB.BAR_L/2, RB.BAR_H/2, 10.2, "M12 tapped through (push screw)")],
      [(xe, RB.BAR_H/2 + dz, dx, 0, 6.8, 20.0, "M8 x 20 deep (side plate)") for xe, dx in ((0.0, -1), (RB.BAR_L, 1)) for dz in (-RB.BAR_BOLT_DZ, RB.BAR_BOLT_DZ)],
-     make3d=False, notes="Saw from flat bar. Sits behind the upright; its M12 screw presses on the upright and only stops rattle. The two pins carry the load.")
+     make3d=False, notes="Saw from flat bar. Sits behind the upright; its M12 screw presses on the upright through a swivel plastic pad and stops rattle. Saw to 77.0 0/-0.2, or file it to the measured inside width. The two pins carry the load.")
 
 # ============================================================ GUARDS (laser-cut 1.5-2 mm DC01) and covers
 gd = P["guard_d"]

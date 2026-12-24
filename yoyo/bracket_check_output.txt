@@ -1,15 +1,15 @@
-Rack bracket: 38193 elements, 213348 unknowns, mesh 7 mm; design strap force 3900 N + 600 N module weight; S355 yield 355 MPa
+Rack bracket: 41523 elements, 231789 unknowns, mesh 7 mm; design strap force 3900 N + 600 N module weight; S355 yield 355 MPa
  strap | worst bolt pull | worst bolt shear | worst pin-bore load | stress: plates* | stress: weld strip** | peak (local) | front plate moves
     0° |    1.7 kN |    4.2 kN |    9.5 kN |   37 MPa |   37 MPa |   67 MPa | 0.26 mm
-   45° |   10.0 kN |    3.2 kN |   14.3 kN |  111 MPa |   86 MPa |  260 MPa | 0.30 mm
-   90° |   12.6 kN |    0.6 kN |   14.4 kN |  133 MPa |  104 MPa |  314 MPa | 0.19 mm
-  135° |    8.4 kN |    2.0 kN |    8.8 kN |   79 MPa |   63 MPa |  192 MPa | 0.10 mm
-  180° |    1.3 kN |    3.0 kN |    6.8 kN |   27 MPa |   27 MPa |   49 MPa | 0.19 mm
+   45° |   10.0 kN |    3.2 kN |   14.3 kN |  108 MPa |   98 MPa |  265 MPa | 0.29 mm
+   90° |   12.6 kN |    0.6 kN |   14.3 kN |  129 MPa |  110 MPa |  325 MPa | 0.19 mm
+  135° |    8.4 kN |    2.0 kN |    8.7 kN |   77 MPa |   68 MPa |  198 MPa | 0.10 mm
+  180° |    1.3 kN |    3.0 kN |    6.8 kN |   27 MPa |   27 MPa |   49 MPa | 0.18 mm
   *  element von Mises, more than 5-6 mm from a hole edge and 2.5 mm from the sharp model corners.  ** within 10 mm of the weld
   The local peak sits on the rim of the upper M10 holes. It barely moves with the mesh (12/9/7 mm: 307/316/315 MPa, with the rear bar 25 mm higher).
 
-Yield safety: plates 2.7, weld strip 3.4, highest single element (hole edges, sharp corners) 1.1
+Yield safety: plates 2.8, weld strip 3.2, highest single element (hole edges, sharp corners) 1.1
 M10 8.8 bolts: tension capacity 33 kN, combined use 36 % (EN 1993-1-8); thread in 8 mm of S355 holds about 27 kN vs 12.6 kN
-Upright wall under the pin, 3 mm wall: 192 MPa bearing (S235 allows about 352 MPa, pin limit of EN 1993-1-8)
-Upright wall under the pin, 2 mm wall: 288 MPa bearing (S235 allows about 352 MPa, pin limit of EN 1993-1-8)
-Weld fatigue: about 53 MPa range for a 2 kN strap swing per rep. EN 1993-1-9 detail 71 (full-penetration T joint, assumed) reaches 1.9e+06 reps with a 1.35 factor
+Upright wall under the pin, 3 mm wall: 191 MPa bearing (S235 allows about 352 MPa, pin limit of EN 1993-1-8)
+Upright wall under the pin, 2 mm wall: 286 MPa bearing (S235 allows about 352 MPa, pin limit of EN 1993-1-8)
+Weld fatigue: about 57 MPa range for a 2 kN strap swing per rep. EN 1993-1-9 detail 71 (full-penetration T joint, assumed) reaches 1.6e+06 reps with a 1.35 factor

@@ -74,6 +74,9 @@ for z in PIN_Z:
                                         cylX(38, -u - bt - 12, -u - bt - 1, 0, z)), STEEL, "rack")
 add("rack_bracket_rear_bar (anti-rattle, R2)", RB.rear_bar(), DARK, "rack")
 add("rack_bracket_push_screw_M12", RB.push_screw(), STEEL, "rack")
+add("rack_bracket_push_pad_POM", RB.push_pad(), DARK, "rack")
+add("rack_bracket_liner_L", RB.liner(-1), RACK, "rack")
+add("rack_bracket_liner_R", RB.liner(1), RACK, "rack")
 
 # ============================================================ FRAME PLATES
 Y_BACK, Y_FRONT = -59.5, -260.0
