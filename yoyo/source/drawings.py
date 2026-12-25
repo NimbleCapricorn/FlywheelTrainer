@@ -12,7 +12,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 
 OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
 os.makedirs(OUT, exist_ok=True)
-REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19)" if Y.ARC else "")
+REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19), frame holes 2026-12-21" if Y.ARC else "")
 GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
 
 def sheet(title, material, qty, notes):
@@ -21,7 +21,8 @@ def sheet(title, material, qty, notes):
     tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
     tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
-    tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {REV}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
+    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else REV
+    tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
     lines = [(k, ln) for n in list(notes) + [GEN] for k, ln in enumerate(textwrap.wrap(n, 210) or [""])]
@@ -144,11 +145,61 @@ def flat_sheet(name, d):
 # ------------------------------------------------------------------ marks (keyways etc.) for the turned drawings
 x0 = Y.x_sh_o
 Y.TURNED["shaft"]["keyways"] = [
-    ("K1", 3.0, 28.0, 8, 4.0, "P9", "Hub seat: hub keyway JS9, key 8x7x25."),
+    ("K1", 3.0, 28.0, 8, 4.0, "P9", "Hub seat: hub keyway JS9, key 8x7x22 at the shaft-end side (a 25 would touch the bearing ring)."),
     ("K2", round(Y.x_fix0 + 0.5 - x0, 2), round(Y.x_fix0 + 10.5 - x0, 2), 8, 4.0, "P9", "Fixed friction flange: key 8x7x10, bonded in the flange notch."),
     ("K3", round(Y.x_rf_i + 1 - x0, 2), round(Y.x_th1 - x0, 2), 8, 4.0, "P9",
      "Pressure plate: key 8x7x20 (plate slides on it, notch 8.2); the slot runs on through the M25x1.5 thread for the MB 5 tab."),
 ]
+
+def bracket_sheet():
+    """Weldment drawing of the rack bracket: front view, side view, top section with the weld."""
+    R = Y.RB; h = R.Z1 - R.Z0; fw = R.FRONT_W; dy = R.Y_REAR - R.Y_FRONT
+    fig, ax = sheet("rack bracket weldment", "S355J2 (front plate 10, side plates 8)", 1, [
+        "Weld both long joints full length (330) FROM OUTSIDE: single-bevel full-penetration weld (HV 8, 45 deg bevel on the side plate) plus an a3 fillet on top. EN ISO 5817 level C or better.",
+        "NO weld or root bead standing more than 0.5 inside the U: the upright sits in that corner. Grind the root if needed.",
+        "Inside width 77.0 +0.5/0 AFTER welding, over the full height (bare or painted). Clamp the plates on a 77 mm spacer and hold the 26 mm holes in line with two 25 mm bars while tacking and welding.",
+        "Check: two 25 mm bars must slide through both side plates together. Pin holes 200.0 +-0.2 apart. Front face flat within 0.5. Then tap the 4 x M10.",
+        "Cut parts: dxf/rack_bracket_front and rack_bracket_side (2 x). Rear bar is separate, bolted with 4 x M8 x 25. Paint or zinc after tapping; mask the M10 threads.",
+        "Chamfer the INNER rear edges of both side plates 2 x 45 deg, full height, no burrs. The bracket slides onto a painted upright with these edges first. The customer fits a 0.5 mm liner to the inner side faces.",
+        "Fits an upright of 75 x 75 over the paint with 25.5 holes on 50 mm pitch in its SIDE faces."])
+    # front view (seen from the user), side view, top section
+    x0 = 0.0
+    ax.add_patch(Rectangle((x0, 0), fw, h, fc="#e8edf2", ec="k", lw=1.1))
+    for sx in (-1, 1):
+        for xx in (R.XI, R.XO): ax.plot([x0 + fw/2 + sx*xx]*2, [0, h], "k--", lw=0.5)
+    for x, z in R.BOLTS:
+        ax.add_patch(Circle((x0 + fw/2 + x, z - R.Z0), 5, fc="white", ec="k", lw=0.8))
+    ax.text(x0 + fw/2, h - 34, "4 x M10", ha="center", fontsize=7.5); hdim(ax, x0, x0 + fw, -16, f"{fw:g}"); hdim(ax, x0 + fw/2 - 28, x0 + fw/2 + 28, h + 8, "56")
+    ax.text(x0 + fw/2, -36, "FRONT", ha="center", fontsize=9, weight="bold")
+    for z, t in ((R.BOLTS[2][1], "135"), (R.BOLTS[0][1], "310")): ax.text(x0 - 4, z - R.Z0, t, ha="right", va="center", fontsize=7.5)
+    x1 = fw + 90
+    ax.add_patch(Rectangle((x1, 0), R.T_FRONT, h, fc="#cfd8e2", ec="k", lw=1.1)); ax.add_patch(Rectangle((x1 + R.T_FRONT, 0), dy, h, fc="#e8edf2", ec="k", lw=1.1))
+    px = x1 + R.T_FRONT - R.Y_FRONT
+    for z in R.PIN_Z:
+        ax.add_patch(Circle((px, z - R.Z0), R.PIN_BORE/2, fc="white", ec="k", lw=0.9)); ax.text(px + 16, z - R.Z0 - 14, "Ø26", fontsize=7.5)
+        ax.text(x1 - 4, z - R.Z0, f"{z - R.Z0:g}", ha="right", va="center", fontsize=7.5)
+    for dz in (-R.BAR_BOLT_DZ, R.BAR_BOLT_DZ): ax.add_patch(Circle((x1 + R.T_FRONT + R.BAR_Y0 + R.BAR_T/2 - R.Y_FRONT, R.BAR_Z + dz - R.Z0), 4.5, fc="white", ec="k", lw=0.8))
+    ax.text(x1 + R.T_FRONT + dy + 5, R.BAR_Z - R.Z0, f"2 x Ø9 at\nz {R.BAR_Z - R.BAR_BOLT_DZ - R.Z0:g} / {R.BAR_Z + R.BAR_BOLT_DZ - R.Z0:g}", fontsize=7.5, va="center")
+    ax.annotate("", (px, R.PIN_Z[0] - R.Z0), (px, R.PIN_Z[1] - R.Z0), arrowprops=dict(arrowstyle="<->", lw=0.8)); ax.text(px + 3, 175, "200.0 ±0.2", fontsize=8.5, weight="bold", rotation=90, va="center")
+    hdim(ax, x1, px, h + 8, f"{px - x1:g}"); hdim(ax, x1, x1 + R.T_FRONT + dy, -16, f"{R.T_FRONT + dy:g}"); ax.text(x1 + 55, -36, "SIDE", ha="center", fontsize=9, weight="bold")
+    ax.annotate("", (x1 + R.T_FRONT + dy + 45, 0), (x1 + R.T_FRONT + dy + 45, h), arrowprops=dict(arrowstyle="<->", lw=0.7)); ax.text(x1 + R.T_FRONT + dy + 48, h/2, f"{h:g}", rotation=90, va="center", fontsize=7.5)
+    k = 1.8; cx, cy = x1 + 400, 60.0                       # section, 1.8 x, user side at the bottom
+    P_ = lambda x, y: (cx + k*x, cy + k*(y - R.Y_FRONT + R.T_FRONT))
+    def rect(xa, xb, ya, yb, **kw): ax.add_patch(Rectangle(P_(xa, ya), k*(xb - xa), k*(yb - ya), **kw))
+    rect(-37.5, 37.5, -37.5, 37.5, fc="none", ec="#888", lw=0.9, ls="--"); ax.text(*P_(0, 0), "upright 75 x 75\n(over paint)", ha="center", va="center", fontsize=8, color="#666")
+    rect(-fw/2, fw/2, R.Y_FRONT - R.T_FRONT, R.Y_FRONT, fc="#cfd8e2", ec="k", lw=1.1)
+    for sx in (-1, 1):
+        a, b = sorted((sx*R.XI, sx*R.XO)); rect(a, b, R.Y_FRONT, R.Y_REAR, fc="#e8edf2", ec="k", lw=1.1)
+        o = sx*R.XO; ax.add_patch(Polygon([P_(sx*R.XI, R.Y_FRONT), P_(o + sx*4.2, R.Y_FRONT), P_(o, R.Y_FRONT + 10)], closed=True, fc="#c0392b", ec="#c0392b"))
+    rect(-R.BAR_L/2, R.BAR_L/2, R.BAR_Y0, R.BAR_Y0 + R.BAR_T, fc="#dfe6d8", ec="k", lw=0.9); ax.text(*P_(0, R.BAR_Y0 + R.BAR_T/2), "rear bar (bolted)", ha="center", va="center", fontsize=7.5)
+    for ya, yb, w2 in ((37.5, 40.5, 10.5), (40.5, 47.5, 6.4), (50.9, R.BAR_Y0, 6.0), (R.Y_REAR - 4, 37.5 + R.SCREW_L, 6.0)): rect(-w2, w2, ya, yb, fc="#444", ec="k", lw=0.6)
+    ax.annotate("M12 screw with\nswivel pad Ø21\n(not supplied)", P_(10.5, 39), P_(R.XO + 22, 34), fontsize=7.5, arrowprops=dict(arrowstyle="->", lw=0.7))
+    ax.annotate("inner edges\n2 x 45°", P_(R.XI + 1, R.Y_REAR - 1), P_(R.XO + 22, R.Y_REAR - 6), fontsize=8, color="#c0392b", arrowprops=dict(arrowstyle="->", color="#c0392b"))
+    hdim(ax, P_(-R.XI, 0)[0], P_(R.XI, 0)[0], P_(0, R.Y_REAR)[1] + 50, "77.0 +0.5/0 after welding")
+    ax.annotate("HV 8 full penetration + a3,\nfrom outside, 330 long, both sides", P_(R.XO + 3, R.Y_FRONT + 3), P_(R.XO + 22, R.Y_FRONT + 26), fontsize=8, color="#c0392b", arrowprops=dict(arrowstyle="->", color="#c0392b"))
+    ax.text(*P_(0, R.Y_FRONT - R.T_FRONT - 12), "SECTION FROM ABOVE (1.8 x)", ha="center", fontsize=9, weight="bold")
+    ax.set_xlim(-40, cx + 260); ax.set_ylim(-50, h + 30)
+    return fig
 
 def assembly_sheet(pdf):
     fig = plt.figure(figsize=(16.54, 11.69))
@@ -176,4 +227,5 @@ if __name__ == "__main__":
             f = turned_sheet(nm, d); pdf.savefig(f); save_one(f, f"T_{nm}"); plt.close(f)
         for nm, d in Y.FLAT.items():
             f = flat_sheet(nm, d); pdf.savefig(f); save_one(f, f"F_{nm}"); plt.close(f)
-    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 1, "sheets, plus one PDF per part in drawings/pdf/")
+        f = bracket_sheet(); pdf.savefig(f); save_one(f, "W_rack_bracket_weldment"); plt.close(f)
+    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 2, "sheets, plus one PDF per part in drawings/pdf/")

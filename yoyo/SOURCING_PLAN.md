@@ -8,13 +8,25 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 
 | Item | Supplier | Note |
 |---|---|---|
-| 2 × UCF205 | RS Hungary | SNR 732-833 recommended (rated C 14 kN) over RS PRO 750-8781 (no published rating) |
-| KM 5 locknut + MB 5 tab washers | RS Hungary | |
+| 2 × UCF205 | ~~RS Hungary~~ Landefeld | RS cancelled (trade only). Order norelem **24210-25205** (cast iron, UC 205 insert); its dimensions match the model. Not 24264-01-25205 (plastic housing) |
+| KM 5 locknut + MB 5 tab washers | ~~RS Hungary~~ eBay.de / any DIN 981 + DIN 5406 seller | RS cancelled. Landefeld's DIN 70852 / 70952 and DIN 1804 / 462 have no M25 × 1.5 size, so they can't replace these |
 | Indexing plunger | Landefeld | norelem 03089-4308 (M16 × 1.5, Ø8, stroke 8, rest slot) as the GN 617.1 substitute; measure the pin projection (~10 mm) |
 | DIN 471 A25 circlips, ball-lock pin | Landefeld | |
 | Disc springs DIN 2093 50 × 25.4 × **2** | K&K (stainless 1.4310) | Landefeld has only 2.5 / 3 mm, which are too stiff; least-bad fallback is 3 × 2.5 in series with lever calibration |
 | Shaft bar 1.7225 (42CrMo4) +QT, Ø25 h8 | Abrams / Premium Staal | |
 | 3 m Dyneema strap, sewn and proof-loaded | as before | **More important now**: with the slot facing the user, a failed termination lets the free tail flail toward them (README section 9, item 4) |
+
+**Round one closed 2026-12-21:** everything is ordered, the finished shaft from PCBWay included (no separate bar).
+
+## Round two = the frame (month 2), status 2026-12-24
+
+Order the 9 aluminium plates, the frame screws and 2 rack pins. **The rack bracket has a drawing (rev C, 2026-12-24: 77 mm inside, with paint protection)** for a 75 mm upright with a 50 mm hole pitch. The rack checks it depends on are done (2026-12-23), so it can be ordered.
+
+- **Rack bracket:** ask for it as one welded part (`drawings/pdf/W_rack_bracket_weldment.pdf`, `parts/rack_bracket_weldment.step`, and the two cut files), plus the rear bar. If the shop doesn't weld, buy the laser-cut plates and take them with the drawing to a local certified welder. It carries your whole load, so it isn't a first welding project.
+- **Use the cut files from this revision only.** `source/fastener_checks.py` found holes that ran into each other in the bottom plate and the top tie, screws that bottomed out, and a hub key that touched the bearing. All fixed 2026-12-21; the side plates, spine, bottom plate, top cover and top tie changed.
+- **Rack pins:** 25 mm tractor top-link pins (category 2) with a spring or lynch clip do the job of 1" magpins for a few euros each. They need at least 96 mm from head to clip hole; the common 98, 100 and 110 mm sizes fit, 90 mm does not. Prefer 25.4 mm (1") over 25 mm: less play.
+- **Paint protection:** igus tribo-tape A160-T-005-0100-G (1 m), one GN 632.1-M12-63 screw and two GN 631-21-9,4 pads.
+- **Material:** keep 6082-T651. Online laser shops mostly offer 5754 instead, which has roughly a third of the yield strength.
 
 ## What the 180-degree exit adds or changes, and when
 
@@ -23,7 +35,7 @@ None of these parts touch the frame or the strap exit, so **nothing in round one
 | Front cover becomes **2 strips of 10 mm 6082**, top cover becomes a **10 mm 6082 fork** (1.25 kg in total) | **Month 2 waterjet aluminium order**, with the other frame plates. Thicker than 8 mm, so waterjet or saw, not laser | +€25–50 |
 | The 1.5 mm DC01 front and top covers drop out | Month 5 steel order (and powder coat) gets smaller | −€10–20 |
 | Bottom plate, side plates, top cover and top tie have new cut files and hole positions | Month 2 order: just send the files on this branch, not the rev B ones | €0 |
-| Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 20 | Month 3–4 small-parts order | +€3 |
+| Fasteners: 10 × M5 × 20 cap screws instead of M5 × 10 buttons, plus 3 × M6 × 25 | **With the frame** (month 2): the frame can't be assembled without its screws | +€3 |
 | ~~Rack anchoring~~ | Not needed: your rack is wall-mounted. Check that the wall anchors take a horizontal pull | €0 |
 | **Rack pins with positive retention**: either option A, 2 × 1" lynch-pin rack pins (magpin style); or option B, 2 × `rack_pin_sleeve` for your 5/8" screw-on magpins (they already have nuts) (25 × 4.5 tube, Ø38 head) | **Month 2**, with the rack bracket | A: €15–30; B: €10–25 (tube + washer, or turned) |
 | Swivel-head hanger with the new hole pattern (X −329 / −270, `parts/hanger_arc180.step`) | "Later" step with the strap rollers. Nothing is built yet, so just order this version | €0 |

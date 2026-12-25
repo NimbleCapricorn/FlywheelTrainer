@@ -150,7 +150,7 @@ for w in (95, 180):                                                      # ghost
 u = 37.5
 rack = box(-u, u, -u, u, -plat_t, 1800).cut(box(-u + 3, u - 3, -u + 3, u - 3, -plat_t - 1, 1801))
 for k in range(-14, 26):
-    z = ZDRUM + k*50.8
+    z = ZDRUM + k*50.0
     if -plat_t + 20 < z < 1780: rack = rack.cut(cylX(25.5, -50, 50, 0, z))
 add("rack_upright_75x75 (reference)", rack, RACK, "rack")
 

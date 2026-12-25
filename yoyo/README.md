@@ -258,7 +258,10 @@ Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in 
   - **Option B:** your own 5/8" screw-on magpins through a **`rack_pin_sleeve`** (25 × 4.5 tube, ID 16, Ø38 head, `parts/rack_pin_sleeve.step` and its drawing). The sleeve fills the 1" hole and carries the load; the magpin and its own nut only stop it sliding out.
 
   A bare 5/8" pin in a 1" hole is strong enough (37 MPa shear, `exit_arc_output.txt`), but it has 9.6 mm of play. The bracket would drop and knock, and the hole edge would take the load on a line. A separate 5/8" hole isn't possible without drilling the upright.
-- **The rack bracket sees new load directions.** At 90° the 1.09 kN·m sideways moment becomes torsion about the upright. By hand that is about 7 kN per pin per upright wall at the slip cap, against roughly 25 kN of bearing capacity (3 mm wall assumed). At 180° the module is pulled up the rack; the D25 pins hold in either direction. The open bracket FEA should now cover 0–180°.
+- **The rack bracket sees new load directions.** At 90° the 1.09 kN·m sideways moment becomes torsion about the upright. The bracket was redrawn and checked for 0–180° on 2026-12-22 (`source/bracket_check.py`, 3.9 kN strap force plus an estimated 60 kg module). The worst case is 90°: 129 MPa in the S355 plates (yield safety 2.8), 325 MPa on the rim of the upper M10 threads (1.1, very local), 12.6 kN on the worst bolt and 14.3 kN on the worst pin bore. That pin load is about twice the earlier hand figure of 7 kN, which left out the weight and the second moment. It presses on the upright's wall at 191 MPa if the wall is 3 mm and 286 MPa if it is 2 mm, against roughly 350 MPa allowed for S235. It is a linear check of the bracket only: the upright itself and the wall anchors aren't covered. (Numbers for rev C, 2026-12-24.)
+- **Rev C of the bracket protects the rack paint (2026-12-24).** It is 77 mm wide inside, for a 0.5 mm self-adhesive liner on both inner side faces. The push screw has a swivel plastic pad, and the rear bar moved 14 mm back to make room for it. The front plate stays bare steel by choice.
+- **The front plate does press on the upright** (`source/bracket_contact.py`, `bracket_contact_output.txt`). The strap pulls 178 mm in front of the pins and 303 mm to the side, so the bracket tips and twists. A straight-down pull at 1.31 kN presses the lower edge with 1.4–2.3 kN (3.2–4.3 kN at the 3.59 kN slip cap). A horizontal pull presses the plate along one corner of the upright with 3.7–5.4 kN (10–13 kN at the cap). The ranges come from the pin play, the screw's preload and the upright's stiffness, which are estimates. These are spread over a long strip, so they should mark the paint at most. A 2–3 mm radius on the plate's inner top and bottom edges would soften the down and up cases; it is not on the drawing.
+- **The pad can get close to its limit** on horizontal pulls: up to 3.3 kN against 3.5 kN. With 25 mm pins there is 0.75 mm of play before the pins take over. 25.4 mm (1") pins halve the pad load.
 - **Not applied to the motor drive.** Its rope needs a fleet-angle-controlled path (level-wind, or drum-direct's socket ring), so a 180° exit there is a different job.
 
 ## Rev B: cheaper turned parts (2026-12-17)
@@ -321,11 +324,11 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 
 ## Open items (not verified)
 
-- **Before ordering:** the UCF205 brand's dimensions (A2 bearing-centre reading), the MB 5 tab slot, and the GN 617.1 pin projection. See ASSEMBLY section 0.
+- **Before ordering:** the GN 617.1 pin projection. See ASSEMBLY section 0. The UCF205 dimensions (A2) and the MB 5 tab slot were checked on 2026-12-21. That check found that the UC205 inner ring stands 2.8 mm into the hub, so the hub now has a Ø40 × 5 relief. KM 5 / MB 5 must be DIN 981 / DIN 5406: DIN 70852 + 70952 and DIN 1804 + 462 have no M25 × 1.5 size.
 - **Facing μ** is unknown until it is calibrated. The lever test sets it on the built unit.
 - **Strap terminations:** 60 % efficiency is assumed. Proof-load a sewn sample to 5.4 kN.
 - **The user force model is uncalibrated** (see section 4). Measuring a few reps with a phone encoder app would pin it down.
-- **Frame:** hand checks pass (sizing 10). The rack bracket's 1.09 kN·m sideways moment is the drive's open FEA item, and it applies to both modules.
+- **Frame:** hand checks pass (sizing 10). The rack bracket passes its FEA (section 9). Still open: the rack's wall thickness and steel grade, and its wall anchors.
 - **M8325s rotor inertia** is still unknown (Q1).
 - **Rev B shaft on h9 bar:** check that the UCF205 maker accepts an h9 shaft for its set-screw insert (most commercial shafting is h9, but confirm), and that the circlip maker's ring rating covers 3.5 kN with margin. The hub bore is turned to suit the measured bar.
 
@@ -342,6 +345,8 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 | `ASSEMBLY.md` | Ordering, assembly, calibration, commissioning |
 | `sizing_output.txt`, `sizing_results.json` | All the numbers above |
 | `motor_boost_output.txt`, `motor_boost.json`, `plots/motor_boost_*.png` | Section 8: phase detection, boost and let-go simulation (`source/motor_boost.py`) |
+| `bracket_contact_output.txt` | Where the bracket presses on the upright, and how hard (`source/bracket_contact.py`) |
+| `bracket_check_output.txt`, `drawings/pdf/W_rack_bracket_weldment.pdf`, `parts/rack_bracket_*.step` | Rack bracket: strength check, weld drawing, models |
 | `interference_output.txt`, `parameters_used.json` | Overlap check, parameters and derived geometry |
 | `renders/` | 8 images (07–08: the 180-degree exit) |
 | `exit_arc_output.txt`, `exit_arc_results.json`, `parts/hanger_arc180.step` | Section 9: clearance sweep, bracket loads vs angle, rack stability, let-go stop, strap rubbing (`source/exit_arc.py`); the re-drilled swivel-head hanger |

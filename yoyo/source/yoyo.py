@@ -19,9 +19,15 @@ OUT = os.environ.get("YOYO_OUT", os.path.join(HERE, ".."))
 # ============================================================ CATALOGUE PARTS (checked 2026-12-14, sources in README)
 CAT = dict(
     UCF205=dict(d=25.0, L=95.0, J=70.0, A=27.0, A0=35.8, A1=13.0, A2=16.0, N=12.0, B=34.1, S=14.3, Cr=14.0e3, C0r=7.85e3,
-                src="NTN UCF205 bearing finder"),       # A2 read as mounting face -> bearing centre (CHECK on the unit bought)
+                d1_ir=33.8, G=5.0,
+                src="NTN UCF205 bearing finder; norelem 24210-25205 (Landefeld) has the same A2 16 / L 35.8 / L2 27 / B 95 / E 70, "
+                    "flange L3 14 (NTN A1 13)"),
+    # A2 = mounting face -> raceway centre, checked 2026-12-21: A0 = A2 + (B - S) = 16 + 19.8 = 35.8 holds for NTN, FYH and
+    # norelem (16 + 34 - 14.3 = 35.7), so A0 is measured from the same face. The set-screw end of the inner ring (d1_ir 33.8,
+    # set screws G = 5 from that end) therefore stands A0 - A = 8.8 mm proud of the housing boss, toward the hub / pulley.
     KM5=dict(thread="M25x1.5", d2=38.0, B=7.0, src="SKF KM 5 (25 x 38 x 7)"),
-    MB5=dict(t=1.25, tab_w=5.0, M=23.0, src="SKF MB 5: tab 5 mm, M = 23 (CHECK)"),
+    MB5=dict(t=1.25, tab_w=5.0, M=23.0, d2=42.0, src="DIN 5406 MB 5: s 1.25, inner tab b1 5, f (M) 23, OD 42 (checked 2026-12-21): "
+             "the tab reaches 2.0 below the D25 surface into the 8 x 4.0 keyway (2.0 floor clearance, 3 mm side play)"),
     BELLEVILLE=dict(De=50.0, Di=25.4, t=2.0, l0=3.4, h0=1.4, n_series=3, src="DIN 2093 series B 50 x 25.4 x 2"),
     BUSH=dict(name="SKF PCM 252815 E (PTFE composite)", d=25.0, D=28.0, L=15.0, n=2),
     PLUNGER=dict(name="GN 617.1-8-AK (indexing plunger, rest position)", d1=8.0, thread="M16x1.5", l3=26.0, l2=7.0),
@@ -39,6 +45,7 @@ P = dict(
     slip_T=63.0, shaft_d=25.0,
     plate_t=12.0, spine_t=20.0, y_back=-67.5, y_front=-275.0, z_bot=-170.0, z_top_o=130.0, z_top_i=330.0, spine_z0=-195.0, spine_z1=175.0,
     hub_flange_d=120.0, hub_flange_t=28.0, spigot_d=40.0, spigot_len=68.0, pin_pcd=80.0, pin_d=10.0, hub_gap=6.0,
+    hub_relief_d=40.0, hub_relief_l=5.0,   # 2026-12-21: clears the UC205 inner ring end (D33.8, 35.8 from the face; hub face at 33)
     discs=[("A", 250.0, 3.0, "S235JR"), ("B", 300.0, 5.0, "S235JR"), ("C", 400.0, 5.0, "S235JR"),
            ("D", 400.0, 10.0, "S235JR"), ("E", 400.0, 10.0, "S235JR")],
     guard_d=450.0, guard_ring_hole=170.0, cover_t=1.5,
@@ -59,6 +66,10 @@ P = dict(
 ARC = P["strap_exit"] == "arc180"
 XR, YS, ZS = A.XH, A.Y_ROPE, 0.0      # reel centre on the drive's drop line
 pt = P["plate_t"]
+# Frame screw lengths and hole positions, checked by fastener_checks.py (2026-12-21) and used by bom.py.
+SCREWS = dict(spine_side=30, side_bottom=25, cover=20, tie=25, side_cover=25, bracket=30, bearing=40, hub_key=22)
+spine_bot_dx = (-15.0, 30.0)       # was -25: that hole ran into the outboard side plate's M6 hole in the bottom plate
+tie_m5_dx, tie_m5_depth = 14.0, 14.0   # top cover -> top tie, about the reel centre. Was on the prong centres: ran into the tie's M8 end holes
 parts = []
 def add(n, s, c, g): parts.append((n, s, c, g))
 ALU, STEEL, DARK, BLACK, RED, STRAP, FRIC, GUARD, BRASS = ((0.75, 0.77, 0.80), (0.55, 0.57, 0.60), (0.25, 0.26, 0.28),
@@ -83,6 +94,7 @@ x_hub1 = x_hub0 - P["hub_flange_t"]
 x_sp1 = x_hub1 - P["spigot_len"]
 x_sh_o = x_hub0 - 30.0                                   # shaft end inside the hub (hub seat 30 mm)
 x_pul0 = XI_out + U["A"] + 8.0; x_pul1 = x_pul0 + 40.0   # motor pulley seat (plain: taper-lock pulley), 30 mm belt
+# NB the inner ring ends at XI_out + A0 (35.8), 0.8 mm into this seat: set the taper-lock pulley >= 2 mm clear of the ring
 x_sh_i = x_pul1 + 2.0
 x_th0, x_th1 = float(math.floor(x_bs1 - 4.0)), float(math.ceil(x_nut1 + 3.0))                # M25x1.5 thread (nut adjustable +-3)
 
@@ -162,7 +174,7 @@ for n_, s, c, g in A.parts:
 # ============================================================ FRAME: bolted 12 mm 6082-T6, no welding
 yb, yf, zb = P["y_back"], P["y_front"], P["z_bot"]
 side_edge_back = [(zz, "M6 x 18 deep, tap drill 5.0 (to spine)") for zz in (-140.0, -20.0, 100.0)]
-bot_y = (-255.0, -167.0, -80.0)            # bottom plate sits BETWEEN the side plates, screwed through them into its ends
+bot_y = (-238.0, -167.0, -80.0)            # bottom plate sits BETWEEN the side plates, screwed through them into its ends (-238, was -255: hit the hanger holes)
 side_edge_front = [(zz, "M5 x 12 deep, tap drill 4.2 (front cover)") for zz in (-120.0, 0.0, 100.0)]
 def side_plate(name, x_face, ztop, extra_holes=(), extra_edge=()):
     h = U["J"]/2
@@ -190,7 +202,7 @@ side_plate("side_plate_inboard", XI_in, P["z_top_i"],
 spine_holes = [(x, z, 10.5, "D10.5 for M10 (rack bracket, as the drive)") for x in (-28.0, 28.0) for z in (10.0, -165.0)]
 for xc in (XO_out + pt/2, XI_in + pt/2):
     spine_holes += [(xc, zz, 6.6, "D6.6 for M6 (side plate)") for zz, _ in side_edge_back]
-spine_holes += [(XR + dx, zb - 6.0, 6.6, "D6.6 for M6 (bottom plate)") for dx in (-25.0, 30.0)]
+spine_holes += [(XR + dx, zb - 6.0, 6.6, "D6.6 for M6 (bottom plate)") for dx in spine_bot_dx]
 flat("spine_plate", ("rect", XO_out, 40.0, P["spine_z0"], P["spine_z1"]), P["spine_t"], "EN AW-6082-T651", 1,
      ((0, yb + P["spine_t"], 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)), spine_holes,
      notes="Waterjet/laser, all holes through. 20 mm (not 12): it carries the strap's twist to the rack bracket, see sizing 10.")
@@ -208,7 +220,7 @@ else:
     bp_cut, bp_note = [("rect", XR - 16, XR + 16, YS - 36, YS + 36)], "Strap slot 32 x 72, edges broken R1 (strap must not touch: check after assembly)."
 flat("bottom_plate", bp_outline, pt, "EN AW-6082-T651", 1,
      ((0, 0, zb - pt), (1, 0, 0), (0, 1, 0), (0, 0, 1)), bp_holes,
-     edge_holes=[(XR + dx, yb, 0, 1, 5.0, 18.0, "M6 x 18 deep (spine)") for dx in (-25.0, 30.0)]
+     edge_holes=[(XR + dx, yb, 0, 1, 5.0, 18.0, "M6 x 18 deep (spine)") for dx in spine_bot_dx]
                 + [(XO_in, yy, -1, 0, 5.0, 18.0, "M6 x 18 deep (outboard side plate)") for yy in bot_y]
                 + [(XI_in, yy, 1, 0, 5.0, 18.0, "M6 x 18 deep (inboard side plate)") for yy in bot_y],
      cutouts=bp_cut, notes=bp_note)
@@ -224,7 +236,8 @@ def ucf(xface, direction):
     x0, x1 = sorted((xface, xface + direction*U["A1"]))
     body = box(x0, x1, YS - L_/2, YS + L_/2, ZS - L_/2, ZS + L_/2)
     xb0, xb1 = sorted((xface, xface + direction*h))
-    u = fuse(body, cylX(62, xb0, xb1, YS, ZS)).cut(cylX(P["shaft_d"] + 0.5, xb0 - 1, xb1 + 1, YS, ZS))
+    xr0, xr1 = sorted((xface, xface + direction*U["A0"]))                 # inner ring's set-screw end, proud of the boss
+    u = fuse(body, cylX(62, xb0, xb1, YS, ZS), cylX(U["d1_ir"], xr0, xr1, YS, ZS)).cut(cylX(P["shaft_d"] + 0.5, xr0 - 1, xr1 + 1, YS, ZS))
     hb = U["J"]/2
     for dy in (-hb, hb):
         for dz in (-hb, hb):
@@ -297,7 +310,7 @@ reel = turned("strap_reel",
 add("strap_anchor_dowel ISO 8734 6x32", anchor, BLACK, "slip")
 add("bushes 2 x PCM 252815 E", tube(BU["D"], BU["d"], (x_rf_o, YS, ZS), (x_rf_i, YS, ZS)), BRASS, "slip")
 add("Belleville 3 x DIN 2093 B 50x25.4x2 in series (working)", tube(BV["De"], BV["Di"], (x_pp1, YS, ZS), (x_bs1, YS, ZS)), DARK, "slip")
-add("MB 5 tab washer", tube(44, d25, (x_bs1, YS, ZS), (x_mb1, YS, ZS)), BLACK, "slip")
+add("MB 5 tab washer", tube(CAT["MB5"]["d2"], d25, (x_bs1, YS, ZS), (x_mb1, YS, ZS)), BLACK, "slip")
 add("KM 5 locknut (M25x1.5, 38 x 7)", tube(KM["d2"], d25, (x_mb1, YS, ZS), (x_nut1, YS, ZS)), BLACK, "slip")
 
 # strap wound (cosmetic) and leaving downward on the user side (-Y)
@@ -330,8 +343,10 @@ for k in range(4):
 hub_cuts.append(box(x_hub0 - 25, x_hub0 + 0.1, YS - 4, YS + 4, ZS + d25/2 - 0.1, ZS + d25/2 + 3.3))   # keyway 8 JS9
 turned("disc_hub", [(hb_, P["hub_flange_d"], "", "flange: 2 drive-pin holes, 4 radial lock holes"),
                     (sp, P["spigot_d"], "h8", "disc spigot")],
-       [(0, 30.0, d25, "fit"), (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
-       ["S355J2, D125 bar. Bore 25 x 30 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
+       [(0, P["hub_relief_l"], P["hub_relief_d"], "relief"), (P["hub_relief_l"], 30.0 - P["hub_relief_l"], d25, "fit"),
+        (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
+       ["S355J2, D125 bar. Bore 25 x 25 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
+        " Relief D%.0f x %.0f deep in the inner face: the UC205 inner ring stands 2.8 mm into the hub's plane (A0 35.8 vs 27 + 6 gap)." % (P["hub_relief_d"], P["hub_relief_l"]) +
         " Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt.",
         "2 x D10 H7 x 14 deep on PCD 80 for ISO 8734 10 x 50 m6 drive pins (protrude 36).",
         "4 x D8.5 radial x 13 deep in the flange rim, 7 mm from the inner face, at 90 deg (shaft lock).",
@@ -393,15 +408,31 @@ add("plunger GN 617.1-8-AK (into the hub rim)", fuse(cylZ(8, ZS + 52, ZS + 63, x
 # screw-on magpins hold the bracket in the rack's 1" (25.5 mm) holes. The SLEEVE is the load pin (OD 25, through bracket +
 # upright); the 5/8" magpin passes through it and only retains it axially (its head traps the sleeve). Not in any assembly
 # STEP (the drive's plain pins sit there); exported to parts/ and drawn. Option A is a bought clevis pin + ring cotter (BOM).
-_u, _bt = 37.5, 8.0
+_bo = A.RB.XO                                    # outer face of a bracket side plate (46.5 in rev C)
 turned("rack_pin_sleeve", [(5.0, 38.0, "", "head (Ø38 x 5 washer welded on, or turned in one from Ø40 bar)"),
-                           (2*_u + 2*_bt + 1.0 + 1.0, 25.0, "-0.1", "body: through bracket + upright, protrudes 1 mm for the magpin head to bear on")],
-       [(0, 5.0 + 2*_u + 2*_bt + 2.0, 16.0, "slide fit for a 5/8 in (15.9) pin")],
-       ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 93; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
+                           (2*_bo + 1.5, 25.0, "-0.1", "body: through bracket + upright, protrudes 1 to 1.5 mm for the magpin head to bear on")],
+       [(0, 5.0 + 2*_bo + 1.5, 16.0, "slide fit for a 5/8 in (15.9) pin")],
+       ["E355+SR precision tube 25 x 4.5 (EN 10305-1, ID 16.0), saw to 94.5; or 42CrMo4/S355 Ø40 bar turned in one with the head.",
         "Check the 5/8 in magpin slides through; ream 16.2 if the tube is tight. Break both bore edges 0.5.",
-        "Qty 2 (one per bracket pin hole). The sleeve carries the load (~7 kN bearing per wall at the slip cap); the magpin only retains it.",
+        "Qty 2 (one per bracket pin hole). The sleeve carries the load (up to ~14 kN per wall, bracket_check_output.txt); the magpin only retains it.",
         "The magpin's head goes on one side and its own nut on the far side, trapping the sleeve (the person's magpins come with nuts)."],
-       "E355+SR", 2, -_u - _bt - 0.5 - 5.0, +1, group="rack_opt", y=0.0, z=-50.8)
+       "E355+SR", 2, -_bo - 5.0, +1, group="rack_opt", y=0.0, z=A.RB.PIN_Z[1])
+
+# ============================================================ RACK BRACKET (2026-12-22, measured rack: 75 mm upright, 50 mm pitch)
+# Geometry lives in trainer-drivetrain/source/rack_bracket.py (shared with the motor drive); these are its cut parts.
+RB = A.RB
+_z = lambda z: z - RB.Z0
+flat("rack_bracket_front", ("rect", 0.0, RB.FRONT_W, 0.0, RB.Z1 - RB.Z0), RB.T_FRONT, "S355J2", 1, ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
+     [(x + RB.FRONT_W/2, _z(z), 8.5, "M10 tapped through (spine bolts)") for x, z in RB.BOLTS], make3d=False,
+     notes="Laser/plasma cut 8.5 and tap M10 after welding. Outer face flat within 0.5 after welding (the spine plate bolts onto it). No nuts: the inner face lies against the upright.")
+flat("rack_bracket_side", ("rect", 0.0, RB.Y_REAR - RB.Y_FRONT, 0.0, RB.Z1 - RB.Z0), RB.T_SIDE, "S355J2", 2, ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
+     [(0.0 - RB.Y_FRONT, _z(z), RB.PIN_BORE, "D26 rack pin (25 mm pin)") for z in RB.PIN_Z]
+     + [(RB.BAR_Y0 + RB.BAR_T/2 - RB.Y_FRONT, _z(RB.BAR_Z + dz), 9.0, "D9 for M8 (rear bar)") for dz in (-RB.BAR_BOLT_DZ, RB.BAR_BOLT_DZ)], make3d=False,
+     notes="Two identical plates. The two D26 holes must be 200.0 +-0.2 apart. The long edge at x = 0 is welded to the front plate: bevel it 45 deg from the OUTER face (one left, one right). Chamfer the INNER edge at the far side (x = 115.5) 2 x 45 deg and leave no burr: it slides over the rack paint.")
+flat("rack_bracket_rear_bar", ("rect", 0.0, RB.BAR_L, 0.0, RB.BAR_H), RB.BAR_T, "S235JR flat bar 60 x 20", 1, ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)),
+     [(RB.BAR_L/2, RB.BAR_H/2, 10.2, "M12 tapped through (push screw)")],
+     [(xe, RB.BAR_H/2 + dz, dx, 0, 6.8, 20.0, "M8 x 20 deep (side plate)") for xe, dx in ((0.0, -1), (RB.BAR_L, 1)) for dz in (-RB.BAR_BOLT_DZ, RB.BAR_BOLT_DZ)],
+     make3d=False, notes="Saw from flat bar. Sits behind the upright; its M12 screw presses on the upright through a swivel plastic pad and stops rattle. Saw to 77.0 0/-0.2, or file it to the measured inside width. The two pins carry the load.")
 
 # ============================================================ GUARDS (laser-cut 1.5-2 mm DC01) and covers
 gd = P["guard_d"]
@@ -431,7 +462,7 @@ TRIM = (" Round both slot edges R3 on both faces and polish (strap bears on them
         " The handle bumper stops against this part after a let-go: up to 3.6 kN at the slip cap.")
 mt = P["mouth_t"]
 if ARC:
-    tie_hx = (P["hanger_x_arc"][0], P["hanger_x_arc"][1])                    # top tie M5 holes on the prong centres too
+    tie_hx = (XR - tie_m5_dx, XR + tie_m5_dx)                               # clear of the M8 holes in the tie ends
     for nm_, xa, xb, xc in (("front_cover_outboard", XO_out, XR - sw2, XO_out + pt/2), ("front_cover_inboard", XR + sw2, XI_out, XI_in + pt/2)):
         flat(nm_, ("rect", xa, xb, zb - pt, P["z_top_o"] + mt), mt, "EN AW-6082-T651", 1,
              ((0, yf, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)), [(xc, zz, 5.5, "D5.5 for M5") for zz, _ in side_edge_front],
@@ -445,7 +476,7 @@ if ARC:
          edge_holes=[(XI_in, yy, 1, 0, 5.0, 15.0, "M6 x 15 deep (from the inboard side plate)") for yy in (-260.0, -205.0, -150.0)],
          colour=(0.70, 0.85, 0.95), group="guard",
          notes="Fork: the slot continues the front gap over the top (strap can leave straight up). Remove to reach the KM 5 nut." + TRIM)
-    FLAT["top_tie"]["notes"] += (f" Drill/tap 2 x M5 x 10 in the top face at {tie_hx[0] - XO_in:.0f} and {tie_hx[1] - XO_in:.0f} mm from the outboard end. "
+    FLAT["top_tie"]["notes"] += (f" Drill/tap 2 x M5 x {tie_m5_depth:.0f} in the top face at {tie_hx[0] - XO_in:.0f} and {tie_hx[1] - XO_in:.0f} mm from the outboard end. "
                                  "arc180: the tie sits BEHIND the reel (Y -120..-140) so the upward strap passes in front of it.")
 else:
     flat("front_cover", ("rect", XO_out, XI_out, zb - pt, P["z_top_o"]), P["cover_t"], "DC01 1.5 mm", 1,
@@ -539,6 +570,8 @@ if __name__ == "__main__":
         write_dxf(nm, d, f"{OUT}/dxf/{tag}.dxf")
         if nm in by_name:
             cq.exporters.export(cq.Workplane().add(by_name[nm]), f"{OUT}/parts/{nm}.step")
+    cq.exporters.export(cq.Workplane().add(RB.weldment()), f"{OUT}/parts/rack_bracket_weldment.step")
+    cq.exporters.export(cq.Workplane().add(RB.rear_bar()), f"{OUT}/parts/rack_bracket_rear_bar.step")
     if ARC:      # the swivel-head hanger with the arc180 bolt pattern (machine_head.py, HANGER_PATTERN=yoyo_arc)
         os.environ["HANGER_PATTERN"] = "yoyo_arc"
         sys.path.insert(0, os.path.join(HERE, "..", "..", "carriage", "source"))

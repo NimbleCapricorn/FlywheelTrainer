@@ -7,22 +7,22 @@ exit mode: arc180, slot 26 mm wide (strap 20), strap plane X = -303.0
   off-plane pull touches the slot edge beyond about 2.3 deg (top face (180 deg), pack -> mouth 112 mm)
 
 === 2. Load on the rack bracket vs exit angle ===
-strap line at X -303, Y -178 (upright centre X = Y = 0); bracket pins D25 at Z -254 / -51
+strap line at X -303, Y -178 (upright centre X = Y = 0); bracket pins D25 at Z -250 / -50
   theta | F | Fy (out) | Fz (down -) | M about X at pin centroid | M about Y (sideways) | torsion about the upright | pin shear max
-    0 |  1310 |     -0 |  -1310 |    233 N m |   -397 N m |      0 N m |  1321 N
-   45 |  1310 |   -926 |   -926 |    306 N m |   -281 N m |    281 N m |  1642 N
-   90 |  1310 |  -1310 |     -0 |    200 N m |     -0 N m |    397 N m |  1181 N
-  135 |  1310 |   -926 |    926 |    -24 N m |    281 N m |    281 N m |   665 N
-  180 |  1310 |     -0 |   1310 |   -233 N m |    397 N m |      0 N m |  1321 N
-    0 |  3590 |     -0 |  -3590 |    639 N m |  -1088 N m |      0 N m |  3621 N
-   45 |  3590 |  -2539 |  -2539 |    839 N m |   -769 N m |    769 N m |  4501 N
-   90 |  3590 |  -3590 |     -0 |    547 N m |     -0 N m |   1088 N m |  3236 N
-  135 |  3590 |  -2539 |   2539 |    -65 N m |    769 N m |    769 N m |  1823 N
-  180 |  3590 |     -0 |   3590 |   -639 N m |   1088 N m |      0 N m |  3621 N
+    0 |  1310 |     -0 |  -1310 |    233 N m |   -397 N m |      0 N m |  1337 N
+   45 |  1310 |   -926 |   -926 |    304 N m |   -281 N m |    281 N m |  1654 N
+   90 |  1310 |  -1310 |     -0 |    197 N m |     -0 N m |    397 N m |  1181 N
+  135 |  1310 |   -926 |    926 |    -26 N m |    281 N m |    281 N m |   668 N
+  180 |  1310 |     -0 |   1310 |   -233 N m |    397 N m |      0 N m |  1337 N
+    0 |  3590 |     -0 |  -3590 |    639 N m |  -1088 N m |      0 N m |  3665 N
+   45 |  3590 |  -2539 |  -2539 |    833 N m |   -769 N m |    769 N m |  4534 N
+   90 |  3590 |  -3590 |     -0 |    538 N m |     -0 N m |   1088 N m |  3236 N
+  135 |  3590 |  -2539 |   2539 |    -71 N m |    769 N m |    769 N m |  1830 N
+  180 |  3590 |     -0 |   3590 |   -639 N m |   1088 N m |      0 N m |  3665 N
   Pins: D25 steel in double shear ~ 2 x 491 mm2 -> > 100 kN; upright wall bearing 25 x 3 mm per wall ~ 25-30 kN (S235, ASSUMED 3 mm wall).
   At 90 deg the 1.09 kN m sideways moment turns into the same torsion about the upright: carried by the pins bearing on
   the two upright walls 75 mm apart -> about Mz/0.075/2 per pin per wall.
-  -> 7.3 kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand; the bracket FEA (open item) must now cover 0-180 deg.
+  -> 7.3 kN per pin per wall at the slip cap (vs ~25 kN bearing): OK by hand. bracket_check.py covers 0-180 deg and finds up to 14 kN on the most loaded wall.
   Pin options (2026-12-19): load per pin per upright wall up to ~7.3 kN (torsion case) on a 3 mm wall (ASSUMED).
     1 in solid pin / clevis pin Ø25                         : shear   15 MPa, bearing on the wall   97 MPa, diametral play  0.5 mm
     5/8 in pin bare in the 1 in hole                        : shear   37 MPa, bearing on the wall  152 MPa, diametral play  9.6 mm

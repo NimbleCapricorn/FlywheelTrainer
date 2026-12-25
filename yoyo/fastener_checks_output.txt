@@ -1,0 +1,40 @@
+Length and engagement
+  spine -> outboard side plate z-140           M6 x 30  engages 10.0 of 18.0 drilled  ok
+  spine -> outboard side plate z-20            M6 x 30  engages 10.0 of 18.0 drilled  ok
+  spine -> outboard side plate z100            M6 x 30  engages 10.0 of 18.0 drilled  ok
+  front strip -> outboard side plate z-120     M5 x 20  engages 10.0 of 12.0 drilled  ok
+  front strip -> outboard side plate z0        M5 x 20  engages 10.0 of 12.0 drilled  ok
+  front strip -> outboard side plate z100      M5 x 20  engages 10.0 of 12.0 drilled  ok
+  spine -> inboard side plate z-140            M6 x 30  engages 10.0 of 18.0 drilled  ok
+  spine -> inboard side plate z-20             M6 x 30  engages 10.0 of 18.0 drilled  ok
+  spine -> inboard side plate z100             M6 x 30  engages 10.0 of 18.0 drilled  ok
+  front strip -> inboard side plate z-120      M5 x 20  engages 10.0 of 12.0 drilled  ok
+  front strip -> inboard side plate z0         M5 x 20  engages 10.0 of 12.0 drilled  ok
+  front strip -> inboard side plate z100       M5 x 20  engages 10.0 of 12.0 drilled  ok
+  outboard side plate -> bottom y-238          M6 x 25  engages 13.0 of 18.0 drilled  ok
+  inboard side plate -> bottom y-238           M6 x 25  engages 13.0 of 18.0 drilled  ok
+  outboard side plate -> bottom y-167          M6 x 25  engages 13.0 of 18.0 drilled  ok
+  inboard side plate -> bottom y-167           M6 x 25  engages 13.0 of 18.0 drilled  ok
+  outboard side plate -> bottom y-80           M6 x 25  engages 13.0 of 18.0 drilled  ok
+  inboard side plate -> bottom y-80            M6 x 25  engages 13.0 of 18.0 drilled  ok
+  spine -> bottom dx-15                        M6 x 30  engages 10.0 of 18.0 drilled  ok
+  spine -> bottom dx30                         M6 x 30  engages 10.0 of 18.0 drilled  ok
+  outboard side plate -> top tie               M8 x 25  engages 13.0 of 18.0 drilled  ok
+  inboard side plate -> top tie                M8 x 25  engages 13.0 of 18.0 drilled  ok
+  top cover -> outboard side plate y-230       M5 x 20  engages 10.0 of 12.0 drilled  ok
+  top cover -> outboard side plate y-110       M5 x 20  engages 10.0 of 12.0 drilled  ok
+  top cover -> top tie x-317                   M5 x 20  engages 10.0 of 14.0 drilled  ok
+  top cover -> top tie x-289                   M5 x 20  engages 10.0 of 14.0 drilled  ok
+  inboard side plate -> top cover edge y-260   M6 x 25  engages 13.0 of 15.0 drilled  ok
+  inboard side plate -> top cover edge y-205   M6 x 25  engages 13.0 of 15.0 drilled  ok
+  inboard side plate -> top cover edge y-150   M6 x 25  engages 13.0 of 15.0 drilled  ok
+  spine -> rack bracket: M10 x 30 + 2 mm washer reaches 8 mm into the 10 mm bracket front; the upright starts at 10 mm -> ok (tapped bracket)
+  bearing bolts: M10 x 40, head inside: 12 mm past the flange, washer + nut need 10.4  ok
+  gap plate -> fixed clutch flange 10.0: head + washer 8.4 fits, nut + washer 10.4 does NOT fit (so heads go inside)
+  bolt tip to rotating hub face: 7.0 mm
+  hub key 8 x 7 x 22: its end is +2.2 mm from the bearing inner ring  ok
+
+Holes that break into each other, and screws / heads against everything else (> 1 mm3)
+  none
+
+RESULT: all ok
