@@ -14,7 +14,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
 os.makedirs(OUT, exist_ok=True)
 REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19), frame holes 2026-12-21" if Y.ARC else "")
-GEN = ("Dimensions in mm." if title == "strap" else "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned.")
+GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
 
 def sheet(title, material, qty, notes):
     fig = plt.figure(figsize=(16.54, 11.69))            # A3 landscape
@@ -26,7 +26,7 @@ def sheet(title, material, qty, notes):
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
-    lines = [(k, ln) for n in list(notes) + [GEN] for k, ln in enumerate(textwrap.wrap(n, 210) or [""])]
+    lines = [(k, ln) for n in list(notes) + ["Dimensions in mm." if title == "strap" else GEN] for k, ln in enumerate(textwrap.wrap(n, 210) or [""])]
     y, step = 0.64, min(0.052, 0.61/max(len(lines), 1))       # shrink the line pitch so long note lists stay inside the box
     for k, ln in lines:
         tb.text(0.01, y, ("- " if k == 0 else "  ") + ln, fontsize=8 if step >= 0.04 else 7.2, transform=tb.transAxes); y -= step
