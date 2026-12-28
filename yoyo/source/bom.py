@@ -45,8 +45,10 @@ BOUGHT = [
     ("Fasteners", "Swivel thrust pad", "Ganter GN 631-21-9,4 (POM, D21 x 10, snaps onto the ball) or Halder 22570.0021", 2, "1 + 1 spare. Keeps the screw off the rack paint. Max. 3.5 kN static (Halder). Don't use a bigger pad than 25: it would sit over the rack's holes"),
     ("Rack", "Side liner, self-adhesive", "igus tribo-tape A160-T-005-0100-G (0.5 mm + adhesive, 100 mm wide)", 1, "1 m: two pieces 86 x 328 + spare. Fallback: 3M 5423, 50 mm wide, 0.28-0.30 mm in total, ONE layer; the bracket fits with it too, just with more side play"),
     ("Strap", "Dyneema webbing", "20 mm, 1.1 mm, 1280 daN (extremtextil 20 mm Dyneema)", 3, "metres; sewing below"),
-    ("Strap", "Sewing", "box-X bar-tacks by a rigger/sailmaker: anchor loop (6 mm dowel), handle loop, daisy chain 10 x 50 mm", 1, "proof-load 5.4 kN, see ASSEMBLY"),
-    ("Strap", "Carabiner", "steel, screw-lock, EN 362, >= 22 kN", 1, "daisy chain to handle"),
+    ("Strap", "Sewing", "drawing S_strap_sewing: anchor loop (6 mm dowel) + handle loop, and one sample with the same loops", 1, "sample pulled to break (>= 7.7 kN), strap proof-loaded to 5.4 kN"),
+    ("Strap", "Length chain", "sewn ring chain, every ring 22 kN (Metolius PAS 22 class, 965 mm), NOT a daisy chain", 1, "coarse length setting outside the machine"),
+    ("Strap", "Quick link", "steel, 8 mm, EN 362 class Q", 1, "strap loop to length chain"),
+    ("Strap", "Carabiner", "steel, screw-lock, EN 362, >= 22 kN", 1, "length chain to handle"),
     ("Strap", "Handle bumper", "rubber ball / buffer D60 with 20 mm slot", 1,
      "stops the handle at the roller" if not Y.ARC else "stops the handle at the roller or, for direct pulls, on the 26 mm exit slot (must stay wider than 50 mm)"),
 ] + ([

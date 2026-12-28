@@ -98,7 +98,7 @@ Speeds and energy: the shaft peaks at **≈ 1,330 rpm** (hub only, fast pull) an
 ### 5. Range of motion: the strap must run out exactly at full extension
 
 On a yo-yo, the strap must be fully unwound at the end of the concentric. If it is too long, the slack snatches when the reel reverses. If it is too short, you're stopped early. So:
-- **Coarse setting:** sew a daisy chain (loops every 50 mm) on the handle end and clip it with a locking carabiner.
+- **Coarse setting:** a bought ring chain (every ring rated 22 kN, Metolius PAS 22 class) between the strap and the handle, clipped with a locking carabiner. Not a sewn daisy chain: its pockets typically hold only [2–5 kN](https://eu.blackdiamondequipment.com/blogs/stories/qc-lab-personal-anchor-systems-explained), and the slip clutch lets up to 3.6 kN through.
 - **Fine setting:** the drive's height on the rack roller. Raising the module 1 mm shortens the free strap 1 mm, continuously.
 - The reel holds 1.3 m, which covers flies (~1.0 m) with margin. Squats, deadlifts and curls use 0.45–0.6 m.
 

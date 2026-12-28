@@ -14,7 +14,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 OUT = os.path.join(os.environ.get("YOYO_OUT", os.path.join(HERE, "..")), "drawings")
 os.makedirs(OUT, exist_ok=True)
 REV = "B (2026-12-17)" + (" + 180-deg exit (2026-12-19), frame holes 2026-12-21" if Y.ARC else "")
-GEN = "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned."
+GEN = ("Dimensions in mm." if title == "strap" else "General tolerances ISO 2768-mK. Dimensions in mm. Break sharp edges 0.3. The STEP file is the master for anything not dimensioned.")
 
 def sheet(title, material, qty, notes):
     fig = plt.figure(figsize=(16.54, 11.69))            # A3 landscape
@@ -22,7 +22,7 @@ def sheet(title, material, qty, notes):
     tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
     tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
-    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else "C (2026-12-28, keys and strap anchor)" if title in ("disc hub", "strap reel", "fixed friction flange", "pressure plate", "pressure plate key") else REV
+    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else "A (2026-12-28)" if title == "strap" else "C (2026-12-28, keys and strap anchor)" if title in ("disc hub", "strap reel", "fixed friction flange", "pressure plate", "pressure plate key") else REV
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
@@ -186,6 +186,34 @@ def key_sheet():
     ax.set_xlim(-60, 220); ax.set_ylim(y0 - 25, 65)
     return fig
 
+def strap_sheet():
+    """Sewing sheet for the strap: two plain loops, no daisy chain (its pockets are weaker than the slip cap)."""
+    fig, ax = sheet("strap", "Dyneema webbing 20 x 1.1, 12.8 kN break (extremtextil 71975, SK75)", 1, [
+        "Loop A goes around a 6 mm steel pin inside a 23 mm wide reel: bare webbing only, no sleeve or padding. Finished width at most 21 mm, including thread and edges.",
+        "Loop B takes an 8-12 mm steel connector. A thin protective sleeve is welcome.",
+        "Stitching: load-bearing box-X or bar-tack pattern of the shop's choice for thin Dyneema, polyester or Dyneema thread. Please state the pattern and the thread.",
+        "Lap A at most 80 long and 4 thick, because it is wound onto a 34 mm core. No knots, no twist: both loops lie in the same plane as the webbing.",
+        "SAMPLE: one short strap with the same loops A and B, 300-400 long. Pull it to break over a 6 mm pin at loop A. Required: at least 7.7 kN. Please report the load and where it broke.",
+        "FINISHED STRAP: pull once to 5.4 kN (550 kg), hold 1 min, over a 6 mm pin at loop A. No broken stitches or slip allowed.",
+        "Length L (pin centre to the inside end of loop B) is given with the order. Tolerance +-10. Not climbing or fall-arrest equipment. Not to scale."])
+    y = 40.0
+    for a, b in ((34, 82), (218, 262)): ax.add_patch(Rectangle((a, y - 2.4), b - a, 4.8, fc="#9fb0c2", ec="k", lw=0.8))
+    ax.plot([82, 218], [y, y], "k-", lw=2.4)
+    for xa, xb, h in ((14, 34, 6.5), (300, 262, 9)):
+        q = np.linspace(0, np.pi, 40); L = xb - xa
+        for sg in (1, -1): ax.plot(xa + L*(1 - np.cos(q))/2, y + sg*h*np.sin(q)**0.6, "k-", lw=2.4)
+    ax.add_patch(Circle((21, y), 4.2, fc="#c0392b", ec="k", lw=0.8)); ax.text(21, y + 15, "6 mm pin", ha="center", fontsize=9, color="#c0392b")
+    for a, t in ((24, "LOOP A: 15 inside, laid flat"), (281, "LOOP B: 50 inside, laid flat")): ax.text(a, y + 26, t, ha="center", fontsize=9.5, weight="bold")
+    ax.text(58, y + 7, "lap A, max. 80", ha="center", fontsize=9); ax.text(240, y + 7, "lap B", ha="center", fontsize=9)
+    hdim(ax, 21, 300, y - 24, "L"); ax.text(160, y - 40, "SIDE VIEW", ha="center", fontsize=9, weight="bold")
+    yt = -45.0
+    ax.add_patch(Rectangle((14, yt - 10), 286, 20, fc="#dde3ea", ec="k", lw=1.2))
+    for a, b in ((34, 82), (218, 262)):
+        ax.add_patch(Rectangle((a + 3, yt - 7), b - a - 6, 14, fill=False, ec="b", lw=1.0, ls="--")); ax.plot([a + 3, b - 3], [yt - 7, yt + 7], "b--", lw=1.0); ax.plot([a + 3, b - 3], [yt + 7, yt - 7], "b--", lw=1.0)
+    ax.text(150, yt, "20 wide", ha="center", va="center", fontsize=9); ax.text(160, yt - 22, "TOP VIEW (stitch pattern is an example)", ha="center", fontsize=9, weight="bold")
+    ax.set_xlim(-30, 340); ax.set_ylim(yt - 32, y + 40)
+    return fig
+
 def bracket_sheet():
     """Weldment drawing of the rack bracket: front view, side view, top section with the weld."""
     R = Y.RB; h = R.Z1 - R.Z0; fw = R.FRONT_W; dy = R.Y_REAR - R.Y_FRONT
@@ -264,4 +292,5 @@ if __name__ == "__main__":
             f = flat_sheet(nm, d); pdf.savefig(f); save_one(f, f"F_{nm}"); plt.close(f)
         f = key_sheet(); pdf.savefig(f); save_one(f, "K_pressure_plate_key"); plt.close(f)
         f = bracket_sheet(); pdf.savefig(f); save_one(f, "W_rack_bracket_weldment"); plt.close(f)
-    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 3, "sheets, plus one PDF per part in drawings/pdf/")
+        f = strap_sheet(); pdf.savefig(f); save_one(f, "S_strap_sewing"); plt.close(f)
+    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 4, "sheets, plus one PDF per part in drawings/pdf/")
