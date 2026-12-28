@@ -28,6 +28,16 @@ Order the 9 aluminium plates, the frame screws and 2 rack pins. **The rack brack
 - **Paint protection:** igus tribo-tape A160-T-005-0100-G (1 m), one GN 632.1-M12-63 screw and two GN 631-21-9,4 pads.
 - **Material:** keep 6082-T651. Online laser shops mostly offer 5754 instead, which has roughly a third of the yield strength.
 
+## Round three = clutch, reel and hub (planned 2026-12-28)
+
+About €400 likely (€235–600), see COST.md. Use the rev C drawings (2026-12-28): the hub, the reel and one key changed. In order of risk:
+
+1. **Small parts, about €130.** They show whether the clutch goes together: 2 × PCM 252815 E bushes, keys 8 × 7 × 10 / 16 / 22, dowels 6 × 32 and 2 × 10 × 50, Loctite 638 (10 ml) and 243, HN 5 spanner, M10 × 30 10.9 with D20 washer, 3 mm friction lining.
+2. **Two clutch plates, about €50.** Same steel as the rack bracket (S355J2, 10 and 8 mm), so ask the bracket shop to cut them in the same order. Ream them after the shaft is measured.
+3. **Reel and hub, about €220, from one turning shop.** Order last: the hub's bore is made to the measured shaft, and its relief depends on the measured bearing. The hub needs a slotted blind keyway, so ask for that first.
+
+Don't order the discs or the guard yet. They are round four, together with the calibration lever.
+
 ## What the 180-degree exit adds or changes, and when
 
 | Change | Goes into | Cost (my estimate) |

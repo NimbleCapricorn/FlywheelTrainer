@@ -1,0 +1,26 @@
+Keys: DIN 6885 A 8 x 7. A round-ended key carries torque only on its straight part (length minus 8 mm).
+Slip torque 63 N m, half on each friction face; working torque 36 N m (1.31 kN on the full strap pack).
+
+Fixed flange
+  key alone, 8x7x10: 2 mm straight, 485 MPa against 355 MPa yield: not enough, so the bore must be bonded
+  ok    whole bore bonded with Loctite 638: 705 mm2 at 8.7 MPa holds 77 N m, needed 31.5 N m (SF 2.4). 29 MPa is the data sheet's static value on steel; 0.3 is my allowance for heat, gap and repeated load
+
+Pressure plate (slides, so it can't be bonded)
+  ok    stepped 8x7x16 key: 4.5 mm straight in the plate, 215 MPa at slip, 124 MPa at the working load (yield 355)
+  ok    the high part ends 1.5 mm before the disc springs (room for facing wear)
+  ok    the low part sits 0.2 mm below the shaft surface, under the springs
+  ok    the key ends 2.1 mm before the MB 5 washer, whose tab uses the same keyway
+  ok    (a plain 20 mm key would reach 10 mm into the springs, bore 25.4)
+
+Hub
+  ok    8x7x22 key ends 2.2 mm before the bearing's inner ring
+  ok    about 12 mm of straight key in the slotted bore: 162 MPa at slip
+  ok    spigot wall at the run-out groove 3.75 mm: 13 MPa bending with 28 kg of discs and a factor 3 for knocks
+  ok    counterbore D21 takes the D20 washer and the 16 mm screw head
+
+Strap anchor in the reel
+  ok    core wall under the groove 1.5 mm to the bush bore
+  ok    1.5 mm around the dowel for the 1.1 mm webbing
+  ok    6 mm dowel across the 23 mm gap: 762 MPa bending at the 3.59 kN slip cap, no friction help. Use a hardened ISO 8734 pin (about 60 HRC, 1500 MPa assumed)
+
+RESULT: all ok

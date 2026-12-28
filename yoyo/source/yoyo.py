@@ -45,6 +45,10 @@ P = dict(
     slip_T=63.0, shaft_d=25.0,
     plate_t=12.0, spine_t=20.0, y_back=-67.5, y_front=-275.0, z_bot=-170.0, z_top_o=130.0, z_top_i=330.0, spine_z0=-195.0, spine_z1=175.0,
     hub_flange_d=120.0, hub_flange_t=28.0, spigot_d=40.0, spigot_len=68.0, pin_pcd=80.0, pin_d=10.0, hub_gap=6.0,
+    # 2026-12-28, before the round three order: room for the strap's loop around the dowel, and for the keys (clutch_checks.py)
+    anchor_r=20.0, anchor_groove_d=9.0,    # was r 17 with a D6 groove: no room for the webbing under the dowel, and zero wall to the bush bore
+    pp_key_l=16.0, pp_key_full=8.5, pp_key_tail_h=3.8,   # stepped key: full height only inside the pressure plate, low under the springs
+    hub_runout_d=32.5, hub_runout_l=4.0, hub_cbore_d=21.0,   # slotting run-out before the hub's web; D21 so the D20 washer fits (was D18)
     hub_relief_d=40.0, hub_relief_l=5.0,   # 2026-12-21: clears the UC205 inner ring end (D33.8, 35.8 from the face; hub face at 33)
     discs=[("A", 250.0, 3.0, "S235JR"), ("B", 300.0, 5.0, "S235JR"), ("C", 400.0, 5.0, "S235JR"),
            ("D", 400.0, 10.0, "S235JR"), ("E", 400.0, 10.0, "S235JR")],
@@ -287,16 +291,30 @@ def slip_plate(name, x0, tk, ream, notch_w, face_note, extra_note):
     add(name, s3, STEEL, "slip")
 slip_plate("fixed_friction_flange", x_fix0, P["fixed_flange_t"], "H7", 8.0,
            "Friction face (inboard): flat 0.05; if the cut plate is worse, skim it (one facing pass).",
-           "Key 8x7x10 bonded in with Loctite 638 (the laser notch is looser than JS9). Bond a 3 mm friction annulus D84/D44 to the inboard face.")
+           "Bond the WHOLE bore and the 8x7x10 key to the shaft with Loctite 638: the key alone is too short (clutch_checks.py). Bond a 3 mm friction annulus D84/D44 to the inboard face.")
 slip_plate("pressure_plate", x_rf_i + P["facing_t"], P["pressure_plate_t"], "F7", 8.2,
            "Friction face (outboard): flat 0.05, skim if needed. Inboard face is the Belleville seat.",
-           "Notch 8.2 wide so the plate slides on the 8x7x20 key. Bond a 3 mm friction annulus D84/D44 to the outboard face.")
+           "Notch 8.2 wide so the plate slides on the stepped 8x7x16 key (drawing K_pressure_plate_key). Bond a 3 mm friction annulus D84/D44 to the outboard face.")
 add("friction facing outboard (3 mm, D84/D44)", tube(P["fixed_flange_d"], P["facing_id"], (x_rf_o - P["facing_t"], YS, ZS), (x_rf_o, YS, ZS)), FRIC, "slip")
 add("friction facing inboard", tube(P["fixed_flange_d"], P["facing_id"], (x_rf_i, YS, ZS), (x_rf_i + P["facing_t"], YS, ZS)), FRIC, "slip")
 
+# ---- the three keys (DIN 6885 A 8 x 7: 4.0 in the shaft, 3.0 above it)
+def key_a(x0, L_, h_top):
+    """Round-ended key from x0 to x0 + L_, from the keyway floor to h_top above it."""
+    zf = ZS + d25/2 - 4.0
+    return box(x0 + 4, x0 + L_ - 4, YS - 4, YS + 4, zf, zf + h_top).fuse(cylZ(8, zf, zf + h_top, x0 + 4, YS)).fuse(cylZ(8, zf, zf + h_top, x0 + L_ - 4, YS))
+def pressure_plate_key(x0=0.0):
+    k = key_a(x0, P["pp_key_l"], 7.0)
+    return k.cut(box(x0 + P["pp_key_full"], x0 + P["pp_key_l"] + 1, YS - 5, YS + 5, ZS + d25/2 - 4.0 + P["pp_key_tail_h"], ZS + 30))
+add("key 8x7x22 (hub)", key_a(x_sh_o + 3, 22.0, 7.0), BLACK, "hub")
+add("key 8x7x10 (fixed flange)", key_a(x_fix0 + 0.5, 10.0, 7.0), BLACK, "slip")
+add("key 8x7x16 stepped (pressure plate)", pressure_plate_key(x_rf_i + 1.0), BLACK, "slip")
+
 # ---- strap reel (rides on 2 bushes; both flange outer faces are the friction counterfaces)
 rf = P["reel_flange_t"]
-anchor = cylX(6, x_rf_o + 0.5, x_rf_i - 0.5, YS, ZS + P["core_d"]/2)
+anchor = cylX(6, x_rf_o + 0.5, x_rf_i - 0.5, YS, ZS + P["anchor_r"])
+anchor_hole = cylX(6, x_rf_o - 1, x_rf_i + 1, YS, ZS + P["anchor_r"])
+anchor_groove = cylX(P["anchor_groove_d"], x_rf_o + rf, x_rf_i - rf, YS, ZS + P["anchor_r"])   # core only
 reel = turned("strap_reel",
        [(rf, P["reel_flange_d"], "", "flange, outer face = friction counterface"),
         (P["strap_gap"], P["core_d"], "-0.1", "strap core, edges R1, Ra 1.6"),
@@ -304,9 +322,9 @@ reel = turned("strap_reel",
        [(0, 2*rf + P["strap_gap"], BU["D"], "H7")],
        ["C45 or 42CrMo4, D90 bar. Bore 28 H7 for 2 x PCM 252815 E pressed flush from each side.",
         "Both outer faces: flat 0.02, parallel 0.03, Ra 0.8-1.6 (friction counterfaces). Inner flange faces R1 at the core.",
-        "Anchor: D6 H7 hole through both flanges at r = 17 (on the core surface); the core groove follows (half-hole).",
+        f"Anchor: D6 H7 hole through both flanges at r = {P['anchor_r']:g} from the axis. Between the flanges, a D{P['anchor_groove_d']:g} groove in the core on the same centre (floor at r = {P['anchor_r'] - P['anchor_groove_d']/2:g}): the strap's loop passes UNDER the dowel there. Break the groove edges R0.5.",
         "Dowel ISO 8734 6 x 32 m6, pressed, retained by the strap loop + Loctite 638. Break all strap edges R0.5."],
-       "C45", 1, x_rf_o, +1, group="slip", extra_cuts=[anchor])
+       "C45", 1, x_rf_o, +1, group="slip", extra_cuts=[anchor_hole, anchor_groove])
 add("strap_anchor_dowel ISO 8734 6x32", anchor, BLACK, "slip")
 add("bushes 2 x PCM 252815 E", tube(BU["D"], BU["d"], (x_rf_o, YS, ZS), (x_rf_i, YS, ZS)), BRASS, "slip")
 add("Belleville 3 x DIN 2093 B 50x25.4x2 in series (working)", tube(BV["De"], BV["Di"], (x_pp1, YS, ZS), (x_bs1, YS, ZS)), DARK, "slip")
@@ -340,14 +358,16 @@ for s_ in (-1, 1):
     hub_cuts.append(cylX(P["pin_d"], x_hub0 - hb_ + 0.01 - 0.0, x_hub0 - hb_ + 14.0, YS, ZS + s_*P["pin_pcd"]/2))
 for k in range(4):
     hub_cuts.append(cylZ(8.5, ZS + 48, ZS + 61, x_hub0 - 7.0, YS).rotate(V(0, YS, ZS), V(1, YS, ZS), 90*k))
-hub_cuts.append(box(x_hub0 - 25, x_hub0 + 0.1, YS - 4, YS + 4, ZS + d25/2 - 0.1, ZS + d25/2 + 3.3))   # keyway 8 JS9
+hub_cuts.append(box(x_hub0 - 30, x_hub0 + 0.1, YS - 4, YS + 4, ZS + 11.0, ZS + d25/2 + 3.3))   # keyway 8 JS9
 turned("disc_hub", [(hb_, P["hub_flange_d"], "", "flange: 2 drive-pin holes, 4 radial lock holes"),
                     (sp, P["spigot_d"], "h8", "disc spigot")],
        [(0, P["hub_relief_l"], P["hub_relief_d"], "relief"), (P["hub_relief_l"], 30.0 - P["hub_relief_l"], d25, "fit"),
-        (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, 18.0, "")],
-       ["S355J2, D125 bar. Bore 25 x 25 BORED TO SUIT the measured shaft bar: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
+        (30.0 - P["hub_runout_l"], P["hub_runout_l"], P["hub_runout_d"], "run-out"),
+        (30.0, 8.0, 11.0, ""), (38.0, hb_ + sp - 38.0, P["hub_cbore_d"], "")],
+       ["S355J2, D125 bar. Bore D25, from the relief to 30 deep, BORED TO SUIT the measured shaft: 0.005-0.020 clearance (h9 bar varies 0/-0.052)."
         " Relief D%.0f x %.0f deep in the inner face: the UC205 inner ring stands 2.8 mm into the hub's plane (A0 35.8 vs 27 + 6 gap)." % (P["hub_relief_d"], P["hub_relief_l"]) +
-        " Keyway 8 JS9; web 8 mm with D11; counterbore D18 for the M10 end bolt.",
+        " Web 8 mm with D11; counterbore D21 for the M10 end bolt and its D20 washer.",
+        "Keyway 8 JS9, 28.3 from the opposite bore wall (t2 = 3.3), slotted from the relief side along the whole bore. It is blind, so first turn the run-out groove D32.5 x 4 (26 to 30 from the inner face). It can't be broached.",
         "2 x D10 H7 x 14 deep on PCD 80 for ISO 8734 10 x 50 m6 drive pins (protrude 36).",
         "4 x D8.5 radial x 13 deep in the flange rim, 7 mm from the inner face, at 90 deg (shaft lock).",
         "Ball-lock cross hole D10 H11 through the spigot, 7 mm from its end. Spigot D40 h8, Ra 1.6.",
@@ -355,7 +375,7 @@ turned("disc_hub", [(hb_, P["hub_flange_d"], "", "flange: 2 drive-pin holes, 4 r
        "S355J2", 1, x_hub0, -1, group="hub", extra_cuts=hub_cuts)
 for s_ in (-1, 1):
     add("drive pin ISO 8734 10x50", cylX(P["pin_d"], x_hub0 - hb_ - 36, x_hub0 - hb_ + 14, YS, ZS + s_*P["pin_pcd"]/2), STEEL, "hub")
-add("end bolt M10x30 + washer", fuse(cylX(18, x_hub0 - 46, x_hub0 - 38, YS, ZS), cylX(10, x_hub0 - 38, x_hub0 - 14, YS, ZS)), BLACK, "hub")
+add("end bolt M10x30 + washer", fuse(cylX(16, x_hub0 - 50, x_hub0 - 40, YS, ZS), cylX(20, x_hub0 - 40, x_hub0 - 38, YS, ZS), cylX(10, x_hub0 - 38, x_hub0 - 14, YS, ZS)), BLACK, "hub")
 
 # ---- strap roller (for the platform carriage and the swivel head; replaces the rope sheave)
 def strap_roller(c, w=22.0, d_surf=78.9, lip=1.0, lip_h=3.0):
@@ -571,6 +591,7 @@ if __name__ == "__main__":
         if nm in by_name:
             cq.exporters.export(cq.Workplane().add(by_name[nm]), f"{OUT}/parts/{nm}.step")
     cq.exporters.export(cq.Workplane().add(RB.weldment()), f"{OUT}/parts/rack_bracket_weldment.step")
+    cq.exporters.export(cq.Workplane().add(pressure_plate_key()), f"{OUT}/parts/pressure_plate_key.step")
     cq.exporters.export(cq.Workplane().add(RB.rear_bar()), f"{OUT}/parts/rack_bracket_rear_bar.step")
     if ARC:      # the swivel-head hanger with the arc180 bolt pattern (machine_head.py, HANGER_PATTERN=yoyo_arc)
         os.environ["HANGER_PATTERN"] = "yoyo_arc"

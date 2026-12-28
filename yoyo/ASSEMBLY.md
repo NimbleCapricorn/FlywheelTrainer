@@ -35,16 +35,16 @@ The quantities are per machine. The part names match `BOM.md`, the DXF files in 
 ## 2. Sub-assemblies
 
 1. **Friction faces:** degrease. Bond one D84/D44 lining annulus to the **inboard** face of the fixed flange and one to the **outboard** face of the pressure plate. Clamp them flat while the adhesive cures. Keep adhesive out of the bore and the keyway.
-2. **Reel:** press the two PCM 252815 E bushes flush, one from each side. Lay the strap's anchor loop in the core groove and press the Ø6 × 32 dowel through flange, loop and flange (Loctite 638). Wind the strap on by hand so it leaves the **user side** (−Y) when the reel is fitted.
+2. **Reel:** press the two PCM 252815 E bushes flush, one from each side. Lay the strap's anchor loop in the core groove and press the Ø6 × 32 dowel through flange, loop and flange (Loctite 638 on the two flange holes only). The loop must turn freely around the dowel, with webbing on both sides of it. Wind the strap on by hand so it leaves the **user side** (−Y) when the reel is fitted.
 3. **Hub:** press the two Ø10 × 50 drive pins into the flange holes until 36 mm protrudes on the spigot side.
 
 ## 3. Shaft and slip pack (on the bench)
 
 From the inboard end of the shaft:
 
-1. Snap the **DIN 471 A25 circlip** into its groove from the outboard end (circlip pliers, sharp edge facing the fixed flange). Fit the 8 × 7 × 10 key with **Loctite 638** (the laser-cut notch is looser than a broached keyway). Slide the fixed flange on from the inboard end, **friction face toward the inboard end**, until it sits against the circlip.
+1. Snap the **DIN 471 A25 circlip** into its groove from the outboard end (circlip pliers, sharp edge facing the fixed flange). Degrease the shaft, the flange bore and the 8 × 7 × 10 key. Coat **the whole bore and the key with Loctite 638** (the key alone is too short for the torque, `clutch_checks_output.txt`). Keep it off the friction face. Slide the fixed flange on from the inboard end, **friction face toward the inboard end**, until it sits against the circlip. Let it cure for 72 hours before you load it. It only comes off again with about 250 °C of heat, so do a dry trial fit first.
 2. Slide the reel on (on its bushes).
-3. Fit the 8 × 7 × 20 sliding key. Slide the pressure plate on, facing the reel. It must slide freely on the key.
+3. File the 8 × 7 × 16 key to the step on `drawings/pdf/K_pressure_plate_key.pdf` and fit it, **high end toward the reel**, at the outboard end of the long keyway. A plain key would hit the disc springs. Slide the pressure plate on, facing the reel. It must slide freely on the key.
 4. Fit 3 disc springs **in series**, alternating the cone direction: )( then ). The first spring's outer edge sits on the pressure plate.
 5. Fit the MB 5 with its tab in the keyway, then thread the KM 5 on finger-tight.
 
@@ -53,7 +53,7 @@ From the inboard end of the shaft:
 1. Bolt the **outboard side plate**, **spine** and **bottom plate** together loosely. The bottom plate sits **between** the side plates, screwed through them into its ends. Use M6 × 30 through the 20 mm spine and M6 × 25 through the 12 mm side plates (a 30 would bottom in the hole).
 2. Push the shaft's outboard end through the outboard plate's Ø60 hole, with the slip pack between the plates. Then fit the **inboard side plate**. Fit the top tie (2 × M8 × 25). Square the frame and tighten all the M6 screws.
 3. Slide a UCF205 onto each shaft end and bolt it to the plate's outer face (M10 × 40, **heads inside the frame**, nuts outside: a nut inside would touch the clutch flange). Shift the shaft axially until the **strap sits centred over the 26 mm slot** (strap centre at X −303). Tighten the insert set screws to the bearing maker's torque, with Loctite 243.
-4. **Hub:** fit the 8 × 7 × 22 key flush with the shaft's outboard end of the keyway, slide the hub on (its Ø40 relief faces the bearing and clears the inner ring end), and fit the M10 × 30 10.9 end bolt with washer (Loctite 243, 50 N·m). Turn the shaft by hand. Nothing may rub, and the reel must stay still when you hold the strap.
+4. **Hub:** fit the 8 × 7 × 22 key flush with the shaft's outboard end of the keyway, slide the hub on (its Ø40 relief faces the bearing and clears the inner ring end), and fit the M10 × 30 10.9 end bolt with its D20 × 2 washer (Loctite 243, 50 N·m). Turn the shaft by hand. Nothing may rub, and the reel must stay still when you hold the strap.
 
 ## 5. Setting and calibrating the slip pack
 

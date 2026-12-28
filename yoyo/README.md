@@ -264,6 +264,21 @@ Slot width: 26 mm for a 20 mm strap. That leaves 3 mm of clearance each side in 
 - **The pad can get close to its limit** on horizontal pulls: up to 3.3 kN against 3.5 kN. With 25 mm pins there is 0.75 mm of play before the pins take over. 25.4 mm (1") pins halve the pad load.
 - **Not applied to the motor drive.** Its rope needs a fleet-angle-controlled path (level-wind, or drum-direct's socket ring), so a 180° exit there is a different job.
 
+## Rev C: keys and strap anchor (2026-12-28)
+
+The keys were in the BOM but not in the 3D model, so the clash check never saw them. Modelling them before the round three order showed four problems. All four are in parts that weren't ordered yet; the shaft (already made) doesn't change. `source/clutch_checks.py` now checks them.
+
+| Problem | Fix |
+|---|---|
+| The pressure plate's 20 mm key ran 10 mm into the disc springs and reached the MB 5 washer | 16 mm key, filed to a step (`K_pressure_plate_key`) |
+| The hub's keyway stopped 2 mm short of its key, and a blind keyway can't be broached | Keyway along the whole bore, with a Ø32.5 × 4 run-out groove for slotting |
+| The end bolt's Ø20 washer didn't fit the hub's Ø18 counterbore | Ø21 counterbore |
+| The strap's loop had no room under the anchor dowel, and the dowel hole touched the bush bore | Dowel moved from r 17 to r 20, with a Ø9 groove around it |
+
+The fixed flange's key carries torque on only 2 mm (485 MPa at slip, above the steel's yield). So its whole bore is bonded with Loctite 638, which holds about 2.4 times the slip torque by hand calculation.
+
+The dowel now stands about 7 mm above the core. On the last bit of strap the pull radius is therefore a little larger, which lowers the peak strap force slightly. The sizing still uses the smaller radius.
+
 ## Rev B: cheaper turned parts (2026-12-17)
 
 The turned parts were 43 % of the cost. Rev B keeps the slip clutch and the yo-yo function as they were, and changes only how 3 parts are made:

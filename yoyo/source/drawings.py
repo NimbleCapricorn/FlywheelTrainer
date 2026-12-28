@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 with contextlib.redirect_stdout(io.StringIO()):
     import yoyo as Y
 import matplotlib
+import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
@@ -21,7 +22,7 @@ def sheet(title, material, qty, notes):
     tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
     tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
-    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else REV
+    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else "C (2026-12-28, keys and strap anchor)" if title in ("disc hub", "strap reel", "fixed friction flange", "pressure plate", "pressure plate key") else REV
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
@@ -49,7 +50,20 @@ def turned_sheet(name, d):
     ax.plot([-8, Ltot + 8], [0, 0], "k-.", lw=0.6)
     for (z0, L, dia, tol) in bores:
         ax.add_patch(Rectangle((z0, -dia/2), L, dia, fill=True, fc="white", ec="k", lw=0.8, ls="--"))
-        ax.text(z0 + L/2, 0, f"bore Ø{dia:g} {tol}", ha="center", va="center", fontsize=7.5, color="b")
+        if len(bores) == 1: ax.text(z0 + L/2, 0, f"bore Ø{dia:g} {tol}", ha="center", va="center", fontsize=7.5, color="b")
+    if len(bores) > 1:                                              # several short bores: number them and list them beside the part
+        for k, (z0, L, dia, tol) in enumerate(bores):
+            ax.text(z0 + L/2, 0, f"B{k + 1}", ha="center", va="center", fontsize=6.5, color="b", bbox=dict(fc="white", ec="none", pad=0.4))
+            ax.text(Ltot + 18, 24 - k*8, f"B{k + 1}: Ø{dia:g} {tol}, from {z0:g} to {z0 + L:g}", fontsize=8.5, color="b", va="center")
+    if name == "strap_reel":                                        # section through the strap gap: dowel and groove
+        ra, rg = Y.P["anchor_r"], Y.P["anchor_groove_d"]/2; cx = Ltot + 95
+        ax.add_patch(Circle((cx, 0), dmax/2, fc="#dde3ea", ec="k", lw=1.0)); ax.add_patch(Circle((cx, 0), Y.P["core_d"]/2, fc="#aab6c3", ec="k", lw=1.0))
+        ax.add_patch(Circle((cx, ra), rg, fc="#dde3ea", ec="r", lw=0.9)); ax.add_patch(Circle((cx, ra), 3, fc="white", ec="k", lw=0.9))
+        ax.add_patch(Circle((cx, 0), Y.BU["D"]/2, fc="white", ec="k", lw=1.0))
+        ax.plot([cx - 48, cx + 48], [0, 0], "k-.", lw=0.5); ax.plot([cx, cx], [-48, 48], "k-.", lw=0.5)
+        ax.annotate("", (cx - 10, 0), (cx - 10, ra), arrowprops=dict(arrowstyle="<->", lw=0.7)); ax.text(cx - 11, 8, f"{ra:g}", ha="right", fontsize=8.5)
+        ax.annotate(f"Ø6 H7 through both flanges\nØ{2*rg:g} groove in the core only", (cx + 4, ra + 1), (cx + 48, ra + 18), fontsize=8.5, color="r", arrowprops=dict(arrowstyle="->", color="r"))
+        ax.text(cx, -dmax/2 - 8, "SECTION THROUGH THE STRAP GAP", ha="center", fontsize=9, weight="bold")
     z = 0.0
     for (L, dia, tol, note) in segs:                                # threads: thin dashed minor-diameter lines
         if tol.startswith("M"):
@@ -86,7 +100,7 @@ def turned_sheet(name, d):
             ax.text(0, ylo - 11 - k*6.5, f"{tag}:  {w:g} {fit} wide x {depth:g} deep (t1), round ends R{w/2:g} (end-milled),  from {z0:g} to {z1:g} ({z1 - z0:g} long).  {use}",
                     fontsize=7.5, color="r", va="top")
         ylo = ylo - 11 - len(kws)*6.5
-    ax.set_xlim(-15, Ltot + 15); ax.set_ylim(min(-dmax/2 - 50, ylo - 6), dmax/2 + 30)
+    ax.set_xlim(-15, Ltot + (210 if name == "strap_reel" else 75 if len(bores) > 1 else 15)); ax.set_ylim(min(-dmax/2 - 50, ylo - 6), dmax/2 + 30)
     return fig
 
 from drawings_shift import shifted
@@ -150,6 +164,27 @@ Y.TURNED["shaft"]["keyways"] = [
     ("K3", round(Y.x_rf_i + 1 - x0, 2), round(Y.x_th1 - x0, 2), 8, 4.0, "P9",
      "Pressure plate: key 8x7x20 (plate slides on it, notch 8.2); the slot runs on through the M25x1.5 thread for the MB 5 tab."),
 ]
+
+def key_sheet():
+    """The pressure plate's stepped key: a standard key filed down where it runs under the disc springs."""
+    L, f, t = Y.P["pp_key_l"], Y.P["pp_key_full"], Y.P["pp_key_tail_h"]
+    fig, ax = sheet("pressure plate key", "DIN 6885 A 8 x 7 x 16, C45+C (bought), filed to shape", 1, [
+        f"Start from a standard 8 x 7 x 16 round-ended key. File or mill the last {L - f:g} mm down to {t:g} high. Keep the two 8 mm wide flanks untouched.",
+        "The low end points at the disc springs and the KM 5 nut. It must sit below the shaft surface: the springs have only 0.2 mm of play per side on the shaft.",
+        "The high end sits in the pressure plate's notch. The plate must slide along it by hand. Glue the key into the shaft's keyway only, never to the plate."])
+    k = 6.0
+    pr = [(0, 0), (L, 0), (L, t), (f, t), (f, 7), (0, 7)]
+    ax.add_patch(Polygon([(k*a, k*b) for a, b in pr], closed=True, fc="#dde3ea", ec="k", lw=1.2))
+    ax.plot([-10, k*L + 10], [k*4, k*4], "b--", lw=0.8); ax.text(k*L + 12, k*4, "shaft surface (4.0)", color="b", fontsize=8, va="center")
+    hdim(ax, 0, k*f, k*7 + 8, f"{f:g}"); hdim(ax, 0, k*L, -12, f"{L:g}"); ax.text(-4, k*3.5, "7", ha="right", va="center", fontsize=9)
+    ax.text(k*(f + L)/2, k*t/2, f"{t:g} high", ha="center", va="center", fontsize=9); ax.text(k*L/2, -26, "SIDE VIEW (6 x)", ha="center", fontsize=9, weight="bold")
+    y0 = -90.0
+    ax.add_patch(Rectangle((k*4, y0), k*(L - 8), k*8, fc="#dde3ea", ec="none")); th = np.linspace(np.pi/2, 1.5*np.pi, 40)
+    out = [(k*(4 + 4*np.cos(q)), y0 + k*(4 + 4*np.sin(q))) for q in th] + [(k*(L - 4 - 4*np.cos(q)), y0 + k*(4 + 4*np.sin(q))) for q in th[::-1]]
+    ax.add_patch(Polygon(out, closed=True, fc="#dde3ea", ec="k", lw=1.2)); ax.plot([k*f]*2, [y0, y0 + k*8], "k-", lw=0.8)
+    ax.text(k*L + 6, y0 + k*4, "8 wide, ends R4", va="center", fontsize=9); ax.text(k*L/2, y0 - 14, "TOP VIEW (6 x)", ha="center", fontsize=9, weight="bold")
+    ax.set_xlim(-60, 220); ax.set_ylim(y0 - 25, 65)
+    return fig
 
 def bracket_sheet():
     """Weldment drawing of the rack bracket: front view, side view, top section with the weld."""
@@ -227,5 +262,6 @@ if __name__ == "__main__":
             f = turned_sheet(nm, d); pdf.savefig(f); save_one(f, f"T_{nm}"); plt.close(f)
         for nm, d in Y.FLAT.items():
             f = flat_sheet(nm, d); pdf.savefig(f); save_one(f, f"F_{nm}"); plt.close(f)
+        f = key_sheet(); pdf.savefig(f); save_one(f, "K_pressure_plate_key"); plt.close(f)
         f = bracket_sheet(); pdf.savefig(f); save_one(f, "W_rack_bracket_weldment"); plt.close(f)
-    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 2, "sheets, plus one PDF per part in drawings/pdf/")
+    print("wrote", os.path.join(OUT, "yoyo_drawings.pdf"), len(Y.TURNED) + len(Y.FLAT) + 3, "sheets, plus one PDF per part in drawings/pdf/")

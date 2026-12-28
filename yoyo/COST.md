@@ -40,6 +40,24 @@ How the rev B routes were scaled:
 - The optional welded hub (README) would save about €60 more. It isn't included.
 
 
+## What is left to pay after round two (2026-12-28, Budapest)
+
+Rounds one and two (shaft, bearings, springs, strap, frame, bracket) are left out. EUR incl. VAT; 1 EUR = [365.65 Ft](https://www.globalhir.hu/2026/12/28/euro-arfolyam-ma-36565-forint-mnb-arfolyamok-december-28-hetfo-dollar-34227-ft-2026-12-28-11-56/). "Likely" for made parts lies between the Western and Eastern European estimates on this page.
+
+| | Low | Likely | High | Basis |
+|---|---:|---:|---:|---|
+| **Round three: clutch, reel, hub** | **235** | **400** | **600** | |
+| Hub and reel, turned | 115 | 220 | 325 | Estimate |
+| 2 clutch plates, cut and reamed | 30 | 50 | 90 | Estimate |
+| Small parts and delivery | 90 | 130 | 185 | About €45 is shop prices, the rest estimates |
+| **Round four: discs, guard, lever** | **110** | **280** | **575** | |
+| Discs, guard and lever, cut and rolled | 65 | 180 | 380 | Estimate |
+| Paint or powder coat | 20 | 45 | 100 | Estimate |
+| Carabiner, bumper, rivets, knobs, delivery | 25 | 55 | 95 | Estimate |
+| **Total until you can train** | **345** | **680** | **1,175** | |
+
+Not included: platform, carriage, swivel head and their strap rollers, and the later motor stage. Four ODrive items for that cost €566 without VAT, about €720 with 27 % VAT, on the [EU shop](https://eu.odriverobotics.com) (ODrive Pro 229, M8325s 149, regen clamp with 48 V supply from 149, encoder 39). Belt, pulleys, motor bracket and the e-stop parts come on top and aren't priced.
+
 ## 180-degree strap exit (2026-12-19)
 
 The 180-degree exit (README section 9) changes the frame order only. The bought parts and turned parts are unchanged, so the Breakdown table below still holds, with these adjustments:

@@ -22,14 +22,14 @@ BOUGHT = [
     ("Slip pack", "Friction lining", "Moulded or woven non-asbestos lining sheet, 3 mm, cut to 2 annuli D84 / D44", 2, "mu 0.35-0.45 typical (supplier value); calibrated anyway"),
     ("Slip pack", "Adhesive", "Structural epoxy rated >= 150 C (or 6 x M3 countersunk rivets per facing)", 1, ""),
     ("Slip pack", "Circlip", "DIN 471 A25 (25 x 1.2), spring steel", 2, "rev B: replaces the shaft shoulder behind the fixed flange; 1 + 1 spare"),
-    ("Keys and pins", "Parallel key", "DIN 6885 A 8 x 7 x 10", 1, "fixed flange, bonded with Loctite 638 (laser-cut notch)"),
-    ("Keys and pins", "Parallel key", "DIN 6885 A 8 x 7 x 20", 1, "pressure plate, sliding: hand-fit to slide freely"),
+    ("Keys and pins", "Parallel key", "DIN 6885 A 8 x 7 x 10", 1, "fixed flange. Bond the whole flange bore with Loctite 638, not just this key"),
+    ("Keys and pins", "Parallel key", "DIN 6885 A 8 x 7 x 16", 1, "pressure plate, sliding. File it to the step on drawing K_pressure_plate_key: a plain key would hit the disc springs"),
     ("Keys and pins", "Parallel key", "DIN 6885 A 8 x 7 x 22", 1, "disc hub. Not 25: the bearing's inner ring reaches 0.8 mm over the end of a 25 mm key"),
     ("Keys and pins", "Dowel pin", "ISO 8734 6 x 32 m6 (hardened)", 1, "strap anchor"),
     ("Keys and pins", "Dowel pin", "ISO 8734 10 x 50 m6 (hardened)", 2, "disc drive pins"),
     ("Quick change", "Indexing plunger", "GN 617.1-8-AK (M16 x 1.5, with rest position)", 1, "shaft lock"),
     ("Quick change", "Ball-lock pin", "GN 113.2 d1 10, grip length 45, with lanyard", 1, "disc retention"),
-    ("Fasteners", "Cap screw", "ISO 4762 M10 x 30 10.9 + washer D20 x 3", 1, "hub end bolt, Loctite 243, 50 N m"),
+    ("Fasteners", "Cap screw", "ISO 4762 M10 x 30 10.9 + washer ISO 7089 M10 (D20 x 2)", 1, "hub end bolt, Loctite 243, 50 N m"),
     ("Fasteners", "Hex bolt + nut + 2 washers", "ISO 4017 M10 x 40 8.8, ISO 4032 M10", 8, "UCF205 to the side plates. Head INSIDE the frame: a nut inside would touch the clutch flange"),
     ("Fasteners", "Cap screw", "ISO 4762 M6 x 30 8.8", 8, "through the 20 mm spine: 6 into the side plates, 2 into the bottom plate"),
     ("Fasteners", "Cap screw", "ISO 4762 M6 x 25 8.8", 11 if Y.ARC else 8, "through the 12 mm plates: 6 into the bottom plate, 2 lock bracket" + (", 3 into the top cover edge" if Y.ARC else "")),
@@ -55,7 +55,7 @@ BOUGHT = [
     ("Rack", "Rack pin, option B (own 5/8 in magpins)", "2 x rack_pin_sleeve (turned/tube, see drawing) + your 2 x 5/8 in screw-on magpins with their nuts", 2,
      "the sleeve is the load pin; the magpin through it only retains it. A bare 5/8 in pin in the 1 in hole is NOT allowed (9.6 mm play)"),
 ] if Y.ARC else []) + [
-    ("Chemicals", "Threadlocker", "Loctite 243 (screws), Loctite 638 (dowel, fixed-flange key)", 1, ""),
+    ("Chemicals", "Threadlocker", "Loctite 243 (screws), Loctite 638 (dowel, fixed-flange bore and key; 10 ml is enough)", 1, ""),
     ("Tools", "Hook spanner", "HN 5 (for KM 5)", 1, ""),
 ]
 FASTEN_NOTE = "The 2 strap rollers (turned, above) reuse the 4 x 6204-2RS bearings and the axles of the carriage and head sheaves they replace."
