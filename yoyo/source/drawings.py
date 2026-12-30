@@ -21,7 +21,7 @@ def sheet(title, material, qty, notes):
     tb = fig.add_axes([0.04, 0.02, 0.92, 0.26]); tb.axis("off")
     tb.add_patch(Rectangle((0, 0), 1, 1, fill=False, lw=1.2, transform=tb.transAxes))
     tb.text(0.01, 0.88, f"{title}", fontsize=16, weight="bold", transform=tb.transAxes)
-    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else REV
+    rev = "C (2026-12-24, 77 inside, rear bar 14 mm further back)" if title.startswith("rack bracket") else "B1 (2026-12-30, keyway views added, geometry unchanged)" if title == "shaft" else REV
     tb.text(0.01, 0.76, f"Material: {material}    Qty per machine: {qty}    Rev {rev}    Yo-yo flywheel module (FlywheelTrainer/yoyo)",
             fontsize=10, transform=tb.transAxes)
     import textwrap
@@ -34,6 +34,36 @@ def sheet(title, material, qty, notes):
 def hdim(ax, x0, x1, y, txt, off=0):
     ax.annotate("", (x0, y), (x1, y), arrowprops=dict(arrowstyle="<->", lw=0.7))
     ax.text((x0 + x1)/2, y + off, txt, ha="center", va="bottom", fontsize=7.5)
+
+def keyway_views(ax, kws, Ltot, dmax):
+    """View from above (slot outlines, where the R = w/2 ends are) and a cross-section (flat floor, square walls).
+    Without these two views "R4" on an 8 wide x 4 deep slot can be read as a half-round bottom (PCBWay, 2026-12-30)."""
+    r = dmax/2; yc = r + 48
+    ax.add_patch(Rectangle((0, yc - r), Ltot, dmax, fc="#dde3ea", ec="k", lw=1.0))
+    ax.plot([-8, Ltot + 8], [yc, yc], "k-.", lw=0.6)
+    for tag, z0, z1, w, depth, fit, use in kws:
+        q = w/2; a = [math.radians(t) for t in range(-90, 91, 6)]
+        pts = [(z1 - q + q*math.cos(t), yc + q*math.sin(t)) for t in a] + [(z0 + q - q*math.cos(t), yc - q*math.sin(t)) for t in a]
+        ax.add_patch(Polygon(pts, closed=True, fc="white", ec="r", lw=1.0))
+        ax.text((z0 + z1)/2, yc - q - 1, tag, ha="center", va="top", fontsize=7.5, color="r", weight="bold")
+    tag, z0, z1, w, depth, fit, use = kws[-1]
+    ax.annotate(f"R{w/2:g} = slot ENDS, seen from above\n(both ends of K1, K2, K3)", (z1 - w/2 + w/2*math.cos(0.7), yc + w/2*math.sin(0.7)),
+                (z1 + 12, yc + 7), fontsize=8, color="r", va="center", arrowprops=dict(arrowstyle="->", lw=0.7, color="r"))
+    ax.text(0, yc + r + 2, "VIEW FROM ABOVE (onto the keyways)", fontsize=8.5, weight="bold", va="bottom")
+    k = 2.4; cx, cy = Ltot + 55, 6.0; R_, h = k*r, k*w/2; floor = cy + k*(r - depth); top = cy + k*math.sqrt(r*r - w*w/4)
+    t0 = math.asin(w/2/r)
+    arc = [(cx + R_*math.sin(t0 + (2*math.pi - 2*t0)*i/120), cy + R_*math.cos(t0 + (2*math.pi - 2*t0)*i/120)) for i in range(121)]
+    ax.add_patch(Polygon(arc + [(cx - h, floor), (cx + h, floor)], closed=True, fc="#dde3ea", ec="k", lw=1.0))
+    ax.plot([cx - h, cx - h, cx + h, cx + h], [top, floor, floor, top], "r-", lw=1.4)
+    ax.plot([cx - R_ - 4, cx + R_ + 4], [cy, cy], "k-.", lw=0.5); ax.plot([cx, cx], [cy - R_ - 4, cy + R_ + 4], "k-.", lw=0.5)
+    for s in (-1, 1): ax.plot([cx + s*h, cx + s*h], [top, cy + R_ + 10], "r:", lw=0.6)
+    hdim(ax, cx - h, cx + h, cy + R_ + 8, f"{w:g} {fit}")
+    xr = cx + R_ + 4
+    ax.plot([cx, xr + 2], [cy + R_, cy + R_], "k:", lw=0.6); ax.plot([cx + h, xr + 2], [floor, floor], "k:", lw=0.6)
+    ax.annotate("", (xr, floor), (xr, cy + R_), arrowprops=dict(arrowstyle="<->", lw=0.7)); ax.text(xr + 2, (floor + cy + R_)/2, f"{depth:.1f}", fontsize=7.5, va="center")
+    ax.annotate("FLAT floor, 90° to straight walls,\nfloor corners R0.25 max.\nNOT a half-round (U) bottom.", (cx, floor), (cx, cy - R_ - 8), fontsize=8, color="r",
+                ha="center", va="top", arrowprops=dict(arrowstyle="->", lw=0.7, color="r"))
+    ax.text(cx, cy + R_ + 17, f"CROSS-SECTION THROUGH\nK1, K2 or K3 ({k:g} x)", ha="center", fontsize=8.5, weight="bold", va="bottom")
 
 def turned_sheet(name, d):
     segs, bores = d["segments"], d["bores"]
@@ -83,9 +113,12 @@ def turned_sheet(name, d):
         ax.text(0, ylo - 4, "Keyways (DIN 6885, all on the same side, in line; positions from the datum = outboard end face):",
                 fontsize=8, weight="bold", va="top")
         for k, (tag, z0, z1, w, depth, fit, use) in enumerate(kws):
-            ax.text(0, ylo - 11 - k*6.5, f"{tag}:  {w:g} {fit} wide x {depth:g} deep (t1), round ends R{w/2:g} (end-milled),  from {z0:g} to {z1:g} ({z1 - z0:g} long).  {use}",
+            ax.text(0, ylo - 11 - k*6.5, f"{tag}:  {w:g} {fit} wide x {depth:g} deep (t1), flat floor, slot ends R{w/2:g} seen from above,  from {z0:g} to {z1:g} ({z1 - z0:g} long).  {use}",
                     fontsize=7.5, color="r", va="top")
         ylo = ylo - 11 - len(kws)*6.5
+        keyway_views(ax, kws, Ltot, dmax)
+        ax.set_xlim(-15, Ltot + 100); ax.set_ylim(ylo - 6, dmax/2 + 72)
+        return fig
     ax.set_xlim(-15, Ltot + 15); ax.set_ylim(min(-dmax/2 - 50, ylo - 6), dmax/2 + 30)
     return fig
 
