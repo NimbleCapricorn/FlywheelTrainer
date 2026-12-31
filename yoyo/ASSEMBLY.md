@@ -25,8 +25,8 @@ The quantities are per machine. The part names match `BOM.md`, the DXF files in 
     - Skim their friction faces if they aren't flat to 0.05.
   - Tolerances and fits are on the sheets. Everything else is ISO 2768-mK.
 - **Webbing sewing shop:** send `drawings/pdf/S_strap_sewing.pdf`. It asks for two plain sewn loops, one **sample pulled to break** (at least 7.7 kN) and a **proof load of 5.4 kN** on the finished strap (1.5 × the slip cap).
-  - Fix the length L only after the module hangs on your rack: run a plain cord along the strap's path to the handle at full extension. L plus the length chain must match that.
-  - No daisy chain: its pockets can be weaker than the slip cap. A bought ring chain sets the length instead (README section 5).
+  - Fix the length L only after the module hangs on your rack: run a plain cord along the strap's path to the handle at the top of your **shortest** lift. Expect about 1.2 m. The strap clips straight to the handle for that lift.
+  - No daisy chain: its pockets can be weaker than the slip cap. For longer lifts, add a bought ring chain between the strap and the handle (README section 5). No strap shortener or buckle either: they slip on bare Dyneema.
 - **Post-ops** (yours, or a local shop's): tap the edge holes in the plates (M6 × 18: tap drill 5.0; M5 × 12: 4.2) and in the top tie (M8 × 18 at both ends, M5 × 14 on top). Do the lock bracket's 3 holes (M16 × 1.5 and 2 × Ø6.6). Bond the friction facings.
 
 ## 2. Sub-assemblies
@@ -90,7 +90,7 @@ Prepare the bracket first (rev C):
 
 1. **No discs:** pull slowly by hand. The strap must track centred, leave the reel cleanly in both directions (it reverses at the bottom) and clear the slot edges.
 2. **Disc A, then B:** do 10 easy reps. Listen for rubbing at the guard, bracket and covers.
-3. **Strap length:** with the handle at full extension, the strap must be **fully unwound**. Set the length chain coarsely, then fine-tune with the module's height on the rack.
+3. **Strap length:** with the handle at full extension, the strap must be **fully unwound**. For longer lifts, add the ring chain and pick the ring that comes closest, then fine-tune with the module's height on the rack.
 4. **Slip test** (2 people): with disc D on, spin up gently and brake hard with the hands on the strap. The discs should slip audibly instead of jerking the strap.
 5. **Then the heavy settings.** Start every set with 2–3 sub-maximal spin-up reps.
 
