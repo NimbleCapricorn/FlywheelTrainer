@@ -396,13 +396,24 @@ disc_shapes = {}
 for (k, D, tk, mat) in sorted(P["discs"], key=lambda d: -d[2]):
     holes = [(0, 0, P["spigot_d"] + 0.5, "D40.5 (spigot)")] + [(0, s_*P["pin_pcd"]/2, P["pin_d"] + 0.5, "D10.5 (drive pin)") for s_ in (-1, 1)]
     flat(f"disc_{k}", ("circle", D/2), tk, mat, 1, ((x - tk, YS, ZS), (0, 1, 0), (0, 0, 1), (1, 0, 0)), holes,
-         colour=DISC_C[k], group="discs", notes=f"Laser cut, deburr bore and holes. Mark '{k}' and mass. Balance: none needed (G6.3 ok).")
-    x -= tk + 0.5
+         colour=DISC_C[k], group="discs", notes=f"Laser cut, deburr bore and holes. Mark '{k}' and mass. No balancing. Keep paint out of the three holes.")
+    x -= tk                       # the discs touch: they are clamped against the hub
 x_stack_end = x
-for nm, tk, lab in (("spacer_ring", 10.0, "swap for optional disc F"), ("retaining_cap", 6.0, "ball-lock pin bears on it")):
-    flat(nm, ("circle", 35.0), tk, "S235JR", 1, ((x - tk, YS, ZS), (0, 1, 0), (0, 0, 1), (1, 0, 0)),
-         [(0, 0, P["spigot_d"] + 0.5, "D40.5")], colour=DARK if nm == "spacer_ring" else RED, group="hub", notes=lab)
-    x -= tk + 0.5
+# 2027-01-01: one spacer ring per disc thickness. With a disc taken off, its ring goes on instead, so the stack is always the
+# same length. Without them a single disc could slide off the drive pins (disc A starts at 37 mm, the pins end at 36) and
+# tilt up to 9.5 deg on the spigot. Ring D68, not 70: a D70 ring touches the pins' inner edge (r 35). Cap 10 mm, not 6: it
+# comes from the same sheet as the discs. The foam ring takes up what is left and the plates' thickness tolerance (stack_check.py).
+_ring_hole = [(0, 0, P["spigot_d"] + 0.5, "D40.5")]
+for nm, tk, r_, col, lab in (("spacer_ring_10", 10.0, 34.0, DARK, "3 off: stand in for discs D, E and the optional F. Deburr"),
+                             ("retaining_cap", 10.0, 35.0, RED, "Ball-lock pin bears on it. Foam ring bonded to its inner face")):
+    if nm == "retaining_cap":
+        add("foam ring D68/D41 x 5 (closed-cell EPDM), compressed", tube(68.0, 41.0, (x_sp1 + 12.0 + tk, YS, ZS), (x, YS, ZS)), BLACK, "hub")
+        x = x_sp1 + 12.0 + tk
+    flat(nm, ("circle", r_), tk, "S235JR", 3 if nm == "spacer_ring_10" else 1, ((x - tk, YS, ZS), (0, 1, 0), (0, 0, 1), (1, 0, 0)),
+         _ring_hole, colour=col, group="hub", notes=lab)
+    x -= tk
+for nm, tk, q, lab in (("spacer_ring_5", 5.0, 2, "2 off: stand in for discs B and C. Deburr"), ("spacer_ring_3", 3.0, 1, "stands in for disc A. Deburr")):
+    flat(nm, ("circle", 34.0), tk, "S235JR", q, ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)), _ring_hole, make3d=False, group="hub", notes=lab)
 add("ball-lock pin GN 113.2-10 (lanyard)", cylZ(10, ZS - 30, ZS + 30, x_sp1 + 7.0, YS), RED, "hub")
 flat("calibration_lever", ("poly", [(-30, -30), (330, -10), (330, 10), (-30, 30)]), 10.0, "S235JR", 1,
      ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)),

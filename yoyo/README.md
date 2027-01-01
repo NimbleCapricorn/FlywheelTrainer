@@ -30,7 +30,7 @@ The user pulls a strap that is wound on a reel. This spins the shaft and the dis
 | Strap | 20 × 1.1 mm Dyneema webbing, 12.8 kN break, €4.90/m ([extremtextil](https://www.extremtextil.de/en/dyneema-webbing-100-dyneema-20mm.html)). The end is a sewn loop around a Ø6 dowel set into the reel core |
 | Strap reel | Ø34 core with Ø84 flanges. It holds 1.3 m of strap, and its outer layer reaches r 27.6 mm. It **rides on 2 × PCM 252815 E bushes**: it is not keyed to the shaft |
 | Slip pack | The reel is clamped between a keyed fixed flange and a keyed pressure plate, both **laser-cut plates** in rev B (bore cut undersize and reamed, key notch cut by the laser). The fixed flange bears on the circlip. There is a 3 mm friction facing on each side. **3 × DIN 2093 50 × 25.4 × 2 springs in series** and a KM 5 nut set the clamp. This is a friction torque limiter, set to **63 N·m** and calibrated with a lever and a 21.4 kg weight |
-| Disc hub | A 28 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then a spacer ring and a cap go on, held by a **ball-lock pin** on a lanyard |
+| Disc hub | A 28 mm flange with a Ø40 spigot and 2 × Ø10 drive pins on PCD 80. The discs slide on, then one spacer ring for each disc that is left off, a foam ring and a 10 mm cap, held by a **ball-lock pin** on a lanyard. The rings keep the stack the same length, so the discs can't tilt or slide off the drive pins (`stack_check_output.txt`, 2027-01-01) |
 | Discs | Five laser-cut steel discs, 28 kg in total (see the ladder below). DXF files are in `dxf/` |
 | Shaft lock | A GN 617.1-8 plunger in a waterjet-cut bracket over the hub flange. It drops into one of 4 radial holes so the shaft can't turn while you change discs |
 | Guards | A Ø450 guard (2 mm ring on the outboard plate, a rolled 1.5 mm perforated drum, and a lid on 3 knobs) around the discs. The reel is enclosed by the spine, the side plates, the bottom plate, and the front and top covers, except for the **26 mm strap slot that runs from under the reel, over the front, to the top** (section 9). Rev B had a 32 × 72 slot in the bottom plate only |
@@ -84,7 +84,7 @@ The reel is therefore the clamped member of a friction torque limiter:
 
 Felt mass is quoted at mid-stroke of a 0.5 m pull (r 19.9 mm). The 23 combinations run from **8 kg (hub only)**, then 33, 89, 112, 259 … 1,008 (D+E), up to **1,360 kg (all five, 28 kg of steel)**. Steps stay between about 1.05× and 2.3×. The full ladder is in `sizing_output.txt`.
 
-**What that equals on a YoYo Squat** (section 8): all five discs ≈ **0.26 kg·m²** on a YoYo, between its medium (0.22) and large (0.33) settings in the published work. The **optional sixth disc F** (Ø400 × 10) takes it to 1,860 kg ≈ 0.35. The spigot already has room for it: it replaces the 10 mm spacer ring. Inertia ranges in the literature (0.010–0.025 for speed and power, ≥ 0.05 for eccentric overload) are quoted **without shaft radius**, so they don't transfer between devices. Compare by felt mass, or by measured speed.
+**What that equals on a YoYo Squat** (section 8): all five discs ≈ **0.26 kg·m²** on a YoYo, between its medium (0.22) and large (0.33) settings in the published work. The **optional sixth disc F** (Ø400 × 10) takes it to 1,860 kg ≈ 0.35. The spigot already has room for it: it replaces a 10 mm spacer ring. The two drive pins must then be 10 × 60 instead of 10 × 50. Inertia ranges in the literature (0.010–0.025 for speed and power, ≥ 0.05 for eccentric overload) are quoted **without shaft radius**, so they don't transfer between devices. Compare by felt mass, or by measured speed.
 
 **How to choose discs: by speed, not by "kg."** The rep model in section 4 uses a linear force-velocity user, F = F₀ (1 − v/v₀). It suggests, for a mean concentric speed of 0.3–0.8 m/s:
 - curls: **B or A+B**
@@ -325,7 +325,7 @@ A bought **taper-lock weld-on hub** for a 1610 bush ([£28](https://uk.rubix.com
 | Disc overhang | Stack centre 57 mm outboard of the bearing: 28 kg gives 16 N·m |
 | Slip pack (sizing 9) | 63 N·m needs 2.2–3.3 kN of clamp for μ 0.45–0.30. The springs give 2.9 kN at 1.1 nut turns past contact and 3.5 kN at 1.4. Facing wear of 0.5 mm costs about 20 %, so re-check monthly |
 | Frame (sizing 10) | Side-plate back-edge M6 screws: 0.6 kN tension + 0.65 kN shear each. A 20 mm spine twists 0.27° at the cap (0.10° at 1.31 kN); a 12 mm spine would twist 1.23°, so it was thickened. Sideways moment at the rack bracket: 1.09 kN·m, the same as the drive's own open check |
-| Disc balance | At 700 rpm, G6.3 allows 86 µm eccentricity. Laser cutting is fine; deburr the bore |
+| Disc balance | At 700 rpm, G6.3 allows 86 µm eccentricity. The 0.5 mm bore clearance allows up to 250 µm, so the discs don't meet G6.3: about 43 N of shake with 28 kg at 750 rpm. That is small next to the 1.31 kN strap load. Laser cutting is fine; deburr the bore |
 | `interference_output.txt` | Only cosmetic overlaps: the anchor dowel under the first strap wrap, the strap tangent, and the end bolt in its thread, and the plunger in the bracket's thread |
 
 ## Safety (what the guards and the slip pack don't cover)

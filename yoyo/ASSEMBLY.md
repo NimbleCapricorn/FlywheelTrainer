@@ -34,6 +34,7 @@ The quantities are per machine. The part names match `BOM.md`, the DXF files in 
 1. **Friction faces:** degrease. Bond one D84/D44 lining annulus to the **inboard** face of the fixed flange and one to the **outboard** face of the pressure plate. Clamp them flat while the adhesive cures. Keep adhesive out of the bore and the keyway.
 2. **Reel:** press the two PCM 252815 E bushes flush, one from each side. Lay the strap's anchor loop in the core groove and press the Ø6 × 32 dowel through flange, loop and flange (Loctite 638 on the two flange holes only). The loop must turn freely around the dowel, with webbing on both sides of it. Wind the strap on by hand so it leaves the **user side** (−Y) when the reel is fitted.
 3. **Hub:** press the two Ø10 × 50 drive pins into the flange holes until 36 mm protrudes on the spigot side.
+4. **Disc stack:** paint the discs, but keep paint out of the three holes. Put all five discs, one 10 mm ring and the cap on the spigot, fit the ball-lock pin, and measure the gap in front of the cap: about 3 mm, and 2 to 4 mm is normal because sheet thickness varies. Cut the foam ring (Ø68 / Ø41) about 2 mm thicker than the gap and bond it to the cap. **Changing discs:** the thickest disc goes on first. For every disc you leave off, put on its ring (10, 5 or 3 mm), after the discs. Never run without the rings: disc A alone could slide off the drive pins.
 
 ## 3. Shaft and slip pack (on the bench)
 

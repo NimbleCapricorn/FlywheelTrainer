@@ -49,6 +49,8 @@ BOUGHT = [
     ("Strap", "Length chain", "sewn ring chain, every ring 22 kN (Metolius PAS 22 class, 965 mm), NOT a daisy chain", 1, "only for lifts longer than the 1.2 m strap; stays outside the machine"),
     ("Strap", "Quick link", "steel, 8 mm, EN 362 class Q", 1, "strap loop to length chain"),
     ("Strap", "Carabiner", "steel, screw-lock, EN 362, >= 22 kN", 1, "length chain to handle"),
+    ("Hub", "Foam ring", "closed-cell EPDM sponge, D68 / D41, 5 mm thick", 1,
+     "between the last spacer ring and the cap, squeezed to about 3 mm: stops the discs from tilting and rattling. Measure the real gap first (stack_check.py), sheets vary"),
     ("Strap", "Handle bumper", "rubber ball / buffer D60 with 20 mm slot", 1,
      "stops the handle at the roller" if not Y.ARC else "stops the handle at the roller or, for direct pulls, on the 26 mm exit slot (must stay wider than 50 mm)"),
 ] + ([

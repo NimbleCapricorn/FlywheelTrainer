@@ -184,10 +184,10 @@
    -286.5
   ],
   "disc_stack_x": [
-   -451.0,
+   -448.5,
    -415.5
   ],
-  "hub_overhang_from_bearing": 62.75,
+  "hub_overhang_from_bearing": 61.5,
   "guard_lowest_z": -225.0,
   "frame_lowest_z": -195.0,
   "belt_centre_distance": 201.96653753862978,

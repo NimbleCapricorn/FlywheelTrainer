@@ -36,7 +36,22 @@ About €400 likely (€235–600), see COST.md. Use the rev C drawings (2026-12
 2. **Two clutch plates, about €50.** Same steel as the rack bracket (S355J2, 10 and 8 mm), so ask the bracket shop to cut them in the same order. Ream them after the shaft is measured.
 3. **Reel and hub, about €220, from one turning shop.** Order last: the hub's bore is made to the measured shaft, and its relief depends on the measured bearing. The hub needs a slotted blind keyway, so ask for that first.
 
-Don't order the discs or the guard yet. They are round four, together with the calibration lever.
+The discs, guard and calibration lever are round four (next section).
+
+## What is frozen and can be ordered early (2027-01-01)
+
+Frozen means: no open check or later stage can change the part. None of the frozen steel parts takes long to make (shops quote days), so ordering them early saves a setup fee and a delivery, not time. The hub and reel set the date.
+
+| Part | Frozen? | When |
+|---|---|---|
+| 2 clutch plates (cut, not reamed) | Yes. Cut files unchanged by rev C | With the rack bracket: same steel, same thicknesses |
+| Friction lining Ø84 / Ø44 × 3, bushes, keys, dowels | Yes | February |
+| Discs A to E, calibration lever | Yes. Unchanged since rev A. Open: whether you need disc E | With the spacer rings, about a month after the hub order |
+| Spacer rings and cap | Only since 2027-01-01: 3 × 10, 2 × 5, 1 × 3 mm, cap 10 mm. The earlier single ring and 6 mm cap let disc A slide off the drive pins (`stack_check_output.txt`) | With the discs |
+| Guard ring, lid, drum | Nearly. The ring bolts to the outboard side plate, so it is fixed once the frame is ordered. The drum's tabs depend on who rolls it | With or before the discs, never after |
+| Reel | Nearly. It doesn't depend on the shaft, but wait until the strap sample shows that the sewn loop fits its groove | With the hub, March |
+| Hub | No. The bore and the recess wait for the measured shaft and bearing. The outside (spigot Ø40, pins Ø10 on PCD 80) is fixed, because the discs are cut to it | March; ask for quotes now |
+| ODrive Pro | The choice is fixed. The only part with a proven long wait: out of stock in the EU from April to at least the end of August 2026 | Once the yo-yo runs, about 4 months before the motor stage. Check stock every month |
 
 ## What the 180-degree exit adds or changes, and when
 

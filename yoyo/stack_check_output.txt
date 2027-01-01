@@ -1,0 +1,26 @@
+Room between the hub face and the ball-lock pin: 56 mm. Drive pins stand 36 mm proud.
+
+Without a ring for each missing disc (one 10 mm spacer and a 6 mm cap, the earlier build)
+  A      slack   37 mm, disc A can move out to 37 mm  -> OFF the drive pins
+  B      slack   35 mm, disc B can move out to 35 mm
+  C      slack   35 mm, disc C can move out to 35 mm
+  AB     slack   32 mm, disc A can move out to 37 mm  -> OFF the drive pins
+  BD     slack   25 mm, disc B can move out to 35 mm
+  ABCDE  slack    7 mm, disc A can move out to 37 mm  -> OFF the drive pins
+  a loose disc can tilt on the spigot by A 9.5 deg (21 mm at the rim), B 5.7 deg (15 mm at the rim), C 5.7 deg (20 mm at the rim), D 2.9 deg (10 mm at the rim), E 2.9 deg (10 mm at the rim)
+
+With a spacer ring for each missing disc
+  ok    rings [3.0, 5.0, 5.0, 10.0, 10.0, 10.0] match the discs plus the optional F [3.0, 5.0, 5.0, 10.0, 10.0, 10.0]
+  stack 43 + cap 10 mm leaves 3 mm for the 5 mm foam ring, whichever discs are on
+  ok    nominal gap suits a 5 mm foam ring. ASSUMED sheet tolerance about +-0.3 mm per plate: likely 2 to 4 mm in practice, so measure before cutting the foam
+  ok    in every combination the outermost disc keeps at least 2 mm on the drive pins even with the foam missing (with foam: its full thickness)
+  If the optional disc F is ever added, the discs are 43 mm thick and the pins must become 10 x 60 (they stand 36 mm proud now)
+  ok    rings clear the drive pins
+
+Drive at the slip clutch's limit (63 N m, all on one thin disc)
+  ok    disc A: 788 N per pin, 26 MPa on two pins, 52 MPa if only one touches (S235 yield 235)
+
+Out of balance
+  the bore lets the discs sit 0.25 mm off centre: 28 kg at 750 rpm gives 43 N of shake. G6.3 would need 0.086 mm, so this is NOT G6.3, but it is small next to the 1,310 N strap load
+
+RESULT: all ok
